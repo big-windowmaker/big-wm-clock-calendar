@@ -1,0 +1,45 @@
+# Maintainer: Rafael Ruscher <rruscher@gmail.com>
+# Maintainer: Barnabé Di Kartola <barnabedikartola@gmail.com>
+# Big WindowMaker: https://github.com/big-windowmaker
+#
+# Relógio e Calendário: o dock-app de 64 px (cinco layouts, agenda, lembretes)
+# e o calendário completo (calendários locais, assinaturas ICS/WebCal e CalDAV).
+#
+# Para compilar a cópia local do repositório:
+#   CLOCK_CALENDAR_SOURCE="git+file://$PWD/.." makepkg
+pkgname=big-wm-clock-calendar
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Big WindowMaker: dock-app Relógio e Calendário, com agenda, lembretes e calendários CalDAV e ICS"
+arch=('x86_64')
+url="https://github.com/big-windowmaker/big-wm-clock-calendar"
+license=('GPL-2.0-or-later')
+# libsoup3 traz o glib-networking (TLS das contas CalDAV e assinaturas https)
+depends=('glibc' 'glib2' 'gtk3' 'cairo' 'pango' 'libical' 'libsoup3' 'libsecret'
+	'libx11' 'libxext' 'ttf-dejavu' 'hicolor-icon-theme')
+makedepends=('git' 'meson' 'gettext')
+# sync: servidor CalDAV de teste em Python; o chaveiro do teste roda num
+# barramento próprio (dbus-daemon + gnome-keyring, lido pelo python-gobject)
+checkdepends=('python' 'python-gobject' 'dbus' 'gnome-keyring' 'desktop-file-utils')
+optdepends=(
+	'gnome-keyring: guardar as senhas CalDAV e os endereços de assinatura (ou outro Secret Service)'
+	'big-wm-session: sessão Window Maker (X11), com o dock-app no Dock'
+	'wlmaker: menu do dock-app pelo botão direito no wlmaker (Dockapps.d)'
+)
+source=("big-wm-clock-calendar::${CLOCK_CALENDAR_SOURCE:-git+$url.git#tag=v$pkgver}")
+sha256sums=('SKIP')
+
+build() {
+	arch-meson big-wm-clock-calendar build
+	meson compile -C build
+}
+
+check() {
+	meson test -C build --print-errorlogs
+}
+
+package() {
+	meson install -C build --destdir "$pkgdir" --no-rebuild
+	cd big-wm-clock-calendar
+	install -Dm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md CHANGELOG.md
+}

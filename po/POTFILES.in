@@ -1,0 +1,10 @@
+data/io.github.big_windowmaker.ClockCalendar.desktop.in
+src/cc-accounts.c
+src/cc-app.c
+src/cc-calendars.c
+src/cc-dockapp.c
+src/cc-editor.c
+src/cc-face.c
+src/cc-popup.c
+src/cc-sync.c
+src/cc-window.c

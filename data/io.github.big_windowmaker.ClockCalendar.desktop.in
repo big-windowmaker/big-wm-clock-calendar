@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+GenericName=Calendar
+Comment=Events, reminders and CalDAV calendars of the Clock & Calendar dock-app
+Keywords=agenda;event;reminder;caldav;ics;webcal;
+Exec=big-wm-calendar
+Icon=big-wm-clock-calendar
+Terminal=false
+Categories=Office;Calendar;GTK;
+StartupNotify=true
+StartupWMClass=big-wm-calendar
+Actions=new-event;
+
+[Desktop Action new-event]
+Name=New Event
+Exec=big-wm-calendar --new-event

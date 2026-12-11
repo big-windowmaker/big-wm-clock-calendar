@@ -1,0 +1,703 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * Calendars and Accounts: each calendar with its color, name and how it last
+ * synced; new local calendars, subscriptions to an .ics address (kept in the
+ * keyring: such addresses often carry a private token) and CalDAV accounts,
+ * whose calendars big-wm-calendar-sync --discover finds (the password goes
+ * to the keyring). A deleted calendar's file goes to the trash.
+ */
+#include <glib/gi18n.h>
+#include <glib/gstdio.h>
+#include <string.h>
+
+#include "cc-app.h"
+#include "cc-secret.h"
+
+struct _CcAccounts {
+    CcApp *app;
+    GtkWidget *dialog, *list, *sync;
+    char *shown; /* what the rows show, to rebuild them only on a change */
+};
+
+static void build_rows(CcAccounts *a);
+
+static void
+save_or_warn(CcAccounts *a)
+{
+    GError *err = NULL;
+    if (!cc_app_save_calendars(a->app, &err)) {
+        cc_app_error(a->dialog, _("Could not save the calendars"), err);
+        g_error_free(err);
+    }
+}
+
+/* "Synced at 14:05", the last error, or where conflicting changes went. */
+static char *
+sync_status(const CcCalendar *c, gboolean *failed)
+{
+    *failed = FALSE;
+    if (c->kind == CC_KIND_LOCAL)
+        return g_strdup(_("On this computer only"));
+    char *path = cc_calendars_sync_state(c->id), *out = NULL;
+    GKeyFile *kf = g_key_file_new();
+    if (g_key_file_load_from_file(kf, path, G_KEY_FILE_NONE, NULL)) {
+        char *error = g_key_file_get_string(kf, "Calendar", "Error", NULL);
+        char *conflicts = g_key_file_get_string(kf, "Calendar", "Conflicts", NULL);
+        gint64 when = g_key_file_get_int64(kf, "Calendar", "Synced", NULL);
+        if (error) {
+            *failed = TRUE;
+            out = g_strdup_printf(_("Not synced: %s"), error);
+        } else if (when > 0) {
+            GDateTime *t = g_date_time_new_from_unix_local(when);
+            /* TRANSLATORS: when a calendar last synced (strftime) */
+            char *at = g_date_time_format(t, _("%x at %H:%M"));
+            out = g_strdup_printf(_("Synced on %s"), at);
+            g_free(at);
+            g_date_time_unref(t);
+        }
+        if (conflicts) {
+            char *more = g_strdup_printf(_("%s. Changes the server replaced are kept in %s"),
+                                         out ? out : _("Synced"), conflicts);
+            g_free(out);
+            out = more;
+        }
+        g_free(error);
+        g_free(conflicts);
+    }
+    g_key_file_unref(kf);
+    g_free(path);
+    return out ? out : g_strdup(_("Not synced yet"));
+}
+
+static char *
+kind_text(const CcCalendar *c)
+{
+    switch (c->kind) {
+    case CC_KIND_SUBSCRIPTION:
+        return g_strdup_printf(_("Subscription, read-only · %s"), c->url ? c->url : "");
+    case CC_KIND_CALDAV: {
+        char *server = c->url ? cc_secret_server(c->url) : NULL;
+        char *s = g_strdup_printf(_("CalDAV · %s at %s"), c->user ? c->user : "", server ? server : "");
+        g_free(server);
+        return s;
+    }
+    case CC_KIND_LOCAL:
+        break;
+    }
+    return g_strdup(_("Local calendar"));
+}
+
+/* ---- the rows --------------------------------------------------------------- */
+
+static CcCalendar *
+row_calendar(CcAccounts *a, GtkWidget *w)
+{
+    return cc_calendars_find(a->app->calendars, g_object_get_data(G_OBJECT(w), "calendar"));
+}
+
+static void
+on_color(GtkColorButton *b, CcAccounts *a)
+{
+    CcCalendar *c = row_calendar(a, GTK_WIDGET(b));
+    if (!c)
+        return;
+    GdkRGBA rgba;
+    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(b), &rgba);
+    g_free(c->color);
+    c->color = g_strdup_printf("#%02x%02x%02x", (int)(rgba.red * 255 + 0.5), (int)(rgba.green * 255 + 0.5),
+                               (int)(rgba.blue * 255 + 0.5));
+    save_or_warn(a);
+    cc_app_refresh(a->app);
+}
+
+static void
+apply_name(GtkEntry *e, CcAccounts *a)
+{
+    CcCalendar *c = row_calendar(a, GTK_WIDGET(e));
+    char *name = g_strstrip(g_strdup(gtk_entry_get_text(e)));
+    if (c && *name && !g_str_equal(name, c->name)) {
+        g_free(c->name);
+        c->name = name;
+        name = NULL;
+        save_or_warn(a);
+        cc_app_refresh(a->app);
+    } else if (c) {
+        gtk_entry_set_text(e, c->name);
+    }
+    g_free(name);
+}
+
+static gboolean
+on_name_focus_out(GtkWidget *e, GdkEvent *ev, CcAccounts *a)
+{
+    apply_name(GTK_ENTRY(e), a);
+    return GDK_EVENT_PROPAGATE;
+}
+
+static gboolean
+ask(GtkWidget *parent, const char *question, const char *detail, const char *action)
+{
+    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(parent), GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+                                          GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, "%s", question);
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s", detail);
+    gtk_dialog_add_button(GTK_DIALOG(d), _("_Cancel"), GTK_RESPONSE_CANCEL);
+    GtkWidget *b = gtk_dialog_add_button(GTK_DIALOG(d), action, GTK_RESPONSE_ACCEPT);
+    gtk_style_context_add_class(gtk_widget_get_style_context(b), "destructive-action");
+    gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_CANCEL);
+    gboolean yes = gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT;
+    gtk_widget_destroy(d);
+    return yes;
+}
+
+/* The keyring items no calendar of the list needs any more. */
+static void
+forget_secrets(CcAccounts *a, CcKind kind, const char *id, const char *url, const char *user)
+{
+    if (kind == CC_KIND_SUBSCRIPTION) {
+        secret_password_clear_sync(cc_secret_schema(), NULL, NULL, "kind", CC_SECRET_SUBSCRIPTION, "calendar", id,
+                                   NULL);
+        return;
+    }
+    if (kind != CC_KIND_CALDAV || !url || !user)
+        return;
+    char *server = cc_secret_server(url);
+    gboolean used = FALSE;
+    for (guint i = 0; i < a->app->calendars->len; i++) {
+        CcCalendar *c = a->app->calendars->pdata[i];
+        char *s = c->kind == CC_KIND_CALDAV && c->url ? cc_secret_server(c->url) : NULL;
+        used = used || (g_strcmp0(s, server) == 0 && g_strcmp0(c->user, user) == 0);
+        g_free(s);
+    }
+    if (!used && server)
+        secret_password_clear_sync(cc_secret_schema(), NULL, NULL, "kind", CC_SECRET_CALDAV, "server", server, "user",
+                                   user, NULL);
+    g_free(server);
+}
+
+static void
+on_delete(GtkButton *b, CcAccounts *a)
+{
+    CcCalendar *c = row_calendar(a, GTK_WIDGET(b));
+    if (!c)
+        return;
+    char *question = g_strdup_printf(_("Delete “%s”?"), c->name);
+    const char *detail = c->kind == CC_KIND_LOCAL
+                             ? _("Its events go to the trash, where they can be restored from.")
+                             : _("The copy on this computer goes to the trash; the server keeps its events.");
+    gboolean yes = ask(a->dialog, question, detail, _("_Delete"));
+    g_free(question);
+    if (!yes)
+        return;
+    char *id = g_strdup(c->id), *url = g_strdup(c->url), *user = g_strdup(c->user);
+    CcKind kind = c->kind;
+    g_ptr_array_remove(a->app->calendars, c);
+    GError *err = NULL;
+    if (!cc_app_save_calendars(a->app, &err)) {
+        cc_app_error(a->dialog, _("Could not save the calendars"), err);
+        g_clear_error(&err);
+    } else {
+        /* with the calendar gone from the list: a file left behind would
+         * come back as a calendar of its own, so nothing is lost */
+        char *name = g_strconcat(id, ".ics", NULL), *path = g_build_filename(cc_store_dir(a->app->store), name, NULL);
+        GFile *f = g_file_new_for_path(path);
+        if (!g_file_trash(f, NULL, &err) && !g_error_matches(err, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
+            cc_app_error(a->dialog, _("Could not move the calendar to the trash"), err);
+        g_clear_error(&err);
+        g_object_unref(f);
+        g_free(path);
+        g_free(name);
+        forget_secrets(a, kind, id, url, user);
+        char *state = cc_calendars_sync_state(id);
+        g_unlink(state);
+        g_free(state);
+    }
+    g_free(user);
+    g_free(url);
+    g_free(id);
+    cc_app_refresh(a->app);
+}
+
+static GtkWidget *
+row_new(CcAccounts *a, const CcCalendar *c)
+{
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    g_object_set(row, "margin", 8, NULL);
+    GdkRGBA rgba;
+    gdk_rgba_parse(&rgba, c->color);
+    GtkWidget *color = gtk_color_button_new_with_rgba(&rgba);
+    gtk_color_chooser_set_use_alpha(GTK_COLOR_CHOOSER(color), FALSE);
+    char *label = g_strdup_printf(_("Color of “%s”"), c->name);
+    gtk_widget_set_tooltip_text(color, label);
+    atk_object_set_name(gtk_widget_get_accessible(color), label);
+    g_free(label);
+    gtk_widget_set_valign(color, GTK_ALIGN_CENTER);
+    g_object_set_data_full(G_OBJECT(color), "calendar", g_strdup(c->id), g_free);
+    g_signal_connect(color, "color-set", G_CALLBACK(on_color), a);
+    gtk_container_add(GTK_CONTAINER(row), color);
+
+    GtkWidget *texts = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+    gtk_widget_set_hexpand(texts, TRUE);
+    GtkWidget *name = gtk_entry_new();
+    gtk_entry_set_text(GTK_ENTRY(name), c->name);
+    atk_object_set_name(gtk_widget_get_accessible(name), _("Calendar name"));
+    g_object_set_data_full(G_OBJECT(name), "calendar", g_strdup(c->id), g_free);
+    g_object_set_data_full(G_OBJECT(row), "name", g_object_ref(name), g_object_unref);
+    g_signal_connect(name, "activate", G_CALLBACK(apply_name), a);
+    g_signal_connect(name, "focus-out-event", G_CALLBACK(on_name_focus_out), a);
+    gtk_container_add(GTK_CONTAINER(texts), name);
+    char *kind = kind_text(c);
+    GtkWidget *k = gtk_label_new(kind);
+    g_free(kind);
+    gtk_label_set_xalign(GTK_LABEL(k), 0);
+    gtk_label_set_ellipsize(GTK_LABEL(k), PANGO_ELLIPSIZE_MIDDLE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(k), "dim-label");
+    gtk_container_add(GTK_CONTAINER(texts), k);
+    gboolean failed;
+    char *status = sync_status(c, &failed);
+    GtkWidget *s = gtk_label_new(status);
+    g_free(status);
+    gtk_label_set_xalign(GTK_LABEL(s), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(s), TRUE);
+    gtk_label_set_selectable(GTK_LABEL(s), failed);
+    gtk_style_context_add_class(gtk_widget_get_style_context(s), failed ? "error" : "dim-label");
+    gtk_container_add(GTK_CONTAINER(texts), s);
+    gtk_container_add(GTK_CONTAINER(row), texts);
+
+    GtkWidget *del = gtk_button_new_from_icon_name("user-trash-symbolic", GTK_ICON_SIZE_BUTTON);
+    char *what = g_strdup_printf(_("Delete “%s”"), c->name);
+    gtk_widget_set_tooltip_text(del, what);
+    atk_object_set_name(gtk_widget_get_accessible(del), what);
+    g_free(what);
+    gtk_widget_set_valign(del, GTK_ALIGN_CENTER);
+    g_object_set_data_full(G_OBJECT(del), "calendar", g_strdup(c->id), g_free);
+    g_signal_connect(del, "clicked", G_CALLBACK(on_delete), a);
+    gtk_container_add(GTK_CONTAINER(row), del);
+    return row;
+}
+
+/* What the rows show: they are built again only when it changes, so a
+ * reload caused by a change made here leaves the row being edited alone. */
+static char *
+signature(CcAccounts *a)
+{
+    GString *s = g_string_new(NULL);
+    for (guint i = 0; i < a->app->calendars->len; i++) {
+        CcCalendar *c = a->app->calendars->pdata[i];
+        gboolean failed;
+        char *status = sync_status(c, &failed);
+        g_string_append_printf(s, "%s\n%s\n%s\n%d\n%s\n", c->id, c->name, c->color, c->kind, status);
+        g_free(status);
+    }
+    return g_string_free(s, FALSE);
+}
+
+static void
+build_rows(CcAccounts *a)
+{
+    char *now = signature(a);
+    if (g_strcmp0(now, a->shown) == 0) {
+        g_free(now);
+        return;
+    }
+    g_free(a->shown);
+    a->shown = now;
+    cc_clear(a->list);
+    gboolean remote = FALSE;
+    for (guint i = 0; i < a->app->calendars->len; i++) {
+        CcCalendar *c = a->app->calendars->pdata[i];
+        gtk_container_add(GTK_CONTAINER(a->list), row_new(a, c));
+        remote = remote || c->kind != CC_KIND_LOCAL;
+    }
+    gtk_widget_set_sensitive(a->sync, remote);
+    gtk_widget_show_all(a->list);
+}
+
+void
+cc_accounts_refresh(CcAccounts *a)
+{
+    build_rows(a);
+}
+
+/* ---- new calendars ---------------------------------------------------------- */
+
+static void
+on_new_local(GtkButton *b, CcAccounts *a)
+{
+    CcCalendar *c = cc_calendars_add(a->app->calendars, _("New Calendar"));
+    char *id = g_strdup(c->id);
+    save_or_warn(a);
+    build_rows(a);
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(a->list));
+    for (GList *r = rows; r; r = r->next) {
+        GtkWidget *box = gtk_bin_get_child(GTK_BIN(r->data));
+        GtkWidget *name = g_object_get_data(G_OBJECT(box), "name");
+        if (name && g_strcmp0(g_object_get_data(G_OBJECT(name), "calendar"), id) == 0)
+            gtk_widget_grab_focus(name);
+    }
+    g_list_free(rows);
+    g_free(id);
+}
+
+static GtkWidget *
+form_dialog(CcAccounts *a, const char *title, const char *accept)
+{
+    GtkWidget *d = gtk_dialog_new_with_buttons(title, GTK_WINDOW(a->dialog),
+                                               GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+                                               _("_Cancel"), GTK_RESPONSE_CANCEL, accept, GTK_RESPONSE_ACCEPT, NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT);
+    gtk_style_context_add_class(
+        gtk_widget_get_style_context(gtk_dialog_get_widget_for_response(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT)),
+        "suggested-action");
+    return d;
+}
+
+static GtkWidget *
+field(GtkWidget *grid, int row, const char *label, GtkWidget *w)
+{
+    GtkWidget *l = gtk_label_new_with_mnemonic(label);
+    gtk_label_set_xalign(GTK_LABEL(l), 1);
+    gtk_label_set_mnemonic_widget(GTK_LABEL(l), w);
+    gtk_style_context_add_class(gtk_widget_get_style_context(l), "dim-label");
+    gtk_grid_attach(GTK_GRID(grid), l, 0, row, 1, 1);
+    gtk_widget_set_hexpand(w, TRUE);
+    gtk_grid_attach(GTK_GRID(grid), w, 1, row, 1, 1);
+    if (GTK_IS_ENTRY(w))
+        gtk_entry_set_activates_default(GTK_ENTRY(w), TRUE);
+    return w;
+}
+
+static GtkWidget *
+form_grid(GtkWidget *dialog)
+{
+    GtkWidget *grid = gtk_grid_new();
+    gtk_grid_set_row_spacing(GTK_GRID(grid), 8);
+    gtk_grid_set_column_spacing(GTK_GRID(grid), 12);
+    g_object_set(grid, "margin", 18, NULL);
+    gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(dialog))), grid);
+    return grid;
+}
+
+/* An http(s) or webcal(s) address with a host. */
+static gboolean
+web_address(const char *text)
+{
+    GUri *u = g_uri_parse(text, G_URI_FLAGS_NONE, NULL);
+    gboolean ok = u && g_uri_get_host(u) && *g_uri_get_host(u) &&
+                  (g_str_equal(g_uri_get_scheme(u), "https") || g_str_equal(g_uri_get_scheme(u), "http") ||
+                   g_str_equal(g_uri_get_scheme(u), "webcal") || g_str_equal(g_uri_get_scheme(u), "webcals"));
+    if (u)
+        g_uri_unref(u);
+    return ok;
+}
+
+static void
+on_address_changed(GtkEntry *e, GtkDialog *d)
+{
+    gtk_dialog_set_response_sensitive(d, GTK_RESPONSE_ACCEPT, web_address(gtk_entry_get_text(e)));
+}
+
+static void
+on_subscribe(GtkButton *b, CcAccounts *a)
+{
+    GtkWidget *d = form_dialog(a, _("Subscribe to a Calendar"), _("_Subscribe"));
+    GtkWidget *grid = form_grid(d);
+    GtkWidget *address = field(grid, 0, _("_Address"), gtk_entry_new());
+    gtk_entry_set_placeholder_text(GTK_ENTRY(address), "webcal://… / https://….ics");
+    gtk_entry_set_input_purpose(GTK_ENTRY(address), GTK_INPUT_PURPOSE_URL);
+    GtkWidget *name = field(grid, 1, _("_Name"), gtk_entry_new());
+    GtkWidget *note = gtk_label_new(_("The address is kept in the keyring: it may hold a private key."));
+    gtk_style_context_add_class(gtk_widget_get_style_context(note), "dim-label");
+    gtk_label_set_line_wrap(GTK_LABEL(note), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(note), 0);
+    gtk_grid_attach(GTK_GRID(grid), note, 1, 2, 1, 1);
+    gtk_dialog_set_response_sensitive(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT, FALSE);
+    g_signal_connect(address, "changed", G_CALLBACK(on_address_changed), d);
+    gtk_widget_show_all(d);
+    gboolean done = FALSE;
+    while (!done && gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT) {
+        const char *url = gtk_entry_get_text(GTK_ENTRY(address));
+        char *server = cc_secret_server(url);
+        const char *typed = gtk_entry_get_text(GTK_ENTRY(name));
+        char *title = g_strstrip(g_strdup(*typed ? typed : (server ? server : url)));
+        CcCalendar *c = cc_calendars_add(a->app->calendars, title);
+        char *label = g_strdup_printf(_("Calendar subscription “%s”"), title);
+        GError *err = NULL;
+        if (secret_password_store_sync(cc_secret_schema(), SECRET_COLLECTION_DEFAULT, label, url, NULL, &err,
+                                       "kind", CC_SECRET_SUBSCRIPTION, "calendar", c->id, NULL)) {
+            c->kind = CC_KIND_SUBSCRIPTION;
+            c->url = g_strdup(server);
+            save_or_warn(a);
+            cc_app_sync(a->app);
+            done = TRUE;
+        } else {
+            g_ptr_array_remove(a->app->calendars, c);
+            cc_app_error(d, _("Could not keep the address in the keyring"), err);
+            g_clear_error(&err);
+        }
+        g_free(label);
+        g_free(title);
+        g_free(server);
+    }
+    gtk_widget_destroy(d);
+    cc_app_refresh(a->app);
+}
+
+/* ---- CalDAV accounts -------------------------------------------------------- */
+
+typedef struct {
+    CcAccounts *accounts;
+    GtkWidget *dialog, *address, *user, *password, *find, *status, *found;
+    GSubprocess *discovery;
+    GCancellable *cancel;
+} Account;
+
+static void
+account_check(Account *ac)
+{
+    gboolean any = FALSE;
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(ac->found));
+    for (GList *r = rows; r; r = r->next)
+        any = any || gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(gtk_bin_get_child(GTK_BIN(r->data))));
+    g_list_free(rows);
+    gtk_dialog_set_response_sensitive(GTK_DIALOG(ac->dialog), GTK_RESPONSE_ACCEPT, any);
+    gtk_widget_set_sensitive(ac->find, !ac->discovery && web_address(gtk_entry_get_text(GTK_ENTRY(ac->address))) &&
+                                           *gtk_entry_get_text(GTK_ENTRY(ac->user)));
+}
+
+static void
+on_account_changed(GtkWidget *w, Account *ac)
+{
+    account_check(ac);
+}
+
+static gboolean
+added(CcAccounts *a, const char *url)
+{
+    for (guint i = 0; i < a->app->calendars->len; i++)
+        if (g_strcmp0(((CcCalendar *)a->app->calendars->pdata[i])->url, url) == 0)
+            return TRUE;
+    return FALSE;
+}
+
+static void
+on_discovered(GObject *source, GAsyncResult *res, gpointer data)
+{
+    Account *ac = data;
+    char *out = NULL, *err_text = NULL;
+    GError *err = NULL;
+    gboolean ok = g_subprocess_communicate_utf8_finish(G_SUBPROCESS(source), res, &out, &err_text, &err);
+    if (g_error_matches(err, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+        g_error_free(err);
+        return; /* the dialog is gone */
+    }
+    g_clear_object(&ac->discovery);
+    cc_clear(ac->found);
+    int n = 0;
+    if (ok && g_subprocess_get_successful(G_SUBPROCESS(source))) {
+        char **lines = g_strsplit(out, "\n", -1);
+        for (char **l = lines; *l; l++) {
+            char **f = g_strsplit(*l, "\t", 3);
+            if (g_strv_length(f) == 3) {
+                GtkWidget *check = gtk_check_button_new_with_label(f[1]);
+                gtk_widget_set_tooltip_text(check, f[0]);
+                g_object_set_data_full(G_OBJECT(check), "url", g_strdup(f[0]), g_free);
+                g_object_set_data_full(G_OBJECT(check), "name", g_strdup(f[1]), g_free);
+                g_object_set_data_full(G_OBJECT(check), "color", g_strdup(f[2]), g_free);
+                gboolean have = added(ac->accounts, f[0]);
+                gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(check), !have);
+                gtk_widget_set_sensitive(check, !have);
+                g_signal_connect(check, "toggled", G_CALLBACK(on_account_changed), ac);
+                gtk_container_add(GTK_CONTAINER(ac->found), check);
+                n++;
+            }
+            g_strfreev(f);
+        }
+        g_strfreev(lines);
+        gtk_label_set_text(GTK_LABEL(ac->status), n ? _("Choose the calendars to add:") : _("No calendars found"));
+    } else {
+        char *msg = err ? g_strdup(err->message) : g_strstrip(g_strdup(err_text ? err_text : ""));
+        char *text = g_strdup_printf(_("Could not reach the calendars: %s"), msg);
+        gtk_label_set_text(GTK_LABEL(ac->status), text);
+        g_free(text);
+        g_free(msg);
+    }
+    gtk_widget_show_all(ac->found);
+    g_clear_error(&err);
+    g_free(out);
+    g_free(err_text);
+    account_check(ac);
+}
+
+static void
+on_find(GtkButton *b, Account *ac)
+{
+    GError *err = NULL;
+    ac->discovery = g_subprocess_new(G_SUBPROCESS_FLAGS_STDIN_PIPE | G_SUBPROCESS_FLAGS_STDOUT_PIPE |
+                                         G_SUBPROCESS_FLAGS_STDERR_PIPE,
+                                     &err, "big-wm-calendar-sync", "--discover",
+                                     gtk_entry_get_text(GTK_ENTRY(ac->address)), "--user",
+                                     gtk_entry_get_text(GTK_ENTRY(ac->user)), NULL);
+    if (!ac->discovery) {
+        gtk_label_set_text(GTK_LABEL(ac->status), err->message);
+        g_error_free(err);
+        return;
+    }
+    gtk_label_set_text(GTK_LABEL(ac->status), _("Looking for calendars…"));
+    char *input = g_strconcat(gtk_entry_get_text(GTK_ENTRY(ac->password)), "\n", NULL);
+    g_subprocess_communicate_utf8_async(ac->discovery, input, ac->cancel, on_discovered, ac);
+    explicit_bzero(input, strlen(input));
+    g_free(input);
+    account_check(ac);
+}
+
+static void
+add_found(Account *ac)
+{
+    CcAccounts *a = ac->accounts;
+    const char *user = gtk_entry_get_text(GTK_ENTRY(ac->user)), *password = gtk_entry_get_text(GTK_ENTRY(ac->password));
+    GHashTable *stored = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(ac->found));
+    GError *err = NULL;
+    for (GList *r = rows; r && !err; r = r->next) {
+        GtkWidget *check = gtk_bin_get_child(GTK_BIN(r->data));
+        const char *url = g_object_get_data(G_OBJECT(check), "url");
+        if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(check)) || added(a, url))
+            continue;
+        char *server = cc_secret_server(url);
+        if (server && !g_hash_table_contains(stored, server)) {
+            char *label = g_strdup_printf(_("CalDAV password of %s at %s"), user, server);
+            if (secret_password_store_sync(cc_secret_schema(), SECRET_COLLECTION_DEFAULT, label, password, NULL, &err,
+                                           "kind", CC_SECRET_CALDAV, "server", server, "user", user, NULL))
+                g_hash_table_add(stored, g_strdup(server));
+            g_free(label);
+        }
+        if (server && !err) {
+            CcCalendar *c = cc_calendars_add(a->app->calendars, g_object_get_data(G_OBJECT(check), "name"));
+            const char *color = g_object_get_data(G_OBJECT(check), "color");
+            if (color && *color) {
+                g_free(c->color);
+                c->color = g_ascii_strdown(color, -1);
+            }
+            c->kind = CC_KIND_CALDAV;
+            c->url = g_strdup(url);
+            c->user = g_strdup(user);
+        }
+        g_free(server);
+    }
+    g_list_free(rows);
+    g_hash_table_unref(stored);
+    if (err) {
+        cc_app_error(ac->dialog, _("Could not keep the password in the keyring"), err);
+        g_error_free(err);
+    }
+    save_or_warn(a);
+    cc_app_sync(a->app);
+}
+
+static void
+on_add_account(GtkButton *b, CcAccounts *a)
+{
+    Account ac = { .accounts = a, .cancel = g_cancellable_new() };
+    ac.dialog = form_dialog(a, _("Add a CalDAV Account"), _("_Add"));
+    GtkWidget *grid = form_grid(ac.dialog);
+    ac.address = field(grid, 0, _("_Server"), gtk_entry_new());
+    gtk_entry_set_placeholder_text(GTK_ENTRY(ac.address), "https://cloud.example.com");
+    gtk_entry_set_input_purpose(GTK_ENTRY(ac.address), GTK_INPUT_PURPOSE_URL);
+    ac.user = field(grid, 1, _("_User"), gtk_entry_new());
+    ac.password = field(grid, 2, _("_Password"), gtk_entry_new());
+    gtk_entry_set_visibility(GTK_ENTRY(ac.password), FALSE);
+    gtk_entry_set_input_purpose(GTK_ENTRY(ac.password), GTK_INPUT_PURPOSE_PASSWORD);
+    ac.find = gtk_button_new_with_mnemonic(_("_Find Calendars"));
+    gtk_widget_set_halign(ac.find, GTK_ALIGN_START);
+    gtk_grid_attach(GTK_GRID(grid), ac.find, 1, 3, 1, 1);
+    ac.status = gtk_label_new(_("The password is kept in the keyring."));
+    gtk_label_set_xalign(GTK_LABEL(ac.status), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(ac.status), TRUE);
+    gtk_label_set_selectable(GTK_LABEL(ac.status), TRUE);
+    gtk_grid_attach(GTK_GRID(grid), ac.status, 1, 4, 1, 1);
+    ac.found = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(ac.found), GTK_SELECTION_NONE);
+    gtk_grid_attach(GTK_GRID(grid), ac.found, 1, 5, 1, 1);
+    g_signal_connect(ac.address, "changed", G_CALLBACK(on_account_changed), &ac);
+    g_signal_connect(ac.user, "changed", G_CALLBACK(on_account_changed), &ac);
+    g_signal_connect(ac.find, "clicked", G_CALLBACK(on_find), &ac);
+    account_check(&ac);
+    gtk_widget_show_all(ac.dialog);
+    if (gtk_dialog_run(GTK_DIALOG(ac.dialog)) == GTK_RESPONSE_ACCEPT)
+        add_found(&ac);
+    g_cancellable_cancel(ac.cancel);
+    if (ac.discovery) {
+        g_subprocess_force_exit(ac.discovery);
+        g_clear_object(&ac.discovery);
+    }
+    g_object_unref(ac.cancel);
+    gtk_widget_destroy(ac.dialog);
+    cc_app_refresh(a->app);
+}
+
+/* ---- the dialog ------------------------------------------------------------- */
+
+static void
+on_sync_now(GtkButton *b, CcAccounts *a)
+{
+    cc_app_sync(a->app);
+}
+
+static void
+on_destroy(GtkWidget *w, CcAccounts *a)
+{
+    a->app->accounts = NULL;
+    g_free(a->shown);
+    g_free(a);
+}
+
+static GtkWidget *
+button(GtkWidget *box, const char *label, GCallback cb, CcAccounts *a)
+{
+    GtkWidget *b = gtk_button_new_with_mnemonic(label);
+    g_signal_connect(b, "clicked", cb, a);
+    gtk_container_add(GTK_CONTAINER(box), b);
+    return b;
+}
+
+void
+cc_accounts_present(CcApp *app, GtkWindow *parent)
+{
+    if (app->accounts) {
+        gtk_window_present(GTK_WINDOW(app->accounts->dialog));
+        return;
+    }
+    CcAccounts *a = g_new0(CcAccounts, 1);
+    a->app = app;
+    app->accounts = a;
+    a->dialog = gtk_dialog_new_with_buttons(_("Calendars and Accounts"), parent,
+                                            GTK_DIALOG_DESTROY_WITH_PARENT, _("_Close"), GTK_RESPONSE_CLOSE, NULL);
+    gtk_window_set_default_size(GTK_WINDOW(a->dialog), 560, 460);
+    gtk_application_add_window(app->app, GTK_WINDOW(a->dialog));
+    g_signal_connect(a->dialog, "destroy", G_CALLBACK(on_destroy), a);
+    g_signal_connect(a->dialog, "response", G_CALLBACK(gtk_widget_destroy), NULL);
+
+    GtkWidget *content = gtk_dialog_get_content_area(GTK_DIALOG(a->dialog));
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_widget_set_vexpand(sw, TRUE);
+    a->list = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(a->list), GTK_SELECTION_NONE);
+    gtk_container_add(GTK_CONTAINER(sw), a->list);
+    gtk_container_add(GTK_CONTAINER(content), sw);
+    GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    g_object_set(bar, "margin", 8, NULL);
+    button(bar, _("_New Calendar"), G_CALLBACK(on_new_local), a);
+    button(bar, _("_Subscribe…"), G_CALLBACK(on_subscribe), a);
+    button(bar, _("Add _CalDAV Account…"), G_CALLBACK(on_add_account), a);
+    a->sync = gtk_button_new_from_icon_name("view-refresh-symbolic", GTK_ICON_SIZE_BUTTON);
+    gtk_widget_set_tooltip_text(a->sync, _("Sync Now"));
+    atk_object_set_name(gtk_widget_get_accessible(a->sync), _("Sync Now"));
+    g_signal_connect(a->sync, "clicked", G_CALLBACK(on_sync_now), a);
+    gtk_widget_set_hexpand(a->sync, TRUE);
+    gtk_widget_set_halign(a->sync, GTK_ALIGN_END);
+    gtk_container_add(GTK_CONTAINER(bar), a->sync);
+    gtk_container_add(GTK_CONTAINER(content), bar);
+    build_rows(a);
+    gtk_widget_show_all(a->dialog);
+}

@@ -1,0 +1,19 @@
+// Right-click menu of the Clock & Calendar dock-app on wlmaker (installed in
+// /usr/share/wlmaker/Dockapps.d/). The dock-app mirrors these values with
+// ~/.config/big-wm/clock-calendar.conf, which the X11 menu edits. Titles are
+// translated with the dock-app's catalog.
+{
+  TextDomain = "big-wm-clock-calendar";
+  Actions = (
+    { Title = "Open Calendar"; Command = "big-wm-calendar"; },
+    { Title = "New Event..."; Command = "big-wm-calendar --new-event"; }
+  );
+  Preferences = (
+    { Key = Layout; Title = "Layout"; Default = clock;
+      Choices = ((calendar, "Calendar"), (clock, "Time and calendar"), (day, "Calendar and agenda"),
+                 (agenda, "Agenda"), (full, "Complete")); },
+    { Key = Hours24; Title = "24-hour clock"; Type = Bool; Default = Yes; },
+    { Key = Seconds; Title = "Show seconds"; Type = Bool; Default = No; },
+    { Key = Discreet; Title = "Discreet (hide event titles)"; Type = Bool; Default = No; }
+  );
+}

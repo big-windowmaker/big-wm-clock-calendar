@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+test_env = ['LC_ALL=C.UTF-8', 'TZ=America/Sao_Paulo', 'G_DEBUG=fatal-criticals']
+
+test('face', executable('test-face', 'test-face.c', dependencies: core_dep), env: test_env)
+test('store', executable('test-store', 'test-store.c', dependencies: core_dep), env: test_env)
+test('agenda', executable('test-agenda', 'test-agenda.c', dependencies: core_dep), env: test_env)
+test('calendars', executable('test-calendars', 'test-calendars.c', dependencies: core_dep), env: test_env)
+test('rule', executable('test-rule', 'test-rule.c', dependencies: core_dep), env: test_env)
+test('dav', executable('test-dav', 'test-dav.c', '../src/cc-dav.c', dependencies: core_dep), env: test_env)
+python = find_program('python3')
+test('sync', python, args: [files('test-sync.py'), sync_exe], timeout: 120)
+desktop_validate = find_program('desktop-file-validate', required: false)
+if desktop_validate.found()
+  test('desktop', desktop_validate, args: [desktop])
+endif

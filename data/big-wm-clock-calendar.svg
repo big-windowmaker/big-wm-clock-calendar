@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e4e4e4"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d8423a"/>
+      <stop offset="1" stop-color="#a52a2a"/>
+    </linearGradient>
+    <radialGradient id="dial" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d2d2d2"/>
+    </radialGradient>
+  </defs>
+  <rect x="10" y="14" width="96" height="98" rx="8" fill="#000" opacity="0.18"/>
+  <rect x="8" y="10" width="96" height="98" rx="8" fill="url(#page)" stroke="#6b6b6b" stroke-width="2"/>
+  <path d="M8 18a8 8 0 0 1 8-8h80a8 8 0 0 1 8 8v16H8z" fill="url(#band)"/>
+  <rect x="26" y="4" width="8" height="16" rx="3" fill="#4a4a4a"/>
+  <rect x="78" y="4" width="8" height="16" rx="3" fill="#4a4a4a"/>
+  <g fill="#9a9a9a">
+    <rect x="18" y="44" width="10" height="8" rx="1.5"/><rect x="34" y="44" width="10" height="8" rx="1.5"/>
+    <rect x="50" y="44" width="10" height="8" rx="1.5"/><rect x="66" y="44" width="10" height="8" rx="1.5"/>
+    <rect x="82" y="44" width="10" height="8" rx="1.5"/>
+    <rect x="18" y="58" width="10" height="8" rx="1.5"/><rect x="34" y="58" width="10" height="8" rx="1.5"/>
+    <rect x="50" y="58" width="10" height="8" rx="1.5" fill="#3465a4"/><rect x="66" y="58" width="10" height="8" rx="1.5"/>
+    <rect x="18" y="72" width="10" height="8" rx="1.5"/><rect x="34" y="72" width="10" height="8" rx="1.5"/>
+    <rect x="18" y="86" width="10" height="8" rx="1.5"/><rect x="34" y="86" width="10" height="8" rx="1.5"/>
+  </g>
+  <circle cx="88" cy="90" r="32" fill="#000" opacity="0.2"/>
+  <circle cx="86" cy="87" r="31" fill="url(#dial)" stroke="#4a4a4a" stroke-width="3"/>
+  <g stroke="#4a4a4a" stroke-width="3" stroke-linecap="round">
+    <line x1="86" y1="61" x2="86" y2="66"/><line x1="86" y1="108" x2="86" y2="113"/>
+    <line x1="60" y1="87" x2="65" y2="87"/><line x1="107" y1="87" x2="112" y2="87"/>
+  </g>
+  <g stroke-linecap="round">
+    <line x1="86" y1="87" x2="86" y2="68" stroke="#2e2e2e" stroke-width="4"/>
+    <line x1="86" y1="87" x2="100" y2="95" stroke="#2e2e2e" stroke-width="4"/>
+  </g>
+  <circle cx="86" cy="87" r="3.5" fill="#a52a2a"/>
+</svg>

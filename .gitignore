@@ -1,0 +1,6 @@
+build/
+__pycache__/
+pkgbuild/big-wm-clock-calendar/
+pkgbuild/src/
+pkgbuild/pkg/
+pkgbuild/*.pkg.tar*

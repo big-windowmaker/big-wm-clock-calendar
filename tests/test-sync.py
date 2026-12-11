@@ -1,0 +1,488 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""big-wm-calendar-sync against a small CalDAV server in this process.
+
+The server keeps the part of RFC 4791 the sync uses: PROPFIND (discovery and
+the collection's ETags), REPORT calendar-multiget, GET, and PUT and DELETE
+with If-Match and If-None-Match. Changes "on the server" are made through it
+the way another client would. The keyring tests run gnome-keyring in a
+private D-Bus session; the others run with no session bus at all.
+"""
+
+import http.server
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from base64 import b64encode
+from hashlib import sha1
+from html import escape, unescape
+from pathlib import Path
+
+SYNC = sys.argv.pop(1)
+
+HOME = "/dav/home/"
+CAL = HOME + "cal/"
+TASKS = HOME + "tasks/"
+
+
+def event(uid, summary, start="20261215T100000Z"):
+    return (
+        f"BEGIN:VEVENT\r\nUID:{uid}\r\nDTSTAMP:20261201T000000Z\r\nDTSTART:{start}\r\n"
+        f"SUMMARY:{summary}\r\nEND:VEVENT\r\n"
+    )
+
+
+def calendar(*events):
+    return (
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//test//EN\r\n"
+        + "".join(events)
+        + "END:VCALENDAR\r\n"
+    )
+
+
+def summaries(text):
+    """UID → SUMMARY of the VEVENTs of an iCalendar text."""
+    out = {}
+    for block in re.findall(r"BEGIN:VEVENT\r?\n(.*?)END:VEVENT", text, re.DOTALL):
+        uid = re.search(r"^UID:(.*?)\r?$", block, re.MULTILINE).group(1)
+        out[uid] = re.search(r"^SUMMARY:(.*?)\r?$", block, re.MULTILINE).group(1)
+    return out
+
+
+class Server(http.server.ThreadingHTTPServer):
+    def __init__(self):
+        super().__init__(("127.0.0.1", 0), Handler)
+        self.items = {}  # path → (etag, text)
+        self.feed = None  # (etag, text) at /feed.ics
+        self.log = []  # (method, path)
+        self.auth = None  # "user:password"
+        self.base = f"http://127.0.0.1:{self.server_address[1]}"
+
+    def put(self, path, text):
+        self.items[path] = (f'"{sha1(text.encode()).hexdigest()[:12]}"', text)
+
+
+def response(href, props, status="200 OK"):
+    return (
+        f"<d:response><d:href>{escape(href)}</d:href><d:propstat><d:prop>{props}</d:prop>"
+        f"<d:status>HTTP/1.1 {status}</d:status></d:propstat></d:response>"
+    )
+
+
+def multistatus(body):
+    return (
+        '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" '
+        f'xmlns:a="http://apple.com/ns/ical/">{body}</d:multistatus>'
+    )
+
+
+CALENDAR_PROPS = (
+    "<d:resourcetype><d:collection/><c:calendar/></d:resourcetype><d:displayname>Work</d:displayname>"
+    "<a:calendar-color>#FF0000FF</a:calendar-color><c:supported-calendar-component-set>"
+    '<c:comp name="VEVENT"/></c:supported-calendar-component-set>'
+)
+TASKS_PROPS = (
+    "<d:resourcetype><d:collection/><c:calendar/></d:resourcetype><c:supported-calendar-component-set>"
+    '<c:comp name="VTODO"/></c:supported-calendar-component-set>'
+)
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    server: Server
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *args):
+        pass
+
+    def body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return self.rfile.read(n).decode() if n else ""
+
+    def send(self, code, text="", headers=()):
+        data = text.encode()
+        self.send_response(code)
+        for k, v in headers:
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def allowed(self):
+        auth = self.server.auth
+        if (
+            auth
+            and self.headers.get("Authorization")
+            != "Basic " + b64encode(auth.encode()).decode()
+        ):
+            self.body()
+            self.send(401, headers=[("WWW-Authenticate", 'Basic realm="test"')])
+            return False
+        self.server.log.append((self.command, self.path))
+        return True
+
+    def do_PROPFIND(self):
+        if not self.allowed():
+            return
+        self.body()
+        depth = self.headers.get("Depth", "0")
+        if self.path == "/.well-known/caldav":
+            self.send(301, headers=[("Location", "/dav/")])
+        elif self.path == "/dav/":
+            principal = "<d:current-user-principal><d:href>/dav/principal/</d:href></d:current-user-principal>"
+            self.send(207, multistatus(response(self.path, principal)))
+        elif self.path == "/dav/principal/":
+            home = f"<c:calendar-home-set><d:href>{HOME}</d:href></c:calendar-home-set>"
+            self.send(207, multistatus(response(self.path, home)))
+        elif self.path == HOME:
+            body = response(HOME, "<d:resourcetype><d:collection/></d:resourcetype>")
+            if depth == "1":
+                body += response(CAL, CALENDAR_PROPS) + response(TASKS, TASKS_PROPS)
+            self.send(207, multistatus(body))
+        elif self.path == CAL:
+            body = response(CAL, CALENDAR_PROPS)
+            if depth == "1":
+                for path, (etag, _) in sorted(self.server.items.items()):
+                    body += response(
+                        path, f"<d:resourcetype/><d:getetag>{escape(etag)}</d:getetag>"
+                    )
+            self.send(207, multistatus(body))
+        else:
+            self.send(404)
+
+    def do_REPORT(self):
+        if not self.allowed():
+            return
+        body = ""
+        for href in re.findall(r"<d:href>(.*?)</d:href>", self.body()):
+            path = unescape(href)
+            if path in self.server.items:
+                etag, text = self.server.items[path]
+                props = f"<d:getetag>{escape(etag)}</d:getetag><c:calendar-data>{escape(text)}</c:calendar-data>"
+                body += response(path, props)
+            else:
+                body += f"<d:response><d:href>{escape(path)}</d:href><d:status>HTTP/1.1 404 Not Found</d:status></d:response>"
+        self.send(207, multistatus(body))
+
+    def do_GET(self):
+        if not self.allowed():
+            return
+        feed = self.server.feed
+        if self.path == "/feed.ics" and feed:
+            if self.headers.get("If-None-Match") == feed[0]:
+                self.send(304)
+            else:
+                self.send(
+                    200, feed[1], [("ETag", feed[0]), ("Content-Type", "text/calendar")]
+                )
+        elif self.path in self.server.items:
+            etag, text = self.server.items[self.path]
+            self.send(200, text, [("ETag", etag)])
+        else:
+            self.send(404)
+
+    def do_PUT(self):
+        if not self.allowed():
+            return
+        text = self.body()
+        have = self.server.items.get(self.path)
+        if (self.headers.get("If-None-Match") == "*" and have) or (
+            self.headers.get("If-Match")
+            and (not have or have[0] != self.headers["If-Match"])
+        ):
+            self.send(412)
+            return
+        self.server.put(self.path, text)
+        self.send(
+            204 if have else 201, headers=[("ETag", self.server.items[self.path][0])]
+        )
+
+    def do_DELETE(self):
+        if not self.allowed():
+            return
+        have = self.server.items.get(self.path)
+        if not have:
+            self.send(404)
+        elif self.headers.get("If-Match") and have[0] != self.headers["If-Match"]:
+            self.send(412)
+        else:
+            del self.server.items[self.path]
+            self.send(204)
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.server = Server()
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.dir = Path(tempfile.mkdtemp(prefix="cc-sync-"))
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.env = dict(
+            os.environ,
+            HOME=str(self.dir),
+            XDG_CONFIG_HOME=str(self.dir / "config"),
+            XDG_DATA_HOME=str(self.dir / "data"),
+            XDG_STATE_HOME=str(self.dir / "state"),
+            XDG_RUNTIME_DIR=str(self.dir / "run"),
+            DBUS_SESSION_BUS_ADDRESS="unix:path=/nonexistent",
+            LC_ALL="C.UTF-8",
+        )
+        self.calendars = self.dir / "data" / "big-wm-clock-calendar" / "calendars"
+        self.local = self.calendars / "work.ics"
+        self.conflicts = self.dir / "state" / "big-wm-clock-calendar" / "conflicts"
+        (self.dir / "config" / "big-wm").mkdir(parents=True)
+        (self.dir / "run").mkdir(mode=0o700)
+
+    def configure(self, text):
+        (self.dir / "config" / "big-wm" / "calendars.conf").write_text(
+            text, encoding="utf-8"
+        )
+
+    def caldav(self, user=""):
+        self.configure(
+            f"[Calendar work]\nName=Work\nKind=caldav\nUrl={self.server.base}{CAL}\nUser={user}\n"
+        )
+
+    def sync(self, *args, stdin=None, ok=True):
+        self.server.log.clear()
+        p = subprocess.run(
+            [SYNC, *args],
+            env=self.env,
+            input=stdin,
+            capture_output=True,
+            encoding="utf-8",
+            timeout=60,
+            check=False,
+        )
+        if ok and p.returncode != 0:
+            self.fail(f"sync failed ({p.returncode}): {p.stderr} {self.server.log}")
+        return p
+
+    def read_local(self):
+        return summaries(self.local.read_text(encoding="utf-8"))
+
+    def edit_local(self, change):
+        self.local.write_text(
+            change(self.local.read_text(encoding="utf-8")), encoding="utf-8"
+        )
+
+    def on_server(self):
+        return {
+            p.rsplit("/", 1)[1]: next(iter(summaries(t).values()))
+            for p, (_, t) in self.server.items.items()
+        }
+
+    def methods(self):
+        return sorted({m for m, _ in self.server.log})
+
+
+class SyncTest(Base):
+    def test_two_way(self):
+        s = self.server
+        for uid, summary in (("a", "A1"), ("b", "B1"), ("d", "D1")):
+            s.put(CAL + uid + ".ics", calendar(event(uid, summary)))
+        self.caldav()
+        self.sync()
+        self.assertEqual(self.read_local(), {"a": "A1", "b": "B1", "d": "D1"})
+
+        # nothing changed: one listing, the file left alone
+        before = self.local.stat().st_mtime_ns
+        self.sync()
+        self.assertEqual(self.methods(), ["PROPFIND"])
+        self.assertEqual(self.local.stat().st_mtime_ns, before)
+
+        # both sides change; d on both
+        s.put(CAL + "a.ics", calendar(event("a", "A2")))
+        del s.items[CAL + "b.ics"]
+        s.put(CAL + "d.ics", calendar(event("d", "D-server")))
+        self.edit_local(
+            lambda t: t.replace("SUMMARY:D1", "SUMMARY:D-local").replace(
+                "END:VCALENDAR", event("c", "C1") + "END:VCALENDAR"
+            )
+        )
+        p = self.sync()
+        self.assertEqual(self.read_local(), {"a": "A2", "c": "C1", "d": "D-server"})
+        self.assertEqual(
+            self.on_server(), {"a.ics": "A2", "c.ics": "C1", "d.ics": "D-server"}
+        )
+        kept = list(self.conflicts.iterdir())
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(
+            summaries(kept[0].read_text(encoding="utf-8")), {"d": "D-local"}
+        )
+        self.assertIn(str(kept[0]), p.stderr)
+
+        # deleted here
+        self.edit_local(
+            lambda t: re.sub(
+                r"BEGIN:VEVENT\r?\nUID:a\r?\n.*?END:VEVENT\r?\n", "", t, flags=re.DOTALL
+            )
+        )
+        self.sync()
+        self.assertIn("DELETE", self.methods())
+        self.assertNotIn("a.ics", self.on_server())
+
+        # changed here, deleted on the server: sent again
+        self.edit_local(lambda t: t.replace("SUMMARY:C1", "SUMMARY:C2"))
+        del s.items[CAL + "c.ics"]
+        self.sync()
+        self.assertEqual(self.on_server(), {"c.ics": "C2", "d.ics": "D-server"})
+        self.assertEqual(self.read_local(), {"c": "C2", "d": "D-server"})
+
+    def test_file_lost(self):
+        """Guards: persisted data: a missing local file is never read as everything deleted here."""
+        for uid in "ab":
+            self.server.put(CAL + uid + ".ics", calendar(event(uid, uid.upper())))
+        self.caldav()
+        self.sync()
+        self.local.unlink()
+        self.sync()
+        self.assertNotIn("DELETE", self.methods())
+        self.assertEqual(self.on_server(), {"a.ics": "A", "b.ics": "B"})
+        self.assertEqual(self.read_local(), {"a": "A", "b": "B"})
+
+    def test_discovery(self):
+        self.server.auth = "ana:secret"
+        p = self.sync(
+            "--discover", self.server.base + "/", "--user", "ana", stdin="secret\n"
+        )
+        self.assertEqual(p.stdout, f"{self.server.base}{CAL}\tWork\t#FF0000\n")
+        self.assertIn(("PROPFIND", "/.well-known/caldav"), self.server.log)
+        p = self.sync(
+            "--discover",
+            self.server.base + "/",
+            "--user",
+            "ana",
+            stdin="wrong\n",
+            ok=False,
+        )
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(p.stdout, "")
+
+
+def stop(process):
+    process.terminate()
+    process.wait(timeout=10)
+
+
+@unittest.skipUnless(
+    shutil.which("gnome-keyring-daemon") and shutil.which("dbus-daemon"),
+    "no gnome-keyring",
+)
+class KeyringTest(Base):
+    """Passwords and subscription addresses come from the keyring."""
+
+    def setUp(self):
+        super().setUp()
+        # no service directories: the bus must not start a keyring of its own,
+        # which would ask for a password on a display the test lacks
+        config = self.dir / "bus.conf"
+        config.write_text(
+            "<busconfig><type>session</type><listen>unix:dir="
+            + str(self.dir)
+            + "</listen>"
+            "<auth>EXTERNAL</auth><policy context='default'><allow send_destination='*' eavesdrop='true'/>"
+            "<allow eavesdrop='true'/><allow own='*'/></policy></busconfig>",
+            encoding="utf-8",
+        )
+        bus = subprocess.Popen(
+            [
+                "dbus-daemon",
+                "--config-file=" + str(config),
+                "--nofork",
+                "--print-address=1",
+            ],
+            stdout=subprocess.PIPE,
+            encoding="utf-8",
+            env=self.env,
+        )
+        self.addCleanup(stop, bus)
+        self.env["DBUS_SESSION_BUS_ADDRESS"] = bus.stdout.readline().strip()
+        # its own control directory, never the session's; the password
+        # creates the login keyring without a prompt
+        keyring = subprocess.Popen(
+            [
+                "gnome-keyring-daemon",
+                "--foreground",
+                "--unlock",
+                "--components=secrets",
+                "--control-directory=" + self.env["XDG_RUNTIME_DIR"],
+            ],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            env=self.env,
+        )
+        keyring.stdin.write(b"test")
+        keyring.stdin.close()
+        self.addCleanup(stop, keyring)
+        owner = [
+            "dbus-send", "--print-reply=literal", "--dest=org.freedesktop.DBus", "/org/freedesktop/DBus",
+            "org.freedesktop.DBus.NameHasOwner", "string:org.freedesktop.secrets",
+        ]  # fmt: skip
+        deadline = time.monotonic() + 10
+        while (
+            "true"
+            not in subprocess.run(
+                owner, check=False, env=self.env, capture_output=True, encoding="utf-8"
+            ).stdout
+        ):
+            if time.monotonic() > deadline:
+                self.fail("the test keyring did not take org.freedesktop.secrets")
+            time.sleep(0.05)
+
+    def store(self, secret, **attributes):
+        code = (
+            "import sys, gi\n"
+            "gi.require_version('Secret', '1')\n"
+            "from gi.repository import Secret\n"
+            "s = Secret.Schema.new('io.github.big_windowmaker.ClockCalendar', Secret.SchemaFlags.NONE,\n"
+            "    {k: Secret.SchemaAttributeType.STRING for k in ('kind', 'server', 'user', 'calendar')})\n"
+            "a = dict(arg.split('=', 1) for arg in sys.argv[2:])\n"
+            "assert Secret.password_store_sync(s, a, Secret.COLLECTION_DEFAULT, 'test', sys.argv[1], None)\n"
+        )
+        args = [f"{k}={v}" for k, v in attributes.items()]
+        subprocess.run(
+            [sys.executable, "-I", "-c", code, secret, *args],
+            env=self.env,
+            check=True,
+            timeout=30,
+        )
+
+    def test_password(self):
+        self.server.auth = "ana:secret"
+        self.server.put(CAL + "a.ics", calendar(event("a", "A")))
+        self.caldav(user="ana")
+        p = self.sync(ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("ana", p.stderr)
+        self.store("secret", kind="caldav", server=self.server.base, user="ana")
+        self.sync()
+        self.assertEqual(self.read_local(), {"a": "A"})
+
+    def test_subscription(self):
+        self.server.feed = ('"f1"', calendar(event("h", "Holiday", "20261225")))
+        self.configure(
+            "[Calendar feed]\nName=Holidays\nKind=subscription\nUrl=127.0.0.1\n"
+        )
+        self.store(self.server.base + "/feed.ics", kind="subscription", calendar="feed")
+        self.sync()
+        feed = self.calendars / "feed.ics"
+        self.assertEqual(summaries(feed.read_text(encoding="utf-8")), {"h": "Holiday"})
+        before = feed.stat().st_mtime_ns
+        self.sync()
+        self.assertEqual(feed.stat().st_mtime_ns, before)
+        self.server.feed = ('"f2"', "this is not iCalendar")
+        p = self.sync(ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(summaries(feed.read_text(encoding="utf-8")), {"h": "Holiday"})
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -1,0 +1,1103 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * big-wm-calendar-sync: downloads the subscribed calendars again and keeps
+ * the CalDAV ones (RFC 4791) in sync both ways; with --discover, lists the
+ * calendars of a CalDAV account. The dock-app starts it on the calendars'
+ * refresh interval and the calendar after a change; one runs at a time.
+ *
+ * A CalDAV calendar is one local .ics file. Its state file records each
+ * resource of the collection (href, ETag, UID) and a hash of its events as
+ * last synced, which tells a change made here from one made on the server:
+ *
+ *   changed on the server   the server's version; a change made here too is
+ *                           kept in the conflicts directory
+ *   deleted on the server   deleted here, unless changed here: sent again
+ *   changed here            PUT, If-Match the last ETag
+ *   new here                PUT, If-None-Match *
+ *   deleted here            DELETE, If-Match the last ETag
+ *
+ * A refused precondition (412) leaves the state as it was, so the next run
+ * sees the server's change. Without a state, or without the local file, the
+ * run starts over: everything on the server is taken, nothing is deleted.
+ */
+#include <fcntl.h>
+#include <glib/gi18n.h>
+#include <glib/gstdio.h>
+#include <libical/ical.h>
+#include <libsoup/soup.h>
+#include <locale.h>
+#include <string.h>
+#include <sys/file.h>
+
+#include "cc-calendars.h"
+#include "cc-dav.h"
+#include "cc-secret.h"
+#include "cc-settings.h"
+#include "cc-store.h"
+
+#define MAX_BODY (32 << 20)
+#define MAX_REDIRECTS 5
+#define BATCH 100
+#define RESOURCE "Resource "
+
+#define XML_HEAD "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+#define NAMESPACES "xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\" xmlns:a=\"http://apple.com/ns/ical/\""
+#define CAL_HEAD "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Big WindowMaker//Clock and Calendar//EN\r\n"
+#define CAL_TAIL "END:VCALENDAR\r\n"
+
+/* ---- HTTP ---------------------------------------------------------------- */
+
+typedef struct {
+    SoupSession *session;
+    char *server; /* where the credentials may go: "scheme://host[:port]" */
+    char *user, *password;
+} Http;
+
+typedef struct {
+    guint status;
+    GBytes *body;
+    char *etag;
+    char *url; /* after redirects */
+} Reply;
+
+static void
+reply_clear(Reply *r)
+{
+    g_clear_pointer(&r->body, g_bytes_unref);
+    g_clear_pointer(&r->etag, g_free);
+    g_clear_pointer(&r->url, g_free);
+}
+
+static gboolean
+loopback(const char *host)
+{
+    return g_str_equal(host, "localhost") || g_str_equal(host, "127.0.0.1") || g_str_equal(host, "::1");
+}
+
+/* The password goes only to the account's server, and in clear text only to
+ * this machine. */
+static gboolean
+on_authenticate(SoupMessage *msg, SoupAuth *auth, gboolean retrying, gpointer data)
+{
+    Http *h = data;
+    if (retrying || !h->user || !h->password)
+        return FALSE;
+    GUri *u = soup_message_get_uri(msg);
+    char *uri = g_uri_to_string(u), *server = cc_secret_server(uri);
+    gboolean ok = g_strcmp0(server, h->server) == 0 &&
+                  (g_str_equal(g_uri_get_scheme(u), "https") || loopback(g_uri_get_host(u)));
+    if (ok)
+        soup_auth_authenticate(auth, h->user, h->password);
+    g_free(server);
+    g_free(uri);
+    return ok;
+}
+
+static gboolean
+read_capped(GInputStream *in, Reply *r, GError **error)
+{
+    GByteArray *buf = g_byte_array_new();
+    guint8 chunk[65536];
+    gssize n;
+    while ((n = g_input_stream_read(in, chunk, sizeof chunk, NULL, error)) > 0) {
+        if (buf->len + n > MAX_BODY) {
+            g_set_error(error, G_IO_ERROR, G_IO_ERROR_MESSAGE_TOO_LARGE, _("%s: the answer is over %d MiB"), r->url,
+                        MAX_BODY >> 20);
+            n = -1;
+            break;
+        }
+        g_byte_array_append(buf, chunk, n);
+    }
+    if (n < 0) {
+        g_byte_array_unref(buf);
+        return FALSE;
+    }
+    r->body = g_byte_array_free_to_bytes(buf);
+    return TRUE;
+}
+
+typedef struct {
+    const char *type;
+    GBytes *body;
+} Body;
+
+/* A message restarted to authenticate sends no body unless it is set again. */
+static void
+on_restarted(SoupMessage *msg, gpointer data)
+{
+    Body *b = data;
+    soup_message_set_request_body_from_bytes(msg, b->type, b->body);
+}
+
+static gboolean
+moved(guint status)
+{
+    return status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
+}
+
+/* One request, following redirections; any status is a reply. */
+static gboolean
+request(Http *h, const char *method, const char *url, const char *depth, const char *type, const char *body,
+        const char *if_match, const char *if_none_match, Reply *r, GError **error)
+{
+    *r = (Reply){ .url = g_strdup(url) };
+    for (int hop = 0;; hop++) {
+        SoupMessage *msg = soup_message_new(method, r->url);
+        if (!msg) {
+            g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("%s: not a web address"), r->url);
+            reply_clear(r);
+            return FALSE;
+        }
+        soup_message_set_flags(msg, SOUP_MESSAGE_NO_REDIRECT);
+        SoupMessageHeaders *head = soup_message_get_request_headers(msg);
+        if (depth)
+            soup_message_headers_replace(head, "Depth", depth);
+        if (if_match)
+            soup_message_headers_replace(head, "If-Match", if_match);
+        if (if_none_match)
+            soup_message_headers_replace(head, "If-None-Match", if_none_match);
+        Body b = { type, body ? g_bytes_new_static(body, strlen(body)) : NULL };
+        if (b.body) {
+            soup_message_set_request_body_from_bytes(msg, type, b.body);
+            g_signal_connect(msg, "restarted", G_CALLBACK(on_restarted), &b);
+        }
+        g_signal_connect(msg, "authenticate", G_CALLBACK(on_authenticate), h);
+        GInputStream *in = soup_session_send(h->session, msg, NULL, error);
+        g_signal_handlers_disconnect_by_data(msg, &b);
+        if (b.body)
+            g_bytes_unref(b.body);
+        if (!in) {
+            g_object_unref(msg);
+            reply_clear(r);
+            return FALSE;
+        }
+        r->status = soup_message_get_status(msg);
+        SoupMessageHeaders *got = soup_message_get_response_headers(msg);
+        const char *location = soup_message_headers_get_one(got, "Location");
+        if (moved(r->status) && location && hop < MAX_REDIRECTS) {
+            char *next = g_uri_resolve_relative(r->url, location, G_URI_FLAGS_ENCODED, NULL);
+            g_input_stream_close(in, NULL, NULL);
+            g_object_unref(in);
+            g_object_unref(msg);
+            if (!next) {
+                g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("%s: not a web address"), location);
+                reply_clear(r);
+                return FALSE;
+            }
+            g_free(r->url);
+            r->url = next;
+            continue;
+        }
+        r->etag = g_strdup(soup_message_headers_get_one(got, "ETag"));
+        gboolean ok = read_capped(in, r, error);
+        g_input_stream_close(in, NULL, NULL);
+        g_object_unref(in);
+        g_object_unref(msg);
+        if (!ok)
+            reply_clear(r);
+        return ok;
+    }
+}
+
+static void
+status_error(const Reply *r, GError **error)
+{
+    g_set_error(error, G_IO_ERROR, G_IO_ERROR_FAILED, _("%s: the server answered %u %s"), r->url, r->status,
+                soup_status_get_phrase(r->status));
+}
+
+/* A PROPFIND or REPORT, expecting a multistatus; *url: where it ended. */
+static GPtrArray *
+dav(Http *h, const char *method, const char *url, const char *depth, const char *xml, char **final_url,
+    GError **error)
+{
+    Reply r;
+    if (!request(h, method, url, depth, "application/xml; charset=utf-8", xml, NULL, NULL, &r, error))
+        return NULL;
+    GPtrArray *out = NULL;
+    if (r.status != 207) {
+        status_error(&r, error);
+    } else {
+        gsize n;
+        const char *text = g_bytes_get_data(r.body, &n);
+        out = cc_dav_parse(text, n, error);
+        if (out && final_url)
+            *final_url = g_strdup(r.url);
+    }
+    reply_clear(&r);
+    return out;
+}
+
+static char *
+propfind(const char *props)
+{
+    return g_strconcat(XML_HEAD "<d:propfind " NAMESPACES "><d:prop>", props, "</d:prop></d:propfind>", NULL);
+}
+
+/* An href of a reply, as an address. */
+static char *
+resolve(const char *base, const char *href)
+{
+    return g_uri_resolve_relative(base, href, G_URI_FLAGS_ENCODED, NULL);
+}
+
+static gboolean
+same_collection(const char *a, const char *b)
+{
+    gsize la = strlen(a), lb = strlen(b);
+    while (la && a[la - 1] == '/')
+        la--;
+    while (lb && b[lb - 1] == '/')
+        lb--;
+    return la == lb && strncmp(a, b, la) == 0;
+}
+
+/* ---- discovery (RFC 6764, RFC 4791 6.2.1) ---------------------------------- */
+
+#define DISCOVERY_PROPS                                                                                         \
+    "<d:resourcetype/><d:displayname/><d:current-user-principal/><c:calendar-home-set/><a:calendar-color/>" \
+    "<c:supported-calendar-component-set/>"
+
+static void
+print_calendar(const char *base, const CcDavResponse *r)
+{
+    char *url = resolve(base, r->href);
+    if (!url)
+        return;
+    const char *name = cc_dav_prop(r, "displayname"), *color = cc_dav_prop(r, "calendar-color");
+    char *title = g_strdup(name && *name ? name : r->href);
+    g_strdelimit(title, "\t\r\n", ' ');
+    char hex[8] = "";
+    if (color && color[0] == '#' && strlen(color) >= 7)
+        g_strlcpy(hex, color, sizeof hex);
+    printf("%s\t%s\t%s\n", url, title, hex);
+    g_free(title);
+    g_free(url);
+}
+
+static gboolean
+discover(Http *h, const char *start, GError **error)
+{
+    char *xml = propfind(DISCOVERY_PROPS), *at = NULL;
+    GPtrArray *found = dav(h, "PROPFIND", start, "0", xml, &at, NULL);
+    const CcDavResponse *top = found && found->len ? found->pdata[0] : NULL;
+    if (!top || (!top->calendar && !cc_dav_prop(top, "current-user-principal") &&
+                 !cc_dav_prop(top, "calendar-home-set"))) {
+        char *server = cc_secret_server(start), *known = g_strconcat(server ? server : "", "/.well-known/caldav", NULL);
+        g_clear_pointer(&found, g_ptr_array_unref);
+        g_clear_pointer(&at, g_free);
+        found = server ? dav(h, "PROPFIND", known, "0", xml, &at, error) : NULL;
+        if (!server)
+            g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("%s: not a web address"), start);
+        g_free(known);
+        g_free(server);
+        top = found && found->len ? found->pdata[0] : NULL;
+    }
+    gboolean any = FALSE;
+    if (top && top->calendar) {
+        if (top->events)
+            print_calendar(at, top);
+        any = top->events;
+    } else if (top) {
+        char *home = NULL;
+        if (cc_dav_prop(top, "calendar-home-set")) {
+            home = resolve(at, cc_dav_prop(top, "calendar-home-set"));
+        } else if (cc_dav_prop(top, "current-user-principal")) {
+            char *principal = resolve(at, cc_dav_prop(top, "current-user-principal")), *pat = NULL;
+            GPtrArray *p = principal ? dav(h, "PROPFIND", principal, "0", xml, &pat, error) : NULL;
+            if (p && p->len && cc_dav_prop(p->pdata[0], "calendar-home-set"))
+                home = resolve(pat, cc_dav_prop(p->pdata[0], "calendar-home-set"));
+            if (p)
+                g_ptr_array_unref(p);
+            g_free(pat);
+            g_free(principal);
+        }
+        char *hat = NULL;
+        GPtrArray *cals = home ? dav(h, "PROPFIND", home, "1", xml, &hat, error) : NULL;
+        for (guint i = 0; cals && i < cals->len; i++) {
+            CcDavResponse *r = cals->pdata[i];
+            if (r->calendar && r->events) {
+                print_calendar(hat, r);
+                any = TRUE;
+            }
+        }
+        if (cals)
+            g_ptr_array_unref(cals);
+        g_free(hat);
+        g_free(home);
+    }
+    if (found)
+        g_ptr_array_unref(found);
+    g_free(at);
+    g_free(xml);
+    if (!any && error && !*error)
+        g_set_error(error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("%s: no calendar of events there"), start);
+    return any;
+}
+
+/* ---- events by UID --------------------------------------------------------- */
+
+typedef struct {
+    GString *text; /* the VEVENTs of one UID */
+    GPtrArray *tzids;
+    char *hash;
+} Item;
+
+static void
+item_free(Item *it)
+{
+    g_string_free(it->text, TRUE);
+    g_ptr_array_unref(it->tzids);
+    g_free(it->hash);
+    g_free(it);
+}
+
+static void
+add_tzid(icalparameter *p, void *data)
+{
+    GPtrArray *tzids = data;
+    const char *id = icalparameter_get_tzid(p);
+    if (id && !g_ptr_array_find_with_equal_func(tzids, id, g_str_equal, NULL))
+        g_ptr_array_add(tzids, g_strdup(id));
+}
+
+/* The VEVENTs of a document by UID (those without one under ""), and its
+ * VTIMEZONEs by TZID into zones. */
+static GHashTable *
+group(icalcomponent *cal, GHashTable *zones)
+{
+    GHashTable *items = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, (GDestroyNotify)item_free);
+    for (icalcomponent *c = icalcomponent_get_first_component(cal, ICAL_ANY_COMPONENT); c;
+         c = icalcomponent_get_next_component(cal, ICAL_ANY_COMPONENT)) {
+        char *text = icalcomponent_as_ical_string_r(c);
+        if (icalcomponent_isa(c) == ICAL_VTIMEZONE_COMPONENT) {
+            icalproperty *p = icalcomponent_get_first_property(c, ICAL_TZID_PROPERTY);
+            if (p && !g_hash_table_contains(zones, icalproperty_get_tzid(p)))
+                g_hash_table_insert(zones, g_strdup(icalproperty_get_tzid(p)), g_strdup(text));
+        } else if (icalcomponent_isa(c) == ICAL_VEVENT_COMPONENT) {
+            const char *uid = icalcomponent_get_uid(c) ? icalcomponent_get_uid(c) : "";
+            Item *it = g_hash_table_lookup(items, uid);
+            if (!it) {
+                it = g_new0(Item, 1);
+                it->text = g_string_new(NULL);
+                it->tzids = g_ptr_array_new_with_free_func(g_free);
+                g_hash_table_insert(items, g_strdup(uid), it);
+            }
+            g_string_append(it->text, text);
+            icalcomponent_foreach_tzid(c, add_tzid, it->tzids);
+        }
+        free(text);
+    }
+    GHashTableIter i;
+    gpointer v;
+    g_hash_table_iter_init(&i, items);
+    while (g_hash_table_iter_next(&i, NULL, &v)) {
+        Item *it = v;
+        it->hash = g_compute_checksum_for_string(G_CHECKSUM_SHA256, it->text->str, it->text->len);
+    }
+    return items;
+}
+
+/* A VCALENDAR of the items, with the zones they name. */
+static char *
+document(GPtrArray *items, GHashTable *zones)
+{
+    GString *s = g_string_new(CAL_HEAD);
+    GHashTable *done = g_hash_table_new(g_str_hash, g_str_equal);
+    for (guint i = 0; i < items->len; i++) {
+        Item *it = items->pdata[i];
+        for (guint j = 0; j < it->tzids->len; j++) {
+            const char *z = g_hash_table_lookup(zones, it->tzids->pdata[j]);
+            if (z && g_hash_table_add(done, it->tzids->pdata[j]))
+                g_string_append(s, z);
+        }
+    }
+    for (guint i = 0; i < items->len; i++)
+        g_string_append_len(s, ((Item *)items->pdata[i])->text->str, ((Item *)items->pdata[i])->text->len);
+    g_string_append(s, CAL_TAIL);
+    g_hash_table_unref(done);
+    return g_string_free(s, FALSE);
+}
+
+static icalcomponent *
+parse_calendar(const char *text)
+{
+    icalcomponent *c = icalparser_parse_string(text);
+    if (c && icalcomponent_isa(c) != ICAL_VCALENDAR_COMPONENT) {
+        icalcomponent_free(c);
+        c = NULL;
+    }
+    return c;
+}
+
+/* ---- state ----------------------------------------------------------------- */
+
+static char *
+state_dir(void)
+{
+    return g_build_filename(g_get_user_state_dir(), "big-wm-clock-calendar", NULL);
+}
+
+typedef struct {
+    char *href, *etag, *uid, *hash;
+} Resource;
+
+static void
+resource_free(Resource *r)
+{
+    g_free(r->href);
+    g_free(r->etag);
+    g_free(r->uid);
+    g_free(r->hash);
+    g_free(r);
+}
+
+static Resource *
+resource_new(const char *href, const char *etag, const char *uid, const char *hash)
+{
+    Resource *r = g_new0(Resource, 1);
+    r->href = g_strdup(href);
+    r->etag = g_strdup(etag ? etag : "");
+    r->uid = g_strdup(uid ? uid : "");
+    r->hash = g_strdup(hash ? hash : "");
+    return r;
+}
+
+static GPtrArray *
+read_resources(GKeyFile *kf)
+{
+    GPtrArray *out = g_ptr_array_new_with_free_func((GDestroyNotify)resource_free);
+    char **groups = g_key_file_get_groups(kf, NULL);
+    for (char **g = groups; *g; g++) {
+        if (!g_str_has_prefix(*g, RESOURCE))
+            continue;
+        char *href = g_key_file_get_string(kf, *g, "Href", NULL), *etag = g_key_file_get_string(kf, *g, "ETag", NULL);
+        char *uid = g_key_file_get_string(kf, *g, "Uid", NULL), *hash = g_key_file_get_string(kf, *g, "Hash", NULL);
+        if (href && etag)
+            g_ptr_array_add(out, resource_new(href, etag, uid, hash));
+        g_free(href);
+        g_free(etag);
+        g_free(uid);
+        g_free(hash);
+    }
+    g_strfreev(groups);
+    return out;
+}
+
+static void
+write_resources(GKeyFile *kf, GPtrArray *list)
+{
+    char **groups = g_key_file_get_groups(kf, NULL);
+    for (char **g = groups; *g; g++)
+        if (g_str_has_prefix(*g, RESOURCE))
+            g_key_file_remove_group(kf, *g, NULL);
+    g_strfreev(groups);
+    for (guint i = 0; i < list->len; i++) {
+        Resource *r = list->pdata[i];
+        char *g = g_strdup_printf(RESOURCE "%u", i);
+        g_key_file_set_string(kf, g, "Href", r->href);
+        g_key_file_set_string(kf, g, "ETag", r->etag);
+        g_key_file_set_string(kf, g, "Uid", r->uid);
+        g_key_file_set_string(kf, g, "Hash", r->hash);
+        g_free(g);
+    }
+}
+
+/* Program state: atomic, not durable (a lost state means a fresh start). */
+static gboolean
+save_state(GKeyFile *kf, const char *path, GError **error)
+{
+    char *dir = g_path_get_dirname(path);
+    g_mkdir_with_parents(dir, 0700);
+    g_free(dir);
+    gsize n;
+    char *text = g_key_file_to_data(kf, &n, NULL);
+    gboolean ok = g_file_set_contents_full(path, text, n, G_FILE_SET_CONTENTS_CONSISTENT, 0600, error);
+    g_free(text);
+    return ok;
+}
+
+/* ---- subscriptions --------------------------------------------------------- */
+
+static char *
+calendar_file(CcStore *store, const char *id)
+{
+    char *name = g_strconcat(id, ".ics", NULL), *p = g_build_filename(cc_store_dir(store), name, NULL);
+    g_free(name);
+    return p;
+}
+
+static gboolean
+sync_subscription(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, GError **error)
+{
+    char *url = secret_password_lookup_sync(cc_secret_schema(), NULL, error, "kind", CC_SECRET_SUBSCRIPTION,
+                                            "calendar", c->id, NULL);
+    if (!url) {
+        if (error && !*error)
+            g_set_error(error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("The address of “%s” is not in the keyring"),
+                        c->name);
+        return FALSE;
+    }
+    if (g_str_has_prefix(url, "webcal://") || g_str_has_prefix(url, "webcals://")) {
+        char *https = g_strconcat("https://", strstr(url, "://") + 3, NULL);
+        secret_password_free(url);
+        url = https;
+    } else {
+        char *copy = g_strdup(url);
+        secret_password_free(url);
+        url = copy;
+    }
+    char *etag = g_key_file_get_string(state, "Calendar", "ETag", NULL);
+    Reply r;
+    gboolean ok = request(h, "GET", url, NULL, NULL, NULL, NULL, etag && *etag ? etag : NULL, &r, error);
+    g_free(etag);
+    g_free(url);
+    if (!ok)
+        return FALSE;
+    if (r.status == 200) {
+        int lock = cc_store_lock(store, error);
+        ok = lock >= 0;
+        if (ok) {
+            gsize n;
+            const char *text = g_bytes_get_data(r.body, &n);
+            char *path = calendar_file(store, c->id), *now = NULL;
+            gsize had = 0;
+            if (!g_file_get_contents(path, &now, &had, NULL) || had != n || memcmp(now, text, n) != 0)
+                ok = cc_store_replace(store, c->id, text, n, FALSE, error);
+            g_free(now);
+            g_free(path);
+            close(lock);
+        }
+        if (ok)
+            g_key_file_set_string(state, "Calendar", "ETag", r.etag ? r.etag : "");
+    } else if (r.status != 304) {
+        status_error(&r, error);
+        ok = FALSE;
+    }
+    reply_clear(&r);
+    return ok;
+}
+
+/* ---- CalDAV ---------------------------------------------------------------- */
+
+typedef struct {
+    char *href, *etag, *uid;
+    Item *item; /* NULL: not an event */
+} Fetched;
+
+static void
+fetched_free(Fetched *f)
+{
+    g_free(f->href);
+    g_free(f->etag);
+    g_free(f->uid);
+    if (f->item)
+        item_free(f->item);
+    g_free(f);
+}
+
+typedef struct {
+    char *href, *etag; /* DELETE when body is NULL */
+    char *body, *uid, *hash;
+    gboolean create;
+} Change;
+
+static void
+change_free(Change *c)
+{
+    g_free(c->href);
+    g_free(c->etag);
+    g_free(c->body);
+    g_free(c->uid);
+    g_free(c->hash);
+    g_free(c);
+}
+
+static char *
+path_of_url(const char *url)
+{
+    GUri *u = g_uri_parse(url, G_URI_FLAGS_ENCODED, NULL);
+    char *p = g_strdup(u ? g_uri_get_path(u) : url);
+    if (u)
+        g_uri_unref(u);
+    return p;
+}
+
+/* The resources of the collection: address → ETag. */
+static GHashTable *
+list_collection(Http *h, const char *base, GError **error)
+{
+    char *xml = propfind("<d:resourcetype/><d:getetag/>"), *at = NULL;
+    GPtrArray *list = dav(h, "PROPFIND", base, "1", xml, &at, error);
+    g_free(xml);
+    if (!list)
+        return NULL;
+    GHashTable *server = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
+    for (guint i = 0; i < list->len; i++) {
+        CcDavResponse *r = list->pdata[i];
+        const char *etag = cc_dav_prop(r, "getetag");
+        char *url = resolve(at, r->href);
+        if (url && etag && *etag && !r->collection && !r->gone && !same_collection(url, at))
+            g_hash_table_replace(server, url, g_strdup(etag));
+        else
+            g_free(url);
+    }
+    g_ptr_array_unref(list);
+    g_free(at);
+    return server;
+}
+
+/* The calendar data of the addresses, by calendar-multiget in batches. */
+static gboolean
+fetch(Http *h, const char *base, GPtrArray *urls, GHashTable *zones, GPtrArray *out, GError **error)
+{
+    for (guint from = 0; from < urls->len; from += BATCH) {
+        GString *xml = g_string_new(XML_HEAD "<c:calendar-multiget " NAMESPACES
+                                             "><d:prop><d:getetag/><c:calendar-data/></d:prop>");
+        for (guint i = from; i < urls->len && i < from + BATCH; i++) {
+            char *path = path_of_url(urls->pdata[i]), *esc = g_markup_escape_text(path, -1);
+            g_string_append_printf(xml, "<d:href>%s</d:href>", esc);
+            g_free(esc);
+            g_free(path);
+        }
+        g_string_append(xml, "</c:calendar-multiget>");
+        char *at = NULL;
+        GPtrArray *got = dav(h, "REPORT", base, "1", xml->str, &at, error);
+        g_string_free(xml, TRUE);
+        if (!got)
+            return FALSE;
+        for (guint i = 0; i < got->len; i++) {
+            CcDavResponse *r = got->pdata[i];
+            const char *data = cc_dav_prop(r, "calendar-data"), *etag = cc_dav_prop(r, "getetag");
+            if (!data || !etag)
+                continue;
+            Fetched *f = g_new0(Fetched, 1);
+            f->href = resolve(at, r->href);
+            f->etag = g_strdup(etag);
+            icalcomponent *cal = parse_calendar(data);
+            if (cal) {
+                GHashTable *items = group(cal, zones);
+                GHashTableIter it;
+                gpointer k, v;
+                g_hash_table_iter_init(&it, items);
+                /* one UID per resource (RFC 4791 4.1) */
+                if (g_hash_table_iter_next(&it, &k, &v) && *(char *)k) {
+                    f->uid = k;
+                    f->item = v;
+                    g_hash_table_iter_steal(&it);
+                }
+                g_hash_table_unref(items);
+                icalcomponent_free(cal);
+            }
+            if (f->href)
+                g_ptr_array_add(out, f);
+            else
+                fetched_free(f);
+        }
+        g_ptr_array_unref(got);
+        g_free(at);
+    }
+    return TRUE;
+}
+
+static void
+remember(GHashTable *next, const char *href, const char *etag, const char *uid, const char *hash)
+{
+    g_hash_table_replace(next, g_strdup(href), resource_new(href, etag, uid, hash));
+}
+
+/* The local file, the server's changes merged; under the writers' lock. */
+static gboolean
+merge(CcStore *store, const CcCalendar *c, const char *base, GHashTable *server, GPtrArray *known,
+      GPtrArray *fetched, GHashTable *zones, GHashTable *next, GPtrArray *changes, char **conflicts, GError **error)
+{
+    char *path = calendar_file(store, c->id), *text = NULL;
+    GError *e = NULL;
+    if (!g_file_get_contents(path, &text, NULL, &e)) {
+        if (!g_error_matches(e, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
+            g_propagate_error(error, e);
+            g_free(path);
+            return FALSE;
+        }
+        g_clear_error(&e);
+        text = g_strdup(CAL_HEAD CAL_TAIL);
+    }
+    icalcomponent *cal = parse_calendar(text);
+    g_free(text);
+    if (!cal) {
+        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_PARSE, _("%s: not an iCalendar file"), path);
+        g_free(path);
+        return FALSE;
+    }
+    GHashTable *local = group(cal, zones);
+    icalcomponent_free(cal);
+    g_free(path);
+
+    GHashTable *by_uid = g_hash_table_new(g_str_hash, g_str_equal), *refetched = g_hash_table_new(g_str_hash, g_str_equal);
+    GHashTable *done = g_hash_table_new(g_str_hash, g_str_equal);
+    for (guint i = 0; i < known->len; i++) {
+        Resource *r = known->pdata[i];
+        if (*r->uid)
+            g_hash_table_insert(by_uid, r->uid, r);
+    }
+    GPtrArray *keep = g_ptr_array_new(), *lost = g_ptr_array_new();
+    gboolean rewrite = FALSE;
+
+    /* changed or new on the server */
+    for (guint i = 0; i < fetched->len; i++) {
+        Fetched *f = fetched->pdata[i];
+        g_hash_table_add(refetched, f->href);
+        if (!f->item) {
+            remember(next, f->href, f->etag, "", "");
+            continue;
+        }
+        Resource *s = g_hash_table_lookup(by_uid, f->uid);
+        Item *l = g_hash_table_lookup(local, f->uid);
+        gboolean differs = !l || !g_str_equal(l->hash, f->item->hash);
+        if (l && differs && (!s || !g_str_equal(l->hash, s->hash)))
+            g_ptr_array_add(lost, l);
+        g_ptr_array_add(keep, f->item);
+        rewrite = rewrite || differs;
+        remember(next, f->href, f->etag, f->uid, f->item->hash);
+        g_hash_table_add(done, f->uid);
+    }
+    /* unchanged or deleted on the server */
+    for (guint i = 0; i < known->len; i++) {
+        Resource *s = known->pdata[i];
+        if (g_hash_table_contains(refetched, s->href))
+            continue;
+        gboolean there = g_hash_table_contains(server, s->href);
+        if (!*s->uid || g_hash_table_contains(done, s->uid)) {
+            if (there && !*s->uid)
+                remember(next, s->href, s->etag, "", "");
+            continue;
+        }
+        g_hash_table_add(done, s->uid);
+        Item *l = g_hash_table_lookup(local, s->uid);
+        gboolean edited = l && !g_str_equal(l->hash, s->hash);
+        if (l && (there || edited))
+            g_ptr_array_add(keep, l);
+        rewrite = rewrite || (l && !there && !edited);
+        if (there)
+            remember(next, s->href, s->etag, s->uid, s->hash);
+        if (edited || (!l && there)) {
+            Change *ch = g_new0(Change, 1);
+            ch->href = g_strdup(s->href);
+            ch->etag = g_strdup(s->etag);
+            ch->uid = g_strdup(s->uid);
+            ch->create = !there;
+            if (l) {
+                GPtrArray *one = g_ptr_array_new();
+                g_ptr_array_add(one, l);
+                ch->body = document(one, zones);
+                ch->hash = g_strdup(l->hash);
+                g_ptr_array_unref(one);
+            }
+            g_ptr_array_add(changes, ch);
+        }
+    }
+    /* new here */
+    GHashTableIter it;
+    gpointer k, v;
+    g_hash_table_iter_init(&it, local);
+    while (g_hash_table_iter_next(&it, &k, &v)) {
+        if (g_hash_table_contains(done, k))
+            continue;
+        g_ptr_array_add(keep, v);
+        if (!*(char *)k)
+            continue; /* no UID: kept here only */
+        Change *ch = g_new0(Change, 1);
+        char *name = g_uri_escape_string(k, "@", FALSE);
+        ch->href = g_strconcat(base, name, ".ics", NULL);
+        g_free(name);
+        ch->uid = g_strdup(k);
+        ch->create = TRUE;
+        GPtrArray *one = g_ptr_array_new();
+        g_ptr_array_add(one, v);
+        ch->body = document(one, zones);
+        ch->hash = g_strdup(((Item *)v)->hash);
+        g_ptr_array_unref(one);
+        g_ptr_array_add(changes, ch);
+    }
+
+    gboolean ok = TRUE;
+    if (lost->len) {
+        GDateTime *now = g_date_time_new_now_local();
+        char *dir = state_dir(), *stamp = g_date_time_format(now, "%Y%m%d-%H%M%S");
+        g_date_time_unref(now);
+        char *name = g_strdup_printf("%s-%s.ics", c->id, stamp), *doc = document(lost, zones);
+        *conflicts = g_build_filename(dir, "conflicts", name, NULL);
+        char *cdir = g_path_get_dirname(*conflicts);
+        g_mkdir_with_parents(cdir, 0700);
+        /* the only copy of those changes */
+        ok = g_file_set_contents_full(*conflicts, doc, -1, G_FILE_SET_CONTENTS_CONSISTENT | G_FILE_SET_CONTENTS_DURABLE,
+                                      0600, error);
+        g_free(cdir);
+        g_free(doc);
+        g_free(name);
+        g_free(stamp);
+        g_free(dir);
+    }
+    if (ok && rewrite) {
+        char *doc = document(keep, zones);
+        ok = cc_store_replace(store, c->id, doc, strlen(doc), TRUE, error);
+        g_free(doc);
+    }
+    g_ptr_array_unref(lost);
+    g_ptr_array_unref(keep);
+    g_hash_table_unref(done);
+    g_hash_table_unref(refetched);
+    g_hash_table_unref(by_uid);
+    g_hash_table_unref(local);
+    return ok;
+}
+
+static gboolean
+send_changes(Http *h, GPtrArray *changes, GHashTable *next, GError **error)
+{
+    gboolean ok = TRUE;
+    for (guint i = 0; i < changes->len; i++) {
+        Change *ch = changes->pdata[i];
+        Reply r;
+        GError *e = NULL;
+        gboolean sent;
+        if (ch->body)
+            sent = request(h, "PUT", ch->href, NULL, "text/calendar; charset=utf-8", ch->body,
+                           ch->create ? NULL : ch->etag, ch->create ? "*" : NULL, &r, &e);
+        else
+            sent = request(h, "DELETE", ch->href, NULL, NULL, NULL, ch->etag, NULL, &r, &e);
+        if (!sent) {
+            if (ok)
+                g_propagate_error(error, e);
+            else
+                g_clear_error(&e);
+            ok = FALSE;
+            continue;
+        }
+        if (r.status == 412) {
+            /* changed there meanwhile: the next run takes it */
+        } else if (!ch->body && (SOUP_STATUS_IS_SUCCESSFUL(r.status) || r.status == 404)) {
+            g_hash_table_remove(next, ch->href);
+        } else if (ch->body && SOUP_STATUS_IS_SUCCESSFUL(r.status)) {
+            /* no ETag: the next run fetches the resource again */
+            remember(next, ch->href, r.etag ? r.etag : "", ch->uid, ch->hash);
+        } else {
+            if (ok)
+                status_error(&r, error);
+            ok = FALSE;
+        }
+        reply_clear(&r);
+    }
+    return ok;
+}
+
+static gboolean
+sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, char **conflicts, GError **error)
+{
+    char *base = g_str_has_suffix(c->url, "/") ? g_strdup(c->url) : g_strconcat(c->url, "/", NULL);
+    GHashTable *server = list_collection(h, base, error);
+    if (!server) {
+        g_free(base);
+        return FALSE;
+    }
+    char *path = calendar_file(store, c->id);
+    GPtrArray *known = g_file_test(path, G_FILE_TEST_EXISTS) ? read_resources(state)
+                                                             : g_ptr_array_new_with_free_func((GDestroyNotify)resource_free);
+    g_free(path);
+    GHashTable *etags = g_hash_table_new(g_str_hash, g_str_equal);
+    for (guint i = 0; i < known->len; i++)
+        g_hash_table_insert(etags, ((Resource *)known->pdata[i])->href, ((Resource *)known->pdata[i])->etag);
+    GPtrArray *urls = g_ptr_array_new_with_free_func(g_free);
+    GHashTableIter it;
+    gpointer k, v;
+    g_hash_table_iter_init(&it, server);
+    while (g_hash_table_iter_next(&it, &k, &v))
+        if (g_strcmp0(g_hash_table_lookup(etags, k), v) != 0)
+            g_ptr_array_add(urls, g_strdup(k));
+    g_hash_table_unref(etags);
+
+    GHashTable *zones = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
+    GHashTable *next = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, (GDestroyNotify)resource_free);
+    GPtrArray *fetched = g_ptr_array_new_with_free_func((GDestroyNotify)fetched_free);
+    GPtrArray *changes = g_ptr_array_new_with_free_func((GDestroyNotify)change_free);
+    gboolean ok = fetch(h, base, urls, zones, fetched, error);
+    if (ok) {
+        int lock = cc_store_lock(store, error);
+        ok = lock >= 0 && merge(store, c, base, server, known, fetched, zones, next, changes, conflicts, error);
+        if (lock >= 0)
+            close(lock);
+    }
+    if (ok) {
+        ok = send_changes(h, changes, next, error);
+        GPtrArray *list = g_hash_table_get_values_as_ptr_array(next);
+        write_resources(state, list);
+        g_ptr_array_unref(list);
+    }
+    g_ptr_array_unref(changes);
+    g_ptr_array_unref(fetched);
+    g_hash_table_unref(next);
+    g_hash_table_unref(zones);
+    g_ptr_array_unref(urls);
+    g_ptr_array_unref(known);
+    g_hash_table_unref(server);
+    g_free(base);
+    return ok;
+}
+
+/* ---- the program ----------------------------------------------------------- */
+
+static gboolean
+sync_calendar(Http *h, CcStore *store, const CcCalendar *c)
+{
+    char *path = cc_calendars_sync_state(c->id);
+    GKeyFile *state = g_key_file_new();
+    GError *e = NULL;
+    if (!g_key_file_load_from_file(state, path, G_KEY_FILE_NONE, &e)) {
+        if (!g_error_matches(e, G_FILE_ERROR, G_FILE_ERROR_NOENT))
+            g_printerr(_("%s: %s; starting over\n"), path, e->message);
+        g_clear_error(&e);
+    }
+    g_clear_pointer(&h->server, g_free);
+    g_clear_pointer(&h->user, g_free);
+    g_clear_pointer(&h->password, secret_password_free);
+    gboolean ok = TRUE;
+    char *conflicts = NULL;
+    if (c->kind == CC_KIND_CALDAV && c->user && *c->user) {
+        h->server = cc_secret_server(c->url);
+        h->user = g_strdup(c->user);
+        h->password = secret_password_lookup_sync(cc_secret_schema(), NULL, &e, "kind", CC_SECRET_CALDAV, "server",
+                                                  h->server ? h->server : "", "user", c->user, NULL);
+        if (!h->password && !e)
+            g_set_error(&e, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("The password of %s is not in the keyring"), c->user);
+        ok = h->password != NULL;
+    }
+    if (ok && !(c->url && *c->url) && c->kind == CC_KIND_CALDAV) {
+        g_set_error(&e, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("“%s” has no address"), c->name);
+        ok = FALSE;
+    }
+    if (ok && c->kind == CC_KIND_CALDAV)
+        ok = sync_caldav(h, store, c, state, &conflicts, &e);
+    else if (ok)
+        ok = sync_subscription(h, store, c, state, &e);
+    g_key_file_set_int64(state, "Calendar", "Synced", g_get_real_time() / G_USEC_PER_SEC);
+    if (ok) {
+        g_key_file_remove_key(state, "Calendar", "Error", NULL);
+    } else {
+        g_printerr("%s: %s\n", c->name, e->message);
+        g_key_file_set_string(state, "Calendar", "Error", e->message);
+        g_clear_error(&e);
+    }
+    if (conflicts) {
+        g_printerr(_("%s: changes made here and on the server; yours are kept in %s\n"), c->name, conflicts);
+        g_key_file_set_string(state, "Calendar", "Conflicts", conflicts);
+        g_free(conflicts);
+    }
+    if (!save_state(state, path, &e)) {
+        g_printerr("%s\n", e->message);
+        g_clear_error(&e);
+    }
+    g_key_file_unref(state);
+    g_free(path);
+    return ok;
+}
+
+/* One run at a time; -1 when another holds the lock. */
+static int
+lock_run(void)
+{
+    char *dir = state_dir(), *path = g_build_filename(dir, "sync.lock", NULL);
+    g_mkdir_with_parents(dir, 0700);
+    int fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+    if (fd >= 0 && flock(fd, LOCK_EX | LOCK_NB) != 0) {
+        close(fd);
+        fd = -1;
+    }
+    g_free(path);
+    g_free(dir);
+    return fd;
+}
+
+int
+main(int argc, char **argv)
+{
+    setlocale(LC_ALL, "");
+    bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
+    bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
+    textdomain(GETTEXT_PACKAGE);
+    char *discover_url = NULL, *user = NULL;
+    const GOptionEntry options[] = {
+        { "discover", 0, 0, G_OPTION_ARG_STRING, &discover_url,
+          N_("List the calendars of a CalDAV account (password on standard input)"), N_("ADDRESS") },
+        { "user", 0, 0, G_OPTION_ARG_STRING, &user, N_("The account's user name"), N_("NAME") },
+        { NULL },
+    };
+    GOptionContext *ctx = g_option_context_new(N_("[CALENDAR…]"));
+    g_option_context_set_translation_domain(ctx, GETTEXT_PACKAGE);
+    g_option_context_set_summary(ctx, _("Downloads the subscribed calendars and syncs the CalDAV ones."));
+    g_option_context_add_main_entries(ctx, options, GETTEXT_PACKAGE);
+    GError *e = NULL;
+    if (!g_option_context_parse(ctx, &argc, &argv, &e)) {
+        g_printerr("%s\n", e->message);
+        return 2;
+    }
+    g_option_context_free(ctx);
+
+    Http h = { .session = soup_session_new() };
+    soup_session_set_timeout(h.session, 30);
+    soup_session_set_user_agent(h.session, "big-wm-calendar/" CC_VERSION);
+    int status = 0;
+    if (discover_url) {
+        if (user && *user) {
+            GString *pw = g_string_new(NULL);
+            int ch;
+            while ((ch = getchar()) != EOF && ch != '\n')
+                g_string_append_c(pw, (char)ch);
+            h.server = cc_secret_server(discover_url);
+            h.user = g_strdup(user);
+            h.password = g_string_free(pw, FALSE);
+        }
+        if (!discover(&h, discover_url, &e)) {
+            g_printerr("%s\n", e->message);
+            g_clear_error(&e);
+            status = 1;
+        }
+    } else {
+        int lock = lock_run();
+        if (lock < 0) {
+            g_printerr(_("Another sync is running\n"));
+            g_object_unref(h.session);
+            return 0;
+        }
+        char *conf = cc_calendars_path(), *dir = cc_calendars_dir();
+        GPtrArray *calendars = cc_calendars_load(conf, dir, &e);
+        if (!calendars) {
+            g_printerr("%s\n", e->message);
+            g_clear_error(&e);
+            status = 1;
+        }
+        CcStore *store = cc_store_new(dir);
+        for (guint i = 0; calendars && i < calendars->len; i++) {
+            CcCalendar *c = calendars->pdata[i];
+            gboolean asked = argc < 2;
+            for (int a = 1; a < argc; a++)
+                asked = asked || g_str_equal(argv[a], c->id);
+            if (asked && c->kind != CC_KIND_LOCAL && !sync_calendar(&h, store, c))
+                status = 1;
+        }
+        cc_store_free(store);
+        if (calendars)
+            g_ptr_array_unref(calendars);
+        g_free(dir);
+        g_free(conf);
+        close(lock);
+    }
+    g_free(h.server);
+    g_free(h.user);
+    if (h.password)
+        explicit_bzero(h.password, strlen(h.password));
+    g_free(h.password);
+    g_object_unref(h.session);
+    g_free(discover_url);
+    g_free(user);
+    return status;
+}
