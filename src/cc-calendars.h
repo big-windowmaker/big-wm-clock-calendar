@@ -38,6 +38,8 @@ CcCalendar *cc_calendars_add(GPtrArray *calendars, const char *name);
 char *cc_calendars_sync_state(const char *id);
 void cc_calendar_free(CcCalendar *calendar);
 const char *cc_kind_name(CcKind kind);
+/* "#rrggbb": the only color form written to the file and into markup. */
+gboolean cc_color_valid(const char *color);
 
 /* The filter of cc_store_events: the visible calendars of the list. */
 gboolean cc_calendars_visible(const char *id, gpointer calendars);

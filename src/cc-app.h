@@ -3,6 +3,7 @@
 
 #include <gtk/gtk.h>
 
+#include "cc-agenda.h"
 #include "cc-calendars.h"
 #include "cc-settings.h"
 #include "cc-store.h"
@@ -20,6 +21,7 @@ typedef struct {
     CcStore *store;
     GPtrArray *calendars;
     char *calendars_path;
+    gboolean calendars_unread; /* the file could not be read: never written over */
     CcSettings settings;
     char *settings_path;
     GFileMonitor *store_monitor, *calendars_monitor, *settings_monitor;
@@ -30,6 +32,7 @@ typedef struct {
     GtkWidget *menu;
     GSubprocess *sync;
     gboolean sync_again;
+    char *sync_again_id; /* the one calendar asked again; NULL: all */
 } CcApp;
 
 /* Shows the store's events again in the popup and the window. */
@@ -37,9 +40,10 @@ void cc_app_refresh(CcApp *app);
 /* After this program changed a calendar: shown again, and sent to its
  * server when it is a CalDAV one. */
 void cc_app_changed(CcApp *app, const char *calendar);
-/* Runs big-wm-calendar-sync over the subscriptions and CalDAV calendars, once
- * more after the running one when asked again meanwhile. */
-void cc_app_sync(CcApp *app);
+/* Runs big-wm-calendar-sync over one remote calendar, or over all of them
+ * when calendar is NULL; once more after the running one when asked again
+ * meanwhile. */
+void cc_app_sync(CcApp *app, const char *calendar);
 /* Writes calendars.conf (after a change in app->calendars). */
 gboolean cc_app_save_calendars(CcApp *app, GError **error);
 gboolean cc_app_save_settings(CcApp *app, GError **error);
@@ -56,8 +60,6 @@ char *cc_app_span(CcApp *app, const CcEvent *event, GDateTime *day);
 char *cc_app_dot(CcApp *app, const char *calendar);
 /* Destroys the children of a container. */
 void cc_clear(GtkWidget *container);
-/* Local midnight of the day of time. */
-GDateTime *cc_day_start(GDateTime *time);
 
 /* cc-popup.c: the month and the agenda beside the tile. */
 CcPopup *cc_popup_new(CcApp *app);

@@ -23,6 +23,7 @@ typedef struct _CcStore CcStore;
 CcStore *cc_store_new(const char *dir);
 void cc_store_free(CcStore *store);
 const char *cc_store_dir(CcStore *store);
+char *cc_store_path(CcStore *store, const char *calendar);
 
 /* (Re)reads a calendar's file; a missing file is an empty calendar. */
 gboolean cc_store_load(CcStore *store, const char *calendar, GError **error);
@@ -46,6 +47,11 @@ char *cc_store_add(CcStore *store, const char *calendar, const CcEvent *draft, G
 /* Changes the event or the occurrence `old` to the fields of draft. */
 gboolean cc_store_update(CcStore *store, const CcEvent *old, const CcEvent *draft, CcScope scope, GError **error);
 gboolean cc_store_remove(CcStore *store, const CcEvent *event, CcScope scope, GError **error);
+/* Moves `old` to the calendar `to` with the fields of draft, in one change
+ * of both files: the whole series with its overrides and exceptions, or one
+ * occurrence as an event of its own (CC_SCOPE_THIS). */
+gboolean cc_store_move(CcStore *store, const CcEvent *old, const char *to, const CcEvent *draft, CcScope scope,
+                       GError **error);
 /* Adds the events of an .ics file not already in the calendar (by uid);
  * returns how many, or -1. */
 int cc_store_import(CcStore *store, const char *calendar, const char *path, GError **error);

@@ -15,7 +15,7 @@ arch=('x86_64')
 url="https://github.com/big-windowmaker/big-wm-clock-calendar"
 license=('GPL-2.0-or-later')
 # libsoup3 traz o glib-networking (TLS das contas CalDAV e assinaturas https)
-depends=('glibc' 'glib2' 'gtk3' 'cairo' 'pango' 'libical' 'libsoup3' 'libsecret'
+depends=('glibc' 'glib2' 'gtk3' 'cairo' 'pango' 'libical>=4' 'libsoup3' 'libsecret'
 	'libx11' 'libxext' 'ttf-dejavu' 'hicolor-icon-theme')
 makedepends=('git' 'meson' 'gettext')
 # sync: servidor CalDAV de teste em Python; o chaveiro do teste roda num

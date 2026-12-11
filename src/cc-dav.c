@@ -26,6 +26,9 @@ parent(Parse *p)
     return p->names->len >= 2 ? p->names->pdata[p->names->len - 2] : "";
 }
 
+/* Elements by depth: multistatus 1, response 2, propstat 3, prop 4, a
+ * property 5. A name matched at any other depth (a property that happens to
+ * be called "response") is plain content. */
 static void
 on_start(GMarkupParseContext *ctx, const char *element, const char **attr_names, const char **attr_values,
          gpointer data, GError **error)
@@ -34,27 +37,29 @@ on_start(GMarkupParseContext *ctx, const char *element, const char **attr_names,
     const char *name = local_name(element);
     g_ptr_array_add(p->names, (gpointer)name);
     g_string_truncate(p->text, 0);
+    guint depth = p->names->len;
     const char *up = parent(p);
-    if (g_str_equal(name, "response") && g_str_equal(up, "multistatus")) {
+    if (depth == 1 && !g_str_equal(name, "multistatus")) {
+        g_set_error(error, G_MARKUP_ERROR, G_MARKUP_ERROR_INVALID_CONTENT, "<%s> is not a multistatus reply", name);
+    } else if (depth == 2 && g_str_equal(name, "response")) {
         p->response = g_new0(CcDavResponse, 1);
         p->response->props = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
-    } else if (g_str_equal(name, "propstat") && p->response) {
+    } else if (depth == 3 && g_str_equal(name, "propstat") && p->response) {
         p->props = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
         p->ok = p->collection = p->calendar = p->compset = p->vevent = FALSE;
     } else if (!p->props) {
         return;
-    } else if (g_str_equal(up, "prop")) {
+    } else if (depth == 5 && g_str_equal(up, "prop")) {
         g_free(p->prop);
         p->prop = g_strdup(name);
-    } else if (g_str_equal(up, "resourcetype")) {
+        p->compset = p->compset || g_str_equal(name, "supported-calendar-component-set");
+    } else if (depth == 6 && g_str_equal(up, "resourcetype")) {
         p->collection = p->collection || g_str_equal(name, "collection");
         p->calendar = p->calendar || g_str_equal(name, "calendar");
-    } else if (g_str_equal(name, "comp") && g_str_equal(up, "supported-calendar-component-set")) {
+    } else if (depth == 6 && g_str_equal(name, "comp") && g_str_equal(up, "supported-calendar-component-set")) {
         for (int i = 0; attr_names[i]; i++)
             p->vevent = p->vevent || (g_str_equal(attr_names[i], "name") && g_str_equal(attr_values[i], "VEVENT"));
     }
-    if (p->props && g_str_equal(name, "supported-calendar-component-set"))
-        p->compset = TRUE;
 }
 
 static void
@@ -62,23 +67,23 @@ on_end(GMarkupParseContext *ctx, const char *element, gpointer data, GError **er
 {
     Parse *p = data;
     const char *name = local_name(element), *up = parent(p);
+    guint depth = p->names->len;
     char *text = g_strstrip(p->text->str);
-    if (g_str_equal(name, "href") && g_str_equal(up, "response") && p->response) {
+    if (depth == 3 && g_str_equal(name, "href") && p->response) {
         g_free(p->response->href);
         p->response->href = g_strdup(text);
-    } else if (g_str_equal(name, "status") && p->response) {
-        if (g_str_equal(up, "propstat"))
-            p->ok = strstr(text, " 200") != NULL;
-        else if (g_str_equal(up, "response"))
-            p->response->gone = strstr(text, " 404") != NULL;
-    } else if (p->props && p->prop && g_str_equal(name, "href")) {
+    } else if (depth == 3 && g_str_equal(name, "status") && p->response) {
+        p->response->gone = strstr(text, " 404") != NULL;
+    } else if (depth == 4 && g_str_equal(name, "status") && p->props) {
+        p->ok = strstr(text, " 200") != NULL;
+    } else if (depth > 5 && p->props && p->prop && g_str_equal(name, "href")) {
         if (!g_hash_table_contains(p->props, p->prop))
             g_hash_table_insert(p->props, g_strdup(p->prop), g_strdup(text));
-    } else if (p->props && g_str_equal(up, "prop")) {
+    } else if (depth == 5 && p->props && g_str_equal(up, "prop")) {
         if (!g_hash_table_contains(p->props, name))
             g_hash_table_insert(p->props, g_strdup(name), g_strdup(text));
         g_clear_pointer(&p->prop, g_free);
-    } else if (g_str_equal(name, "propstat") && p->props) {
+    } else if (depth == 3 && g_str_equal(name, "propstat") && p->props) {
         if (p->ok) {
             GHashTableIter it;
             gpointer k, v;
@@ -92,7 +97,7 @@ on_end(GMarkupParseContext *ctx, const char *element, gpointer data, GError **er
             p->response->events = p->response->events || p->vevent || (p->calendar && !p->compset);
         }
         g_clear_pointer(&p->props, g_hash_table_unref);
-    } else if (g_str_equal(name, "response") && p->response) {
+    } else if (depth == 2 && g_str_equal(name, "response") && p->response) {
         if (p->response->href && *p->response->href)
             g_ptr_array_add(p->out, p->response);
         else

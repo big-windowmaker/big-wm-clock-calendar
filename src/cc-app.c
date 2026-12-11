@@ -18,13 +18,6 @@
 #define LINGER_MS (5 * 60 * 1000)
 #define RELOAD_MS 300
 
-GDateTime *
-cc_day_start(GDateTime *t)
-{
-    return g_date_time_new_local(g_date_time_get_year(t), g_date_time_get_month(t), g_date_time_get_day_of_month(t),
-                                 0, 0, 0);
-}
-
 static void
 destroy_child(GtkWidget *child, gpointer data)
 {
@@ -97,6 +90,11 @@ cc_app_error(GtkWidget *parent, const char *what, const GError *error)
 gboolean
 cc_app_save_calendars(CcApp *app, GError **error)
 {
+    if (app->calendars_unread) {
+        g_set_error(error, G_IO_ERROR, G_IO_ERROR_FAILED,
+                    _("%s could not be read; it is left as it is until it can"), app->calendars_path);
+        return FALSE;
+    }
     return cc_calendars_save(app->calendars, app->calendars_path, error);
 }
 
@@ -123,7 +121,7 @@ cc_app_changed(CcApp *app, const char *calendar)
     cc_app_refresh(app);
     const CcCalendar *c = cc_app_calendar(app, calendar);
     if (c && c->kind == CC_KIND_CALDAV)
-        cc_app_sync(app);
+        cc_app_sync(app, calendar);
 }
 
 static void
@@ -136,26 +134,34 @@ on_sync_done(GObject *source, GAsyncResult *res, gpointer data)
     if (app->accounts)
         cc_accounts_refresh(app->accounts);
     if (app->sync_again) {
+        char *id = g_steal_pointer(&app->sync_again_id);
         app->sync_again = FALSE;
-        cc_app_sync(app);
+        cc_app_sync(app, id);
+        g_free(id);
     }
     g_application_release(G_APPLICATION(app->app));
 }
 
 void
-cc_app_sync(CcApp *app)
+cc_app_sync(CcApp *app, const char *calendar)
 {
     gboolean remote = FALSE;
     for (guint i = 0; i < app->calendars->len; i++)
         remote = remote || ((CcCalendar *)app->calendars->pdata[i])->kind != CC_KIND_LOCAL;
     if (!remote)
         return;
-    if (app->sync) {
+    if (app->sync && !app->sync_again) {
         app->sync_again = TRUE;
+        app->sync_again_id = g_strdup(calendar);
+        return;
+    }
+    if (app->sync) {
+        if (g_strcmp0(app->sync_again_id, calendar) != 0)
+            g_clear_pointer(&app->sync_again_id, g_free);
         return;
     }
     GError *err = NULL;
-    app->sync = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_SILENCE, &err, "big-wm-calendar-sync", NULL);
+    app->sync = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_SILENCE, &err, "big-wm-calendar-sync", calendar, NULL);
     if (!app->sync) {
         g_warning("big-wm-calendar-sync: %s", err->message);
         g_error_free(err);
@@ -179,6 +185,7 @@ reload(gpointer data)
     if (list) {
         g_ptr_array_unref(app->calendars);
         app->calendars = list;
+        app->calendars_unread = FALSE;
     } else {
         g_warning("%s: %s", app->calendars_path, err->message);
         g_error_free(err);
@@ -258,27 +265,31 @@ on_menu_toggle(GtkCheckMenuItem *item, CcApp *app)
 }
 
 /* Window Maker's own menu of the icon: a synthetic press of the right
- * button on the icon our dock-app sits in. */
+ * button on the icon our dock-app sits in. The icon id came over D-Bus and
+ * may be gone: an X error here is ignored, not GDK's exit. */
 static void
 on_menu_wm_options(GtkMenuItem *item, CcApp *app)
 {
-    Display *dpy = GDK_DISPLAY_XDISPLAY(gdk_display_get_default());
+    GdkDisplay *display = gdk_display_get_default();
+    Display *dpy = GDK_DISPLAY_XDISPLAY(display);
     Window icon = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(item), "icon"));
     Window root, parent = None, *kids = NULL, child;
     unsigned n = 0;
-    if (!XQueryTree(dpy, icon, &root, &parent, &kids, &n) || parent == root)
-        return;
+    gdk_x11_display_error_trap_push(display);
+    if (XQueryTree(dpy, icon, &root, &parent, &kids, &n) && parent != root) {
+        int xr = 0, yr = 0, px = 0, py = 0;
+        XTranslateCoordinates(dpy, icon, root, 32, 32, &xr, &yr, &child);
+        XTranslateCoordinates(dpy, icon, parent, 32, 32, &px, &py, &child);
+        XEvent ev = { 0 };
+        ev.xbutton = (XButtonEvent){ .type = ButtonPress, .display = dpy, .window = parent, .root = root,
+                                     .time = CurrentTime, .x = px, .y = py, .x_root = xr, .y_root = yr,
+                                     .button = Button3, .same_screen = True };
+        XSendEvent(dpy, parent, False, ButtonPressMask, &ev);
+    }
     if (kids)
         XFree(kids);
-    int xr = 0, yr = 0, px = 0, py = 0;
-    XTranslateCoordinates(dpy, icon, root, 32, 32, &xr, &yr, &child);
-    XTranslateCoordinates(dpy, icon, parent, 32, 32, &px, &py, &child);
-    XEvent ev = { 0 };
-    ev.xbutton = (XButtonEvent){ .type = ButtonPress, .display = dpy, .window = parent, .root = root,
-                                 .time = CurrentTime, .x = px, .y = py, .x_root = xr, .y_root = yr,
-                                 .button = Button3, .same_screen = True };
-    XSendEvent(dpy, parent, False, ButtonPressMask, &ev);
     XFlush(dpy);
+    gdk_x11_display_error_trap_pop_ignored(display);
 }
 
 static void
@@ -471,6 +482,7 @@ on_startup(GApplication *gapp, CcApp *app)
         g_warning("%s: %s", app->calendars_path, err->message);
         g_error_free(err);
         app->calendars = g_ptr_array_new_with_free_func((GDestroyNotify)cc_calendar_free);
+        app->calendars_unread = TRUE;
     }
     app->settings_path = cc_settings_path();
     cc_settings_load(&app->settings, app->settings_path, NULL);

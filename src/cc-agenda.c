@@ -3,6 +3,20 @@
 
 #define DUE_WINDOW (24 * 3600)
 
+GDateTime *
+cc_day_start(GDateTime *t)
+{
+    return g_date_time_new_local(g_date_time_get_year(t), g_date_time_get_month(t), g_date_time_get_day_of_month(t),
+                                 0, 0, 0);
+}
+
+gboolean
+cc_same_day(GDateTime *a, GDateTime *b)
+{
+    return g_date_time_get_year(a) == g_date_time_get_year(b) &&
+           g_date_time_get_day_of_year(a) == g_date_time_get_day_of_year(b);
+}
+
 const CcEvent *
 cc_agenda_focus(GPtrArray *today, GDateTime *now, int *more)
 {

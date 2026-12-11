@@ -135,8 +135,7 @@ static GPtrArray *
 today_events(Clock *c, GDateTime *now)
 {
     GPtrArray *today = g_ptr_array_new();
-    GDateTime *midnight = g_date_time_new_local(g_date_time_get_year(now), g_date_time_get_month(now),
-                                                g_date_time_get_day_of_month(now), 0, 0, 0);
+    GDateTime *midnight = cc_day_start(now);
     GDateTime *tomorrow = g_date_time_add_days(midnight, 1);
     for (guint i = 0; c->events && i < c->events->len; i++) {
         CcEvent *e = c->events->pdata[i];
@@ -237,18 +236,10 @@ refresh_events(Clock *c, GDateTime *now)
 {
     g_clear_pointer(&c->events, g_ptr_array_unref);
     g_clear_pointer(&c->events_day, g_date_time_unref);
-    c->events_day = g_date_time_new_local(g_date_time_get_year(now), g_date_time_get_month(now),
-                                          g_date_time_get_day_of_month(now), 0, 0, 0);
+    c->events_day = cc_day_start(now);
     GDateTime *to = g_date_time_add_days(c->events_day, HORIZON_DAYS);
     c->events = cc_store_events(c->store, c->events_day, to, cc_calendars_visible, c->calendars);
     g_date_time_unref(to);
-}
-
-static gboolean
-same_day(GDateTime *a, GDateTime *b)
-{
-    return g_date_time_get_year(a) == g_date_time_get_year(b) &&
-           g_date_time_get_day_of_year(a) == g_date_time_get_day_of_year(b);
 }
 
 static void
@@ -282,7 +273,7 @@ on_sync_timer(gpointer data)
 {
     Clock *c = data;
     c->sync_id = 0;
-    char *argv[] = { "big-wm-calendar-sync", NULL };
+    char *argv[] = { "big-wm-calendar-sync", "--due", NULL };
     GError *err = NULL;
     if (!c->sync_pid && g_spawn_async(NULL, argv, NULL,
                                       G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDOUT_TO_DEV_NULL,
@@ -395,11 +386,19 @@ time_text(const CcSettings *s, GDateTime *t)
     return g_date_time_format(t, s->h24 ? "%H:%M" : "%l:%M %p");
 }
 
+/* A notification on its way: its event's day ("%F"), kept by id when shown. */
+typedef struct {
+    Clock *clock;
+    char *day;
+} Sent;
+
 static void
 notify_done(GObject *bus, GAsyncResult *res, gpointer data)
 {
-    Clock *c = g_object_get_data(G_OBJECT(bus), "clock");
-    char *day = data;
+    Sent *sent = data;
+    Clock *c = sent->clock;
+    char *day = sent->day;
+    g_free(sent);
     GError *err = NULL;
     GVariant *r = g_dbus_connection_call_finish(G_DBUS_CONNECTION(bus), res, &err);
     if (r) {
@@ -443,13 +442,15 @@ notify(Clock *c, const CcAlarm *a, GDateTime *now)
     g_variant_builder_init(&hints, G_VARIANT_TYPE("a{sv}"));
     g_variant_builder_add(&hints, "{sv}", "desktop-entry", g_variant_new_string(APP_ID));
     g_variant_builder_add(&hints, "{sv}", "category", g_variant_new_string("x-big-wm.calendar"));
+    Sent *sent = g_new(Sent, 1);
+    sent->clock = c;
+    sent->day = g_date_time_format(e->start, "%F");
     g_dbus_connection_call(c->bus, "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
                            "org.freedesktop.Notifications", "Notify",
                            g_variant_new("(susss^asa{sv}i)", _("Clock & Calendar"), 0, NAME,
                                          e->summary && *e->summary ? e->summary : C_("face", "Event"), markup,
                                          actions, &hints, -1),
-                           G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, -1, NULL, notify_done,
-                           g_date_time_format(e->start, "%F"));
+                           G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, -1, NULL, notify_done, sent);
     g_free(markup);
     g_string_free(body, TRUE);
 }
@@ -504,7 +505,7 @@ static void
 tick(Clock *c)
 {
     GDateTime *now = g_date_time_new_now_local();
-    if (!c->events_day || !same_day(now, c->events_day))
+    if (!c->events_day || !cc_same_day(now, c->events_day))
         refresh_events(c, now);
     remind(c, now);
     redraw(c, now);
@@ -935,7 +936,6 @@ main(int argc, char **argv)
     c->notified_path = g_build_filename(g_get_user_state_dir(), NAME, "reminded", NULL);
     notified_load(c);
     if (c->bus) {
-        g_object_set_data(G_OBJECT(c->bus), "clock", c);
         g_dbus_connection_signal_subscribe(c->bus, "org.freedesktop.Notifications", "org.freedesktop.Notifications",
                                            "ActionInvoked", "/org/freedesktop/Notifications", NULL,
                                            G_DBUS_SIGNAL_FLAGS_NONE, on_notification_action, c, NULL);

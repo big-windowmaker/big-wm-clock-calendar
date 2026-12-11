@@ -297,13 +297,8 @@ save(Editor *ed)
             scope = r == RESPONSE_THIS ? CC_SCOPE_THIS : CC_SCOPE_ALL;
         }
         if (moved) {
-            /* a new event there, then gone from here */
-            if (scope == CC_SCOPE_THIS)
-                g_clear_pointer(&d->rrule, g_free);
             ensure_calendar(ed, cal);
-            char *uid = cc_store_add(ed->app->store, cal, d, &err);
-            ok = uid && cc_store_remove(ed->app->store, ed->old, scope, &err);
-            g_free(uid);
+            ok = cc_store_move(ed->app->store, ed->old, cal, d, scope, &err);
         } else {
             ok = cc_store_update(ed->app->store, ed->old, d, scope, &err);
         }

@@ -345,6 +345,187 @@ test_series_move(void)
     g_free(dir);
 }
 
+/* Guards: persisted data: a series moved to another calendar keeps its
+ * first occurrence, its overrides, its exceptions and what the editor does
+ * not show; one occurrence moved leaves the rest of the series. */
+static void
+test_move(void)
+{
+    char *dir = tmpdir();
+    CcStore *s = store_with(
+        dir, "w",
+        HEAD "BEGIN:VEVENT\r\nUID:weekly\r\nDTSTART;TZID=America/Sao_Paulo:20261204T150000\r\n"
+             "DTEND;TZID=America/Sao_Paulo:20261204T160000\r\nRRULE:FREQ=WEEKLY;COUNT=6\r\n"
+             "EXDATE;TZID=America/Sao_Paulo:20261225T150000\r\nCATEGORIES:Work\r\nSUMMARY:Weekly\r\nEND:VEVENT\r\n"
+             "BEGIN:VEVENT\r\nUID:weekly\r\nRECURRENCE-ID;TZID=America/Sao_Paulo:20261218T150000\r\n"
+             "DTSTART;TZID=America/Sao_Paulo:20261218T170000\r\nDTEND;TZID=America/Sao_Paulo:20261218T180000\r\n"
+             "SUMMARY:Moved\r\nEND:VEVENT\r\n" TAIL);
+    GError *err = NULL;
+    /* one occurrence (01-08) to "other" */
+    GPtrArray *a = events(s, 2027, 1, 8, 2027, 1, 9);
+    g_assert_cmpuint(a->len, ==, 1);
+    g_assert_true(cc_store_move(s, a->pdata[0], "other", a->pdata[0], CC_SCOPE_THIS, &err));
+    g_assert_no_error(err);
+    g_ptr_array_unref(a);
+    /* the series from its second occurrence (12-11), nothing else changed */
+    a = events(s, 2026, 12, 11, 2026, 12, 12);
+    g_assert_true(cc_store_move(s, a->pdata[0], "other", a->pdata[0], CC_SCOPE_ALL, &err));
+    g_assert_no_error(err);
+    g_ptr_array_unref(a);
+    cc_store_free(s);
+
+    s = cc_store_new(dir);
+    cc_store_load_all(s);
+    a = events(s, 2026, 12, 1, 2027, 2, 1);
+    assert_starts(a, (const char *[]){ "2026-12-04 15:00", "2026-12-11 15:00", "2026-12-18 17:00",
+                                       "2027-01-01 15:00", "2027-01-08 15:00", NULL });
+    for (guint i = 0; i < a->len; i++)
+        g_assert_cmpstr(((CcEvent *)a->pdata[i])->calendar, ==, "other");
+    g_assert_cmpstr(((CcEvent *)a->pdata[2])->summary, ==, "Moved");
+    g_assert_null(((CcEvent *)a->pdata[4])->rid); /* an event of its own */
+    g_ptr_array_unref(a);
+    char *path = g_build_filename(dir, "other.ics", NULL), *text = NULL;
+    g_assert_true(g_file_get_contents(path, &text, NULL, NULL));
+    if (!g_strrstr(text, "CATEGORIES:Work"))
+        g_error("the series lost a property:\n%s", text);
+    g_free(text);
+    g_free(path);
+    cc_store_free(s);
+    rmtree(dir);
+    g_free(dir);
+}
+
+/* A change of the whole series keeps the zone it was written in: 09:00 in
+ * Berlin is 05:00 here in December (UTC+1) and 04:00 in July (UTC+2). */
+static void
+test_series_zone(void)
+{
+    char *dir = tmpdir();
+    CcStore *s = store_with(dir, "b",
+                            HEAD "BEGIN:VEVENT\r\nUID:berlin\r\nDTSTART;TZID=Europe/Berlin:20261204T090000\r\n"
+                                 "DTEND;TZID=Europe/Berlin:20261204T100000\r\nRRULE:FREQ=WEEKLY\r\n"
+                                 "SUMMARY:Call\r\nEND:VEVENT\r\n" TAIL);
+    GPtrArray *a = events(s, 2026, 12, 11, 2026, 12, 12);
+    g_assert_cmpuint(a->len, ==, 1);
+    CcEvent *e = a->pdata[0];
+    CcEvent *m = moved_copy(e, g_date_time_ref(e->start), g_date_time_ref(e->end));
+    g_free(m->summary);
+    m->summary = g_strdup("Weekly call");
+    GError *err = NULL;
+    g_assert_true(cc_store_update(s, e, m, CC_SCOPE_ALL, &err));
+    g_assert_no_error(err);
+    cc_event_free(m);
+    g_ptr_array_unref(a);
+    cc_store_free(s);
+
+    s = cc_store_new(dir);
+    cc_store_load_all(s);
+    a = events(s, 2027, 7, 2, 2027, 7, 3);
+    assert_starts(a, (const char *[]){ "2027-07-02 04:00", NULL });
+    g_assert_cmpstr(((CcEvent *)a->pdata[0])->summary, ==, "Weekly call");
+    g_ptr_array_unref(a);
+    cc_store_free(s);
+    rmtree(dir);
+    g_free(dir);
+}
+
+/* Guards: persisted data: lines libical cannot read are never written back
+ * without them; the calendar stays readable and refuses changes. */
+static void
+test_unreadable_lines(void)
+{
+    char *dir = tmpdir();
+    const char *ics = HEAD "BEGIN:VEVENT\r\nUID:a\r\nDTSTART:20261215T100000\r\nDTEND:garbage\r\n"
+                           "SUMMARY:A\r\nEND:VEVENT\r\n" TAIL;
+    g_test_expect_message(G_LOG_DOMAIN, G_LOG_LEVEL_WARNING, "*h.ics: some lines could not be read*");
+    CcStore *s = store_with(dir, "h", ics);
+    g_test_assert_expected_messages();
+    GPtrArray *a = events(s, 2026, 12, 15, 2026, 12, 16);
+    g_assert_cmpuint(a->len, ==, 1);
+    g_ptr_array_unref(a);
+    CcEvent *d = cc_event_new();
+    d->summary = g_strdup("B");
+    d->start = at(2026, 12, 15, 12, 0);
+    GError *err = NULL;
+    g_test_expect_message(G_LOG_DOMAIN, G_LOG_LEVEL_WARNING, "*h.ics: some lines could not be read*");
+    g_assert_null(cc_store_add(s, "h", d, &err));
+    g_test_assert_expected_messages();
+    g_assert_error(err, CC_STORE_ERROR, CC_STORE_ERROR_READ_ONLY);
+    g_clear_error(&err);
+    cc_event_free(d);
+    char *path = g_build_filename(dir, "h.ics", NULL), *text = NULL;
+    g_assert_true(g_file_get_contents(path, &text, NULL, NULL));
+    g_assert_cmpstr(text, ==, ics);
+    g_free(text);
+    g_free(path);
+    cc_store_free(s);
+    rmtree(dir);
+    g_free(dir);
+}
+
+/* Guards: security refusal: a small downloaded file cannot ask for millions
+ * of occurrences: a rule by the second is its first occurrence, and one
+ * query stops at 20000. */
+static void
+test_occurrence_limit(void)
+{
+    char *dir = tmpdir();
+    GString *ics = g_string_new(HEAD);
+    for (int i = 0; i < 20; i++)
+        g_string_append_printf(ics, "BEGIN:VEVENT\r\nUID:s%d\r\nDTSTART:20261215T100000Z\r\n"
+                                    "RRULE:FREQ=SECONDLY\r\nEND:VEVENT\r\n", i);
+    for (int i = 0; i < 30; i++)
+        g_string_append_printf(ics, "BEGIN:VEVENT\r\nUID:m%d\r\nDTSTART:20261215T100000Z\r\n"
+                                    "RRULE:FREQ=MINUTELY\r\nEND:VEVENT\r\n", i);
+    g_string_append(ics, TAIL);
+    CcStore *s = store_with(dir, "flood", ics->str);
+    GPtrArray *a = events(s, 2026, 12, 15, 2026, 12, 23);
+    g_assert_cmpuint(a->len, ==, 20000);
+    g_ptr_array_unref(a);
+    /* the 20 by the second, alone in the hour before the others start */
+    GDateTime *from = g_date_time_new_utc(2026, 12, 15, 10, 0, 0), *to = g_date_time_new_utc(2026, 12, 15, 10, 0, 30);
+    a = cc_store_events(s, from, to, NULL, NULL);
+    guint seconds = 0;
+    for (guint i = 0; i < a->len; i++)
+        seconds += ((CcEvent *)a->pdata[i])->uid[0] == 's';
+    g_assert_cmpuint(seconds, ==, 20);
+    g_ptr_array_unref(a);
+    g_date_time_unref(from);
+    g_date_time_unref(to);
+    g_string_free(ics, TRUE);
+    cc_store_free(s);
+    rmtree(dir);
+    g_free(dir);
+}
+
+/* Guards: persisted data: a file of several VCALENDARs keeps all their
+ * events after a change. */
+static void
+test_several_calendars(void)
+{
+    char *dir = tmpdir();
+    CcStore *s = store_with(dir, "two",
+                            HEAD "BEGIN:VEVENT\r\nUID:a\r\nDTSTART:20261215T100000\r\nSUMMARY:A\r\nEND:VEVENT\r\n" TAIL
+                            HEAD "BEGIN:VEVENT\r\nUID:b\r\nDTSTART:20261215T110000\r\nSUMMARY:B\r\nEND:VEVENT\r\n" TAIL);
+    CcEvent *d = cc_event_new();
+    d->summary = g_strdup("C");
+    d->start = at(2026, 12, 15, 12, 0);
+    GError *err = NULL;
+    char *uid = cc_store_add(s, "two", d, &err);
+    g_assert_no_error(err);
+    g_free(uid);
+    cc_event_free(d);
+    cc_store_free(s);
+    s = cc_store_new(dir);
+    cc_store_load_all(s);
+    GPtrArray *a = events(s, 2026, 12, 15, 2026, 12, 16);
+    assert_starts(a, (const char *[]){ "2026-12-15 10:00", "2026-12-15 11:00", "2026-12-15 12:00", NULL });
+    g_ptr_array_unref(a);
+    cc_store_free(s);
+    rmtree(dir);
+    g_free(dir);
+}
+
 /* Guards: recovery: a damaged file is refused and keeps its contents. */
 static void
 test_damaged(void)
@@ -379,17 +560,25 @@ test_import(void)
     g_assert_true(g_file_set_contents(src,
                                       HEAD "BEGIN:VEVENT\r\nUID:a\r\nDTSTART;TZID=Europe/Lisbon:20261215T100000\r\n"
                                            "SUMMARY:A\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:b\r\n"
-                                           "DTSTART;VALUE=DATE:20261216\r\nSUMMARY:B\r\nEND:VEVENT\r\n" TAIL,
+                                           "DTSTART;VALUE=DATE:20261216\r\nSUMMARY:B\r\nEND:VEVENT\r\n"
+                                           "BEGIN:VEVENT\r\nDTSTART:20261216T090000\r\nSUMMARY:No UID\r\n"
+                                           "END:VEVENT\r\n" TAIL,
                                       -1, NULL));
     CcStore *s = cc_store_new(dir);
     GError *err = NULL;
-    g_assert_cmpint(cc_store_import(s, "local", src, &err), ==, 2);
-    g_assert_no_error(err);
-    g_assert_cmpint(cc_store_import(s, "local", src, &err), ==, 0);
+    /* the event without a UID gets one (RFC 5545 requires it) */
+    g_assert_cmpint(cc_store_import(s, "local", src, &err), ==, 3);
     g_assert_no_error(err);
     GPtrArray *a = events(s, 2026, 12, 15, 2026, 12, 17);
     /* 10:00 in Lisbon (UTC+0 in December) is 07:00 here */
-    assert_starts(a, (const char *[]){ "2026-12-15 07:00", "2026-12-16 00:00", NULL });
+    assert_starts(a, (const char *[]){ "2026-12-15 07:00", "2026-12-16 00:00", "2026-12-16 09:00", NULL });
+    g_assert_nonnull(((CcEvent *)a->pdata[2])->uid);
+    g_ptr_array_unref(a);
+    /* the ones with a UID are there already; a new UID each time for the other */
+    g_assert_cmpint(cc_store_import(s, "local", src, &err), ==, 1);
+    g_assert_no_error(err);
+    a = events(s, 2026, 12, 15, 2026, 12, 17);
+    g_assert_cmpuint(a->len, ==, 4);
     g_ptr_array_unref(a);
     cc_store_free(s);
     rmtree(dir);
@@ -444,6 +633,11 @@ main(int argc, char **argv)
     g_test_add_func("/store/running", test_running);
     g_test_add_func("/store/changes", test_changes);
     g_test_add_func("/store/series-move", test_series_move);
+    g_test_add_func("/store/move", test_move);
+    g_test_add_func("/store/series-zone", test_series_zone);
+    g_test_add_func("/store/unreadable-lines", test_unreadable_lines);
+    g_test_add_func("/store/occurrence-limit", test_occurrence_limit);
+    g_test_add_func("/store/several-calendars", test_several_calendars);
     g_test_add_func("/store/damaged", test_damaged);
     g_test_add_func("/store/import", test_import);
     g_test_add_func("/store/two-writers", test_two_writers);

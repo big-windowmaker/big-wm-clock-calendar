@@ -71,13 +71,6 @@ month_start(GDateTime *day)
     return g_date_time_new_local(g_date_time_get_year(day), g_date_time_get_month(day), 1, 0, 0, 0);
 }
 
-static gboolean
-same_day(GDateTime *a, GDateTime *b)
-{
-    return g_date_time_get_year(a) == g_date_time_get_year(b) &&
-           g_date_time_get_day_of_year(a) == g_date_time_get_day_of_year(b);
-}
-
 static GDateTime *
 today(void)
 {
@@ -146,7 +139,7 @@ on_cell_clicked(GtkButton *b, CcWindow *w)
     GDateTime *day = g_object_get_data(G_OBJECT(b), "day");
     if (!day)
         return;
-    if (same_day(day, w->day)) {
+    if (cc_same_day(day, w->day)) {
         /* a second click on the selected day (or Enter): that day */
         w->view = VIEW_DAY;
         gtk_stack_set_visible_child_name(GTK_STACK(w->stack), view_names[VIEW_DAY]);
@@ -199,11 +192,11 @@ fill_month(CcWindow *w)
             gtk_style_context_add_class(sc, "cc-other");
         else
             gtk_style_context_remove_class(sc, "cc-other");
-        if (same_day(d, w->day))
+        if (cc_same_day(d, w->day))
             gtk_style_context_add_class(sc, "cc-selected");
         else
             gtk_style_context_remove_class(sc, "cc-selected");
-        if (same_day(d, now))
+        if (cc_same_day(d, now))
             gtk_style_context_add_class(gtk_widget_get_style_context(n), "cc-today");
         gtk_container_add(GTK_CONTAINER(box), n);
         int count = 0, shown = 0;
@@ -215,8 +208,8 @@ fill_month(CcWindow *w)
             if (shown == MONTH_LINES)
                 continue;
             char *dot = cc_app_dot(w->app, e->calendar), *title = event_title(e);
-            char *time = e->all_day || !same_day(e->start, d) ? g_strdup("") : cc_app_time(w->app, e->start);
-            char *markup = g_markup_printf_escaped("%s%s%s", *time ? " " : "", time, *time ? " " : " ");
+            char *time = e->all_day || !cc_same_day(e->start, d) ? g_strdup("") : cc_app_time(w->app, e->start);
+            char *markup = g_markup_printf_escaped("%s%s ", *time ? " " : "", time);
             char *esc = g_markup_escape_text(title, -1);
             char *line = g_strconcat(dot, markup, esc, NULL);
             GtkWidget *l = gtk_label_new(NULL);
@@ -438,7 +431,7 @@ draw_week(GtkWidget *area, cairo_t *cr, Grid *g)
     GDateTime *now = g_date_time_new_now_local();
     for (int k = 0; k < g->days; k++) {
         GDateTime *day = g_date_time_add_days(g->first, k);
-        if (same_day(day, now)) {
+        if (cc_same_day(day, now)) {
             double y = g_date_time_difference(now, day) / (double)G_TIME_SPAN_HOUR * HOUR_HEIGHT;
             cairo_set_source_rgb(cr, 0.8, 0.1, 0.1);
             cairo_set_line_width(cr, 2);
@@ -568,7 +561,7 @@ fill_week(Grid *g, GDateTime *selected)
         g_free(label);
         gtk_button_set_relief(GTK_BUTTON(h), GTK_RELIEF_NONE);
         gtk_widget_set_hexpand(h, TRUE);
-        if (same_day(d, now)) {
+        if (cc_same_day(d, now)) {
             GtkWidget *l = gtk_bin_get_child(GTK_BIN(h));
             gtk_widget_set_halign(l, GTK_ALIGN_CENTER);
             gtk_style_context_add_class(gtk_widget_get_style_context(l), "cc-today");
@@ -702,7 +695,7 @@ agenda_header(GtkListBoxRow *row, GtkListBoxRow *before, gpointer data)
 {
     GDateTime *day = g_object_get_data(G_OBJECT(row), "day");
     GDateTime *prev = before ? g_object_get_data(G_OBJECT(before), "day") : NULL;
-    if (!day || (prev && same_day(day, prev))) {
+    if (!day || (prev && cc_same_day(day, prev))) {
         gtk_list_box_row_set_header(row, NULL);
         return;
     }
@@ -1143,20 +1136,23 @@ window_new(CcApp *app)
     gtk_window_set_icon_name(GTK_WINDOW(w->win), "big-wm-clock-calendar");
     g_signal_connect(w->win, "destroy", G_CALLBACK(on_destroy), w);
 
-    GtkCssProvider *css = gtk_css_provider_new();
-    gtk_css_provider_load_from_data(css,
-                                    ".cc-cell { border-radius: 0; padding: 2px 4px; border: 1px solid alpha(currentColor, 0.12); }"
-                                    ".cc-cell.cc-other { opacity: 0.55; }"
-                                    ".cc-cell.cc-selected { background: alpha(@theme_selected_bg_color, 0.18); }"
-                                    /* the red of the dock-app's date band: the theme's selection color can be gray */
-                                    ".cc-today { background: #9e2b24; color: white; border-radius: 9px; padding: 0 5px;"
-                                    " font-weight: bold; }"
-                                    ".cc-line { font-size: smaller; }"
-                                    ".cc-agenda-day { font-weight: bold; }",
-                                    -1, NULL);
-    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(css),
-                                              GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    g_object_unref(css);
+    /* once: the provider stays on the screen when the window closes */
+    static GtkCssProvider *css;
+    if (!css) {
+        css = gtk_css_provider_new();
+        gtk_css_provider_load_from_data(css,
+                                        ".cc-cell { border-radius: 0; padding: 2px 4px; border: 1px solid alpha(currentColor, 0.12); }"
+                                        ".cc-cell.cc-other { opacity: 0.55; }"
+                                        ".cc-cell.cc-selected { background: alpha(@theme_selected_bg_color, 0.18); }"
+                                        /* the red of the dock-app's date band: the theme's selection color can be gray */
+                                        ".cc-today { background: #9e2b24; color: white; border-radius: 9px; padding: 0 5px;"
+                                        " font-weight: bold; }"
+                                        ".cc-line { font-size: smaller; }"
+                                        ".cc-agenda-day { font-weight: bold; }",
+                                        -1, NULL);
+        gtk_style_context_add_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(css),
+                                                  GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    }
 
     static const GActionEntry actions[] = {
         { "prev", act_prev, NULL, NULL, NULL },       { "next", act_next, NULL, NULL, NULL },
@@ -1269,7 +1265,7 @@ cc_window_present(CcApp *app, GDateTime *day)
         w = app->window = window_new(app);
         fill_calendars(w);
         gtk_stack_set_visible_child_name(GTK_STACK(w->stack), view_names[VIEW_MONTH]);
-        cc_app_sync(app);
+        cc_app_sync(app, NULL);
     }
     if (day)
         select_day(w, day);

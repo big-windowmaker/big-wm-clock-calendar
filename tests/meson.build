@@ -7,6 +7,8 @@ test('agenda', executable('test-agenda', 'test-agenda.c', dependencies: core_dep
 test('calendars', executable('test-calendars', 'test-calendars.c', dependencies: core_dep), env: test_env)
 test('rule', executable('test-rule', 'test-rule.c', dependencies: core_dep), env: test_env)
 test('dav', executable('test-dav', 'test-dav.c', '../src/cc-dav.c', dependencies: core_dep), env: test_env)
+test('secret', executable('test-secret', 'test-secret.c', '../src/cc-secret.c', dependencies: [core_dep, libsecret]),
+     env: test_env)
 python = find_program('python3')
 test('sync', python, args: [files('test-sync.py'), sync_exe], timeout: 120)
 desktop_validate = find_program('desktop-file-validate', required: false)

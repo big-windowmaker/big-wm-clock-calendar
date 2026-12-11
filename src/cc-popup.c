@@ -190,7 +190,11 @@ on_grab_broken(GtkWidget *w, GdkEventGrabBroken *ev, CcPopup *p)
 static GDateTime *
 picked_day(CcPopup *p)
 {
-    return p->day ? g_date_time_ref(p->day) : cc_day_start(g_date_time_new_now_local());
+    if (p->day)
+        return g_date_time_ref(p->day);
+    GDateTime *now = g_date_time_new_now_local(), *day = cc_day_start(now);
+    g_date_time_unref(now);
+    return day;
 }
 
 static char *
@@ -253,7 +257,7 @@ static void
 add_event(CcPopup *p, CcEvent *e, GDateTime *day)
 {
     char *dot = cc_app_dot(p->app, e->calendar), *span = cc_app_span(p->app, e, day);
-    char *markup = g_markup_printf_escaped("%s %s", "", span);
+    char *markup = g_markup_printf_escaped(" %s", span);
     char *time = g_strconcat(dot, markup, NULL);
     GtkWidget *t = gtk_label_new(NULL);
     gtk_label_set_markup(GTK_LABEL(t), time);

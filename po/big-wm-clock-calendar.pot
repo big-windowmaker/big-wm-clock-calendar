@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 19:13-0300\n"
+"POT-Creation-Date: 2026-12-11 20:27-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -239,6 +239,11 @@ msgstr ""
 #: src/cc-app.c src/cc-dockapp.c src/cc-face.c
 msgctxt "event"
 msgid "all day"
+msgstr ""
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
 msgstr ""
 
 #: src/cc-app.c src/cc-dockapp.c
@@ -624,6 +629,41 @@ msgstr ""
 msgid "_New Event"
 msgstr ""
 
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr ""
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr ""
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr ""
+
+#: src/cc-store.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr ""
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr ""
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr ""
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr ""
+
 #: src/cc-sync.c
 #, c-format
 msgid "%s: the answer is over %d MiB"
@@ -636,7 +676,17 @@ msgstr ""
 
 #: src/cc-sync.c
 #, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr ""
+
+#: src/cc-sync.c
+#, c-format
 msgid "%s: the server answered %u %s"
+msgstr ""
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
 msgstr ""
 
 #: src/cc-sync.c
@@ -646,13 +696,30 @@ msgstr ""
 
 #: src/cc-sync.c
 #, c-format
+msgid "%s: some lines could not be read and were left out\n"
+msgstr ""
+
+#: src/cc-sync.c
+#, c-format
 msgid "The address of “%s” is not in the keyring"
 msgstr ""
 
 #: src/cc-sync.c
 #, c-format
-msgid "%s: not an iCalendar file"
+msgid "%s: outside the calendar, left alone\n"
 msgstr ""
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr ""
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/cc-sync.c
 #, c-format
@@ -672,6 +739,10 @@ msgstr ""
 #: src/cc-sync.c
 #, c-format
 msgid "%s: changes made here and on the server; yours are kept in %s\n"
+msgstr ""
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
 msgstr ""
 
 #: src/cc-sync.c
@@ -700,7 +771,7 @@ msgstr ""
 
 #: src/cc-sync.c
 #, c-format
-msgid "Another sync is running\n"
+msgid "Could not take the sync lock: %s\n"
 msgstr ""
 
 #: src/cc-window.c

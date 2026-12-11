@@ -63,6 +63,9 @@ class Server(http.server.ThreadingHTTPServer):
         self.log = []  # (method, path)
         self.auth = None  # "user:password"
         self.base = f"http://127.0.0.1:{self.server_address[1]}"
+        self.untagged = False  # PUT answered without an ETag (RFC 4791 5.3.4)
+        self.foreign = []  # hrefs the collection lists outside itself
+        self.calendar_href = CAL  # the calendar as the home lists it
 
     def put(self, path, text):
         self.items[path] = (f'"{sha1(text.encode()).hexdigest()[:12]}"', text)
@@ -142,7 +145,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif self.path == HOME:
             body = response(HOME, "<d:resourcetype><d:collection/></d:resourcetype>")
             if depth == "1":
-                body += response(CAL, CALENDAR_PROPS) + response(TASKS, TASKS_PROPS)
+                body += response(self.server.calendar_href, CALENDAR_PROPS)
+                body += response(TASKS, TASKS_PROPS)
             self.send(207, multistatus(body))
         elif self.path == CAL:
             body = response(CAL, CALENDAR_PROPS)
@@ -150,6 +154,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 for path, (etag, _) in sorted(self.server.items.items()):
                     body += response(
                         path, f"<d:resourcetype/><d:getetag>{escape(etag)}</d:getetag>"
+                    )
+                for href in self.server.foreign:
+                    body += response(
+                        href, '<d:resourcetype/><d:getetag>"x"</d:getetag>'
                     )
             self.send(207, multistatus(body))
         else:
@@ -198,9 +206,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(412)
             return
         self.server.put(self.path, text)
-        self.send(
-            204 if have else 201, headers=[("ETag", self.server.items[self.path][0])]
+        etag = (
+            [] if self.server.untagged else [("ETag", self.server.items[self.path][0])]
         )
+        self.send(204 if have else 201, headers=etag)
 
     def do_DELETE(self):
         if not self.allowed():
@@ -347,6 +356,61 @@ class SyncTest(Base):
         self.assertEqual(self.on_server(), {"a.ics": "A", "b.ics": "B"})
         self.assertEqual(self.read_local(), {"a": "A", "b": "B"})
 
+    def test_untagged_put(self):
+        """Guards: persisted data: an edit after a PUT without an ETag is no conflict."""
+        self.server.untagged = True
+        self.server.put(CAL + "a.ics", calendar(event("a", "A1")))
+        self.caldav()
+        self.sync()
+        self.edit_local(
+            lambda t: t.replace("END:VCALENDAR", event("b", "B1") + "END:VCALENDAR")
+        )
+        self.sync()
+        self.edit_local(lambda t: t.replace("SUMMARY:B1", "SUMMARY:B2"))
+        self.sync()
+        self.assertEqual(self.on_server(), {"a.ics": "A1", "b.ics": "B2"})
+        self.assertEqual(self.read_local(), {"a": "A1", "b": "B2"})
+        self.assertFalse(self.conflicts.exists())
+        # deleted here after an untagged PUT: deleted there too
+        self.edit_local(
+            lambda t: re.sub(
+                r"BEGIN:VEVENT\r?\nUID:b\r?\n.*?END:VEVENT\r?\n", "", t, flags=re.DOTALL
+            )
+        )
+        self.sync()
+        self.assertEqual(self.on_server(), {"a.ics": "A1"})
+        self.assertEqual(self.read_local(), {"a": "A1"})
+
+    def test_outside_collection(self):
+        """Guards: security refusal: hrefs outside the collection are never fetched, sent or deleted."""
+        self.server.put(CAL + "a.ics", calendar(event("a", "A1")))
+        self.server.foreign = [
+            "/dav/other/x.ics",
+            "http://example.invalid/dav/home/cal/y.ics",
+        ]
+        self.caldav()
+        p = self.sync()
+        self.assertEqual(self.read_local(), {"a": "A1"})
+        self.assertEqual(self.methods(), ["PROPFIND", "REPORT"])
+        self.assertIn("/dav/other/x.ics", p.stderr)
+        self.assertIn("example.invalid", p.stderr)
+
+    def test_unreadable_event(self):
+        """Guards: persisted data: an event the server sends unreadable leaves the last good copy."""
+        self.server.put(CAL + "a.ics", calendar(event("a", "A1")))
+        self.caldav()
+        self.sync()
+        self.server.put(CAL + "a.ics", "BEGIN:VCALENDAR\r\ngarbage")
+        p = self.sync(ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("could not be read", p.stderr)
+        self.assertEqual(self.read_local(), {"a": "A1"})
+        self.assertEqual(self.methods(), ["PROPFIND", "REPORT"])
+        # tried again: the fixed event comes
+        self.server.put(CAL + "a.ics", calendar(event("a", "A2")))
+        self.sync()
+        self.assertEqual(self.read_local(), {"a": "A2"})
+
     def test_discovery(self):
         self.server.auth = "ana:secret"
         p = self.sync(
@@ -364,6 +428,23 @@ class SyncTest(Base):
         )
         self.assertEqual(p.returncode, 1)
         self.assertEqual(p.stdout, "")
+
+    def test_discovery_other_server(self):
+        """Guards: security refusal: the password never follows a calendar home on another server."""
+        self.server.auth = "ana:secret"
+        port = self.server.server_address[1]
+        self.server.calendar_href = f"http://localhost:{port}{CAL}"
+        p = self.sync(
+            "--discover",
+            self.server.base + "/",
+            "--user",
+            "ana",
+            stdin="secret\n",
+            ok=False,
+        )
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(p.stdout, "")
+        self.assertIn("another server", p.stderr)
 
 
 def stop(process):
@@ -482,6 +563,23 @@ class KeyringTest(Base):
         p = self.sync(ok=False)
         self.assertEqual(p.returncode, 1)
         self.assertEqual(summaries(feed.read_text(encoding="utf-8")), {"h": "Holiday"})
+
+    def test_subscription_address_hidden(self):
+        """Guards: security refusal: a subscription's address, often a token, stays out of messages."""
+        self.configure(
+            "[Calendar feed]\nName=Holidays\nKind=subscription\nUrl=127.0.0.1\n"
+        )
+        self.store(
+            self.server.base + "/private-TOKEN123/feed.ics",
+            kind="subscription",
+            calendar="feed",
+        )
+        p = self.sync(ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("404", p.stderr)
+        state = self.dir / "state" / "big-wm-clock-calendar" / "sync" / "feed.ini"
+        for text in (p.stderr, state.read_text(encoding="utf-8")):
+            self.assertNotIn("TOKEN123", text)
 
 
 if __name__ == "__main__":

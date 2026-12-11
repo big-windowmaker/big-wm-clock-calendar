@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "cc-calendars.h"
 
+#include <errno.h>
 #include <glib/gi18n.h>
 #include <string.h>
 
@@ -88,6 +89,17 @@ by_name(gconstpointer a, gconstpointer b)
     return r;
 }
 
+gboolean
+cc_color_valid(const char *color)
+{
+    if (!color || color[0] != '#' || strlen(color) != 7)
+        return FALSE;
+    for (int i = 1; i < 7; i++)
+        if (!g_ascii_isxdigit(color[i]))
+            return FALSE;
+    return TRUE;
+}
+
 GPtrArray *
 cc_calendars_load(const char *path, const char *dir, GError **error)
 {
@@ -114,7 +126,7 @@ cc_calendars_load(const char *path, const char *dir, GError **error)
         CcCalendar *c = calendar_new(list, id, name && *name ? name : id);
         g_free(name);
         char *color = g_key_file_get_string(kf, *g, "Color", NULL);
-        if (color && *color == '#' && strlen(color) == 7) {
+        if (cc_color_valid(color)) {
             g_free(c->color);
             c->color = color;
         } else {
@@ -175,8 +187,10 @@ cc_calendars_save(GPtrArray *list, const char *path, GError **error)
     char *text = g_key_file_to_data(kf, &len, NULL);
     g_key_file_free(kf);
     char *parent = g_path_get_dirname(path);
-    gboolean ok = g_mkdir_with_parents(parent, 0700) == 0 &&
-                  g_file_set_contents_full(path, text, len, G_FILE_SET_CONTENTS_CONSISTENT, 0600, error);
+    gboolean ok = g_mkdir_with_parents(parent, 0700) == 0;
+    if (!ok)
+        g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno), "%s: %s", parent, g_strerror(errno));
+    ok = ok && g_file_set_contents_full(path, text, len, G_FILE_SET_CONTENTS_CONSISTENT, 0600, error);
     g_free(parent);
     g_free(text);
     return ok;

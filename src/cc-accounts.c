@@ -55,7 +55,8 @@ sync_status(const CcCalendar *c, gboolean *failed)
             g_free(at);
             g_date_time_unref(t);
         }
-        if (conflicts) {
+        /* until the user deals with the kept file */
+        if (conflicts && g_file_test(conflicts, G_FILE_TEST_EXISTS)) {
             char *more = g_strdup_printf(_("%s. Changes the server replaced are kept in %s"),
                                          out ? out : _("Synced"), conflicts);
             g_free(out);
@@ -198,14 +199,13 @@ on_delete(GtkButton *b, CcAccounts *a)
     } else {
         /* with the calendar gone from the list: a file left behind would
          * come back as a calendar of its own, so nothing is lost */
-        char *name = g_strconcat(id, ".ics", NULL), *path = g_build_filename(cc_store_dir(a->app->store), name, NULL);
+        char *path = cc_store_path(a->app->store, id);
         GFile *f = g_file_new_for_path(path);
         if (!g_file_trash(f, NULL, &err) && !g_error_matches(err, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
             cc_app_error(a->dialog, _("Could not move the calendar to the trash"), err);
         g_clear_error(&err);
         g_object_unref(f);
         g_free(path);
-        g_free(name);
         forget_secrets(a, kind, id, url, user);
         char *state = cc_calendars_sync_state(id);
         g_unlink(state);
@@ -427,7 +427,7 @@ on_subscribe(GtkButton *b, CcAccounts *a)
             c->kind = CC_KIND_SUBSCRIPTION;
             c->url = g_strdup(server);
             save_or_warn(a);
-            cc_app_sync(a->app);
+            cc_app_sync(a->app, c->id);
             done = TRUE;
         } else {
             g_ptr_array_remove(a->app->calendars, c);
@@ -574,7 +574,7 @@ add_found(Account *ac)
         if (server && !err) {
             CcCalendar *c = cc_calendars_add(a->app->calendars, g_object_get_data(G_OBJECT(check), "name"));
             const char *color = g_object_get_data(G_OBJECT(check), "color");
-            if (color && *color) {
+            if (cc_color_valid(color)) {
                 g_free(c->color);
                 c->color = g_ascii_strdown(color, -1);
             }
@@ -591,7 +591,7 @@ add_found(Account *ac)
         g_error_free(err);
     }
     save_or_warn(a);
-    cc_app_sync(a->app);
+    cc_app_sync(a->app, NULL);
 }
 
 static void
@@ -640,7 +640,7 @@ on_add_account(GtkButton *b, CcAccounts *a)
 static void
 on_sync_now(GtkButton *b, CcAccounts *a)
 {
-    cc_app_sync(a->app);
+    cc_app_sync(a->app, NULL);
 }
 
 static void

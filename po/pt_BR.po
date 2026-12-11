@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 19:13-0300\n"
+"POT-Creation-Date: 2026-12-11 20:27-0300\n"
 "PO-Revision-Date: 2026-12-11 19:11-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -205,7 +205,7 @@ msgstr "_Usuário"
 
 #: src/cc-accounts.c
 msgid "_Password"
-msgstr "_Senha"
+msgstr "Se_nha"
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -243,6 +243,11 @@ msgstr "Sincronizar agora"
 msgctxt "event"
 msgid "all day"
 msgstr "dia inteiro"
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "%s não pôde ser lido; fica como está até poder ser lido"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Time and calendar"
@@ -298,7 +303,7 @@ msgstr "Opções do _Window Maker…"
 
 #: src/cc-app.c
 msgid "A_bout"
-msgstr "_Sobre"
+msgstr "So_bre"
 
 #: src/cc-app.c
 msgid "Create an event"
@@ -465,7 +470,7 @@ msgstr "_Dia inteiro"
 
 #: src/cc-editor.c
 msgid "_Starts"
-msgstr "_Começa"
+msgstr "Co_meça"
 
 #: src/cc-editor.c
 msgid "_Ends"
@@ -517,7 +522,7 @@ msgstr "Fim da re_petição"
 
 #: src/cc-editor.c
 msgid "Re_minder"
-msgstr "_Lembrete"
+msgstr "Lem_brete"
 
 #: src/cc-editor.c
 msgid "_Place"
@@ -629,10 +634,46 @@ msgstr "Nenhum evento"
 msgid "_New Event"
 msgstr "_Novo evento"
 
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr "%s: não é um arquivo iCalendar"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr "%s: não é um nome de calendário"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr ""
+"%s: algumas linhas não puderam ser lidas; o calendário fica somente leitura"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr "%s tem linhas que este programa não consegue ler; fica sem alteração"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr "%s: o evento não existe mais"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr "%s: algumas linhas não puderam ser lidas e ficaram de fora"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr "%s: calendário inexistente"
+
 #: src/cc-sync.c
 #, c-format
 msgid "%s: the answer is over %d MiB"
-msgstr "%s: a resposta passa de %d MiB"
+msgstr "%s: a resposta excede %d MiB"
 
 #: src/cc-sync.c
 #, c-format
@@ -641,8 +682,18 @@ msgstr "%s: não é um endereço da web"
 
 #: src/cc-sync.c
 #, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr "%s: a senha só vai para outro computador por https"
+
+#: src/cc-sync.c
+#, c-format
 msgid "%s: the server answered %u %s"
 msgstr "%s: o servidor respondeu %u %s"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
+msgstr "%s: em outro servidor, deixado de fora\n"
 
 #: src/cc-sync.c
 #, c-format
@@ -651,13 +702,31 @@ msgstr "%s: nenhum calendário de eventos ali"
 
 #: src/cc-sync.c
 #, c-format
+msgid "%s: some lines could not be read and were left out\n"
+msgstr "%s: algumas linhas não puderam ser lidas e ficaram de fora\n"
+
+#: src/cc-sync.c
+#, c-format
 msgid "The address of “%s” is not in the keyring"
 msgstr "O endereço de “%s” não está no chaveiro"
 
 #: src/cc-sync.c
 #, c-format
-msgid "%s: not an iCalendar file"
-msgstr "%s: não é um arquivo iCalendar"
+msgid "%s: outside the calendar, left alone\n"
+msgstr "%s: fora do calendário, deixado de lado\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr ""
+"%s: um evento que este calendário não consegue ler, deixado como estava\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] "%u evento no servidor não pôde ser lido"
+msgstr[1] "%u eventos no servidor não puderam ser lidos"
 
 #: src/cc-sync.c
 #, c-format
@@ -679,6 +748,10 @@ msgstr "“%s” não tem endereço"
 msgid "%s: changes made here and on the server; yours are kept in %s\n"
 msgstr ""
 "%s: alterações feitas aqui e no servidor; as suas estão guardadas em %s\n"
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
+msgstr "Só os calendários cujo intervalo de atualização já passou"
 
 #: src/cc-sync.c
 msgid "List the calendars of a CalDAV account (password on standard input)"
@@ -706,8 +779,8 @@ msgstr "Baixa os calendários assinados e sincroniza os CalDAV."
 
 #: src/cc-sync.c
 #, c-format
-msgid "Another sync is running\n"
-msgstr "Outra sincronização está em andamento\n"
+msgid "Could not take the sync lock: %s\n"
+msgstr "Não foi possível obter a trava de sincronização: %s\n"
 
 #: src/cc-window.c
 #, c-format
@@ -872,3 +945,7 @@ msgstr "Ano"
 #: src/cc-window.c
 msgid "Calendars"
 msgstr "Calendários"
+
+#, c-format
+#~ msgid "Another sync is running\n"
+#~ msgstr "Outra sincronização está em andamento\n"

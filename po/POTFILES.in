@@ -6,5 +6,6 @@ src/cc-dockapp.c
 src/cc-editor.c
 src/cc-face.c
 src/cc-popup.c
+src/cc-store.c
 src/cc-sync.c
 src/cc-window.c

@@ -16,6 +16,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <gio/gio.h>
+#include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <libical/ical.h>
 #include <stdio.h>
@@ -24,12 +25,16 @@
 
 G_DEFINE_QUARK(cc-store-error-quark, cc_store_error)
 
-/* An endless daily rule over a century stays well under this. */
+/* An endless daily rule over a century stays well under the first; the
+ * others bound one query, whatever a downloaded calendar asks for. */
 #define MAX_STEPS 100000
+#define MAX_QUERY_STEPS 200000
+#define MAX_QUERY_OCCURRENCES 20000
 
 struct _CcStore {
     char *dir;
     GHashTable *calendars; /* id → icalcomponent (VCALENDAR) */
+    GHashTable *damaged;   /* ids whose file has lines libical could not read */
 };
 
 /* ---- events -------------------------------------------------------------- */
@@ -77,12 +82,6 @@ cc_event_key(const CcEvent *e)
 
 /* ---- time ---------------------------------------------------------------- */
 
-static icaltimezone *
-utc(void)
-{
-    return icaltimezone_get_utc_timezone();
-}
-
 /* The local zone as libical knows it, for new events; NULL: floating. */
 static icaltimezone *
 local_zone(void)
@@ -94,21 +93,15 @@ local_zone(void)
     return z;
 }
 
-static GDateTime *
-local_date(int y, int m, int d)
-{
-    return g_date_time_new_local(y, m, d, 0, 0, 0);
-}
-
 /* An exact instant, or a floating time read in the local zone. */
 static GDateTime *
 to_local(icaltimetype t)
 {
     if (t.is_date)
-        return local_date(t.year, t.month, t.day);
+        return g_date_time_new_local(t.year, t.month, t.day, 0, 0, 0);
     if (!t.zone)
         return g_date_time_new_local(t.year, t.month, t.day, t.hour, t.minute, t.second);
-    icaltimetype u = icaltime_convert_to_zone(t, utc());
+    icaltimetype u = icaltime_convert_to_zone(t, icaltimezone_get_utc_timezone());
     return g_date_time_new_from_unix_local(icaltime_as_timet(u));
 }
 
@@ -239,6 +232,7 @@ typedef struct {
     GDateTime *from, *to;
     GPtrArray *out;
     GHashTable *overridden; /* "uid@rid" of the occurrences an override replaces */
+    guint steps;            /* recurrence steps left in this query */
 } Walk;
 
 static gboolean
@@ -278,7 +272,7 @@ emit(Walk *w, icalcomponent *ev, icaltimetype occ, icaltimetype dtstart, icaltim
         e = g_date_time_add(s, g_date_time_difference(me, ms));
         g_date_time_unref(ms), g_date_time_unref(me);
     }
-    if (!overlaps(s, e, w->from, w->to)) {
+    if (!overlaps(s, e, w->from, w->to) || w->out->len >= MAX_QUERY_OCCURRENCES) {
         g_date_time_unref(s), g_date_time_unref(e), g_free(rid);
         return;
     }
@@ -315,6 +309,9 @@ walk_series(Walk *w, icalcomponent *ev, icaltimetype dtstart, icaltimetype dtend
     /* the occurrences of the rule; DTSTART is the first */
     icalproperty *rp = icalcomponent_get_first_property(ev, ICAL_RRULE_PROPERTY);
     struct icalrecurrencetype *rule = rp ? icalproperty_get_rrule(rp) : NULL;
+    /* no calendar program offers a rule by the second: its first occurrence */
+    if (rule && rule->freq == ICAL_SECONDLY_RECURRENCE)
+        rule = NULL;
     GPtrArray *starts = g_ptr_array_new_with_free_func(g_free);
     if (rule) {
         icalrecur_iterator *it = icalrecur_iterator_new(rule, dtstart);
@@ -328,7 +325,7 @@ walk_series(Walk *w, icalcomponent *ev, icaltimetype dtstart, icaltimetype dtend
                     icalrecur_iterator_set_start(it, from_local(back, dtstart));
                 g_date_time_unref(ms), g_date_time_unref(me), g_date_time_unref(back);
             }
-            for (int n = 0; n < MAX_STEPS; n++) {
+            for (int n = 0; n < MAX_STEPS && w->steps > 0; n++, w->steps--) {
                 icaltimetype occ = icalrecur_iterator_next(it);
                 if (icaltime_is_null_time(occ))
                     break;
@@ -427,7 +424,10 @@ by_start(gconstpointer a, gconstpointer b)
 GPtrArray *
 cc_store_events(CcStore *store, GDateTime *from, GDateTime *to, CcCalendarFilter filter, gpointer data)
 {
-    Walk w = { .from = from, .to = to, .out = g_ptr_array_new_with_free_func((GDestroyNotify)cc_event_free) };
+    Walk w = { .from = from,
+               .to = to,
+               .out = g_ptr_array_new_with_free_func((GDestroyNotify)cc_event_free),
+               .steps = MAX_QUERY_STEPS };
     GHashTableIter it;
     gpointer id, cal;
     g_hash_table_iter_init(&it, store->calendars);
@@ -461,6 +461,7 @@ cc_store_new(const char *dir)
     CcStore *s = g_new0(CcStore, 1);
     s->dir = g_strdup(dir);
     s->calendars = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, (GDestroyNotify)icalcomponent_free);
+    s->damaged = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
     return s;
 }
 
@@ -470,6 +471,7 @@ cc_store_free(CcStore *s)
     if (!s)
         return;
     g_hash_table_unref(s->calendars);
+    g_hash_table_unref(s->damaged);
     g_free(s->dir);
     g_free(s);
 }
@@ -480,8 +482,8 @@ cc_store_dir(CcStore *s)
     return s->dir;
 }
 
-static char *
-path_of(CcStore *s, const char *calendar)
+char *
+cc_store_path(CcStore *s, const char *calendar)
 {
     char *name = g_strconcat(calendar, ".ics", NULL);
     char *p = g_build_filename(s->dir, name, NULL);
@@ -496,16 +498,26 @@ valid_id(const char *id)
     return id && *id && *id != '.' && !strchr(id, '/') && strlen(id) < 200;
 }
 
-/* An iCalendar document with at least the VCALENDAR; NULL with an error. */
+/* An iCalendar document as one VCALENDAR (the components of the others
+ * moved into the first); NULL with an error. *damaged: lines libical could
+ * not read, dropped from the result (it keeps them as X-LIC-ERROR). */
 static icalcomponent *
-parse(const char *text, const char *what, GError **error)
+parse(const char *text, const char *what, gboolean *damaged, GError **error)
 {
     icalcomponent *c = icalparser_parse_string(text);
     if (c && icalcomponent_isa(c) == ICAL_XROOT_COMPONENT) {
-        /* several VCALENDARs in one file: the first */
-        icalcomponent *first = icalcomponent_get_first_component(c, ICAL_VCALENDAR_COMPONENT);
+        icalcomponent *first = icalcomponent_get_first_component(c, ICAL_VCALENDAR_COMPONENT), *more;
         if (first) {
             icalcomponent_remove_component(c, first);
+            while ((more = icalcomponent_get_first_component(c, ICAL_VCALENDAR_COMPONENT))) {
+                icalcomponent *sub;
+                while ((sub = icalcomponent_get_first_component(more, ICAL_ANY_COMPONENT))) {
+                    icalcomponent_remove_component(more, sub);
+                    icalcomponent_add_component(first, sub);
+                }
+                icalcomponent_remove_component(c, more);
+                icalcomponent_free(more);
+            }
             icalcomponent_free(c);
             c = first;
         }
@@ -513,9 +525,12 @@ parse(const char *text, const char *what, GError **error)
     if (!c || icalcomponent_isa(c) != ICAL_VCALENDAR_COMPONENT) {
         if (c)
             icalcomponent_free(c);
-        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_PARSE, "%s: not an iCalendar file", what);
+        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_PARSE, _("%s: not an iCalendar file"), what);
         return NULL;
     }
+    if (damaged)
+        *damaged = icalcomponent_count_errors(c) > 0;
+    icalcomponent_strip_errors(c);
     return c;
 }
 
@@ -532,10 +547,11 @@ gboolean
 cc_store_load(CcStore *s, const char *calendar, GError **error)
 {
     if (!valid_id(calendar)) {
-        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, "%s: not a calendar name", calendar);
+        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, _("%s: not a calendar name"), calendar);
         return FALSE;
     }
-    char *path = path_of(s, calendar), *text = NULL;
+    char *path = cc_store_path(s, calendar), *text = NULL;
+    gboolean damaged = FALSE;
     GError *e = NULL;
     icalcomponent *c;
     if (!g_file_get_contents(path, &text, NULL, &e)) {
@@ -547,13 +563,19 @@ cc_store_load(CcStore *s, const char *calendar, GError **error)
         g_clear_error(&e);
         c = empty_calendar();
     } else {
-        c = parse(text, path, error);
+        c = parse(text, path, &damaged, error);
     }
+    if (damaged)
+        g_warning(_("%s: some lines could not be read; the calendar is read-only"), path);
     g_free(text);
     g_free(path);
     if (!c)
         return FALSE;
     g_hash_table_replace(s->calendars, g_strdup(calendar), c);
+    if (damaged)
+        g_hash_table_add(s->damaged, g_strdup(calendar));
+    else
+        g_hash_table_remove(s->damaged, calendar);
     return TRUE;
 }
 
@@ -600,7 +622,7 @@ save(CcStore *s, const char *calendar, icalcomponent *cal, GError **error)
         g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno), "%s: %s", s->dir, g_strerror(errno));
         return FALSE;
     }
-    char *text = icalcomponent_as_ical_string_r(cal), *path = path_of(s, calendar);
+    char *text = icalcomponent_as_ical_string_r(cal), *path = cc_store_path(s, calendar);
     gboolean ok = g_file_set_contents_full(path, text, -1,
                                            G_FILE_SET_CONTENTS_CONSISTENT | G_FILE_SET_CONTENTS_DURABLE, 0600, error);
     g_free(path);
@@ -629,12 +651,21 @@ cc_store_lock(CcStore *s, GError **error)
     return fd;
 }
 
-/* The calendar as its file holds it now; call with the writers' lock. */
+/* The calendar as its file holds it now; call with the writers' lock. A
+ * file with lines libical could not read is not rewritten: they would be
+ * lost. */
 static icalcomponent *
 calendar_for_change(CcStore *s, const char *calendar, GError **error)
 {
     if (!cc_store_load(s, calendar, error))
         return NULL;
+    if (g_hash_table_contains(s->damaged, calendar)) {
+        char *path = cc_store_path(s, calendar);
+        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_READ_ONLY,
+                    _("%s has lines this program cannot read; it is left unchanged"), path);
+        g_free(path);
+        return NULL;
+    }
     return g_hash_table_lookup(s->calendars, calendar);
 }
 
@@ -642,7 +673,7 @@ calendar_for_change(CcStore *s, const char *calendar, GError **error)
 static void
 add_vtimezone(icalcomponent *cal, icaltimezone *z)
 {
-    if (!z || z == utc())
+    if (!z || z == icaltimezone_get_utc_timezone())
         return;
     const char *tzid = icaltimezone_get_tzid(z);
     for (icalcomponent *t = icalcomponent_get_first_component(cal, ICAL_VTIMEZONE_COMPONENT); t;
@@ -708,12 +739,20 @@ draft_time(GDateTime *t, gboolean all_day, icaltimezone *z)
     return icaltime_from_timet_with_zone(g_date_time_to_unix(t), 0, z);
 }
 
-/* The draft's fields on the component: times in the local zone, texts,
- * the rule (series only) and the reminders. */
+/* The draft's fields on the component: times in the zone the event was
+ * written in (a floating one stays floating; a new event, or one that was
+ * all day, takes the local zone), texts, the rule (series only) and the
+ * reminders. */
 static void
 apply_draft(icalcomponent *cal, icalcomponent *ev, const CcEvent *d, gboolean series)
 {
-    icaltimezone *z = d->all_day ? NULL : local_zone();
+    icaltimetype was = icalcomponent_get_dtstart(ev);
+    if (icaltime_is_null_time(was))
+        was = icalcomponent_get_recurrenceid(ev); /* a new override: as its series */
+    gboolean timed = !icaltime_is_null_time(was) && !was.is_date;
+    icaltimezone *z = NULL;
+    if (!d->all_day)
+        z = timed ? (icaltimezone *)was.zone : local_zone();
     add_vtimezone(cal, z);
     remove_all(ev, ICAL_DTSTART_PROPERTY);
     remove_all(ev, ICAL_DTEND_PROPERTY);
@@ -760,7 +799,7 @@ apply_draft(icalcomponent *cal, icalcomponent *ev, const CcEvent *d, gboolean se
 static void
 touch(icalcomponent *ev, gboolean bump)
 {
-    icaltimetype now = icaltime_from_timet_with_zone(g_get_real_time() / G_USEC_PER_SEC, 0, utc());
+    icaltimetype now = icaltime_from_timet_with_zone(g_get_real_time() / G_USEC_PER_SEC, 0, icaltimezone_get_utc_timezone());
     remove_all(ev, ICAL_DTSTAMP_PROPERTY);
     remove_all(ev, ICAL_LASTMODIFIED_PROPERTY);
     icalcomponent_add_property(ev, icalproperty_new_dtstamp(now));
@@ -872,8 +911,8 @@ series_draft(icalcomponent *cal, icalcomponent *master, const CcEvent *old, cons
     g_clear_pointer(&n->end, g_date_time_unref);
     if (old->all_day != d->all_day) {
         /* all day from then on, or at a time: the series' first day */
-        n->start = d->all_day ? local_date(g_date_time_get_year(first), g_date_time_get_month(first),
-                                           g_date_time_get_day_of_month(first))
+        n->start = d->all_day ? g_date_time_new_local(g_date_time_get_year(first), g_date_time_get_month(first),
+                                                      g_date_time_get_day_of_month(first), 0, 0, 0)
                               : g_date_time_new_local(g_date_time_get_year(first), g_date_time_get_month(first),
                                                       g_date_time_get_day_of_month(first),
                                                       g_date_time_get_hour(d->start),
@@ -945,13 +984,26 @@ cc_store_update(CcStore *s, const CcEvent *old, const CcEvent *d, CcScope scope,
     if (!target) {
         icalcomponent_free(before);
         cc_event_free(whole);
-        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, "%s: the event is gone", old->uid);
+        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, _("%s: the event is gone"), old->uid);
         return FALSE;
     }
     apply_draft(cal, target, d, target == master);
     touch(target, TRUE);
     cc_event_free(whole);
     return commit(s, old->calendar, cal, before, error);
+}
+
+/* One occurrence out of its series: its override gone, an EXDATE added. */
+static void
+exclude_occurrence(icalcomponent *cal, icalcomponent *master, const CcEvent *e)
+{
+    icalcomponent *o = find_override(cal, e->uid, e->rid);
+    if (o) {
+        icalcomponent_remove_component(cal, o);
+        icalcomponent_free(o);
+    }
+    icalcomponent_add_property(master, icalproperty_new_exdate(occurrence_time(master, e->rid)));
+    touch(master, TRUE);
 }
 
 gboolean
@@ -966,13 +1018,7 @@ cc_store_remove(CcStore *s, const CcEvent *e, CcScope scope, GError **error)
     icalcomponent *before = icalcomponent_clone(cal);
     icalcomponent *master = find_master(cal, e->uid);
     if (e->rid && scope == CC_SCOPE_THIS && master) {
-        icalcomponent *o = find_override(cal, e->uid, e->rid);
-        if (o) {
-            icalcomponent_remove_component(cal, o);
-            icalcomponent_free(o);
-        }
-        icalcomponent_add_property(master, icalproperty_new_exdate(occurrence_time(master, e->rid)));
-        touch(master, TRUE);
+        exclude_occurrence(cal, master, e);
     } else {
         /* the series and its overrides */
         GPtrArray *gone = g_ptr_array_new();
@@ -983,7 +1029,7 @@ cc_store_remove(CcStore *s, const CcEvent *e, CcScope scope, GError **error)
         if (gone->len == 0) {
             g_ptr_array_unref(gone);
             icalcomponent_free(before);
-            g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, "%s: the event is gone", e->uid);
+            g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, _("%s: the event is gone"), e->uid);
             return FALSE;
         }
         for (guint i = 0; i < gone->len; i++) {
@@ -993,6 +1039,93 @@ cc_store_remove(CcStore *s, const CcEvent *e, CcScope scope, GError **error)
         g_ptr_array_unref(gone);
     }
     return commit(s, e->calendar, cal, before, error);
+}
+
+static void
+add_zone_of(icalparameter *p, void *data)
+{
+    icalcomponent **cals = data; /* from, to */
+    const char *tzid = icalparameter_get_tzid(p);
+    icaltimezone *z = tzid ? icalcomponent_get_timezone(cals[0], tzid) : NULL;
+    if (z && !icalcomponent_get_timezone(cals[1], tzid))
+        icalcomponent_add_component(cals[1], icalcomponent_clone(icaltimezone_get_component(z)));
+}
+
+gboolean
+cc_store_move(CcStore *s, const CcEvent *old, const char *to, const CcEvent *d, CcScope scope, GError **error)
+{
+    g_autofd int lock = cc_store_lock(s, error);
+    if (lock < 0)
+        return FALSE;
+    icalcomponent *dst = calendar_for_change(s, to, error);
+    icalcomponent *src = dst ? calendar_for_change(s, old->calendar, error) : NULL;
+    if (!src)
+        return FALSE;
+    icalcomponent *src_before = icalcomponent_clone(src), *dst_before = icalcomponent_clone(dst);
+    icalcomponent *master = find_master(src, old->uid), *target = NULL;
+    CcEvent *whole = NULL;
+    if (old->rid && scope == CC_SCOPE_THIS && master) {
+        /* the occurrence becomes an event of its own there */
+        CcEvent *one = cc_event_copy(d);
+        g_clear_pointer(&one->rrule, g_free);
+        char *uuid = g_uuid_string_random(), *uid = g_strdup_printf("%s@big-wm-clock-calendar", uuid);
+        target = icalcomponent_new(ICAL_VEVENT_COMPONENT);
+        icalcomponent_set_uid(target, uid);
+        icalcomponent_add_component(dst, target);
+        apply_draft(dst, target, one, TRUE);
+        touch(target, FALSE);
+        exclude_occurrence(src, master, old);
+        cc_event_free(one);
+        g_free(uid);
+        g_free(uuid);
+    } else {
+        /* the series as it is (overrides, exceptions, what the editor does
+         * not show), its zones with it, then the draft on it */
+        if (old->rid && master)
+            d = whole = series_draft(src, master, old, d);
+        GPtrArray *moving = g_ptr_array_new();
+        for (icalcomponent *ev = icalcomponent_get_first_component(src, ICAL_VEVENT_COMPONENT); ev;
+             ev = icalcomponent_get_next_component(src, ICAL_VEVENT_COMPONENT))
+            if (g_strcmp0(icalcomponent_get_uid(ev), old->uid) == 0)
+                g_ptr_array_add(moving, ev);
+        icalcomponent *cals[] = { src, dst };
+        for (guint i = 0; i < moving->len; i++) {
+            icalcomponent *ev = moving->pdata[i];
+            icalcomponent_foreach_tzid(ev, add_zone_of, cals);
+            icalcomponent_remove_component(src, ev);
+            icalcomponent_add_component(dst, ev);
+        }
+        g_ptr_array_unref(moving);
+        target = master ? master : find_override(dst, old->uid, old->rid);
+        if (target) {
+            apply_draft(dst, target, d, target == master);
+            touch(target, TRUE);
+        }
+    }
+    cc_event_free(whole);
+    if (!target) {
+        g_hash_table_replace(s->calendars, g_strdup(old->calendar), src_before);
+        g_hash_table_replace(s->calendars, g_strdup(to), dst_before);
+        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, _("%s: the event is gone"), old->uid);
+        return FALSE;
+    }
+    /* there first: a failure in between leaves it in both, never in neither */
+    if (!save(s, to, dst, error)) {
+        g_hash_table_replace(s->calendars, g_strdup(old->calendar), src_before);
+        g_hash_table_replace(s->calendars, g_strdup(to), dst_before);
+        return FALSE;
+    }
+    if (!save(s, old->calendar, src, error)) {
+        g_hash_table_replace(s->calendars, g_strdup(old->calendar), src_before);
+        if (save(s, to, dst_before, NULL))
+            g_hash_table_replace(s->calendars, g_strdup(to), dst_before);
+        else
+            icalcomponent_free(dst_before);
+        return FALSE;
+    }
+    icalcomponent_free(src_before);
+    icalcomponent_free(dst_before);
+    return TRUE;
 }
 
 /* The uids a calendar holds. */
@@ -1013,10 +1146,13 @@ cc_store_import(CcStore *s, const char *calendar, const char *path, GError **err
     char *text = NULL;
     if (!g_file_get_contents(path, &text, NULL, error))
         return -1;
-    icalcomponent *in = parse(text, path, error);
+    gboolean damaged = FALSE;
+    icalcomponent *in = parse(text, path, &damaged, error);
     g_free(text);
     if (!in)
         return -1;
+    if (damaged)
+        g_warning(_("%s: some lines could not be read and were left out"), path);
     g_autofd int lock = cc_store_lock(s, error);
     if (lock < 0)
         return -1;
@@ -1029,9 +1165,17 @@ cc_store_import(CcStore *s, const char *calendar, const char *path, GError **err
     GHashTable *have = uids_of(cal);
     GPtrArray *add = g_ptr_array_new();
     for (icalcomponent *ev = icalcomponent_get_first_component(in, ICAL_VEVENT_COMPONENT); ev;
-         ev = icalcomponent_get_next_component(in, ICAL_VEVENT_COMPONENT))
-        if (icalcomponent_get_uid(ev) && !g_hash_table_contains(have, icalcomponent_get_uid(ev)))
+         ev = icalcomponent_get_next_component(in, ICAL_VEVENT_COMPONENT)) {
+        if (!icalcomponent_get_uid(ev)) {
+            /* RFC 5545 requires one; a file from an old program may lack it */
+            char *uuid = g_uuid_string_random(), *uid = g_strdup_printf("%s@big-wm-clock-calendar", uuid);
+            icalcomponent_set_uid(ev, uid);
+            g_free(uid);
+            g_free(uuid);
+        }
+        if (!g_hash_table_contains(have, icalcomponent_get_uid(ev)))
             g_ptr_array_add(add, ev);
+    }
     g_hash_table_unref(have);
     int n = 0;
     for (guint i = 0; i < add->len; i++) {
@@ -1063,7 +1207,7 @@ cc_store_import(CcStore *s, const char *calendar, const char *path, GError **err
     }
     /* the zones moved in after the events: resolve their TZIDs again */
     char *str = icalcomponent_as_ical_string_r(cal);
-    icalcomponent *again = parse(str, calendar, NULL);
+    icalcomponent *again = parse(str, calendar, NULL, NULL);
     free(str);
     if (again) {
         g_hash_table_replace(s->calendars, g_strdup(calendar), again);
@@ -1078,11 +1222,12 @@ gboolean
 cc_store_replace(CcStore *s, const char *calendar, const char *ics, gsize length, gboolean durable, GError **error)
 {
     if (!valid_id(calendar)) {
-        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, "%s: not a calendar name", calendar);
+        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, _("%s: not a calendar name"), calendar);
         return FALSE;
     }
     char *text = g_strndup(ics, length);
-    icalcomponent *c = parse(text, calendar, error);
+    gboolean damaged = FALSE;
+    icalcomponent *c = parse(text, calendar, &damaged, error);
     g_free(text);
     if (!c)
         return FALSE;
@@ -1091,14 +1236,19 @@ cc_store_replace(CcStore *s, const char *calendar, const char *ics, gsize length
         g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno), "%s: %s", s->dir, g_strerror(errno));
         return FALSE;
     }
-    char *path = path_of(s, calendar);
+    char *path = cc_store_path(s, calendar);
     GFileSetContentsFlags flags = G_FILE_SET_CONTENTS_CONSISTENT | (durable ? G_FILE_SET_CONTENTS_DURABLE : 0);
     gboolean ok = g_file_set_contents_full(path, ics, length, flags, 0600, error);
     g_free(path);
-    if (ok)
+    if (ok) {
         g_hash_table_replace(s->calendars, g_strdup(calendar), c);
-    else
+        if (damaged)
+            g_hash_table_add(s->damaged, g_strdup(calendar));
+        else
+            g_hash_table_remove(s->damaged, calendar);
+    } else {
         icalcomponent_free(c);
+    }
     return ok;
 }
 
@@ -1107,7 +1257,7 @@ cc_store_export(CcStore *s, const char *calendar, const char *path, GError **err
 {
     icalcomponent *cal = g_hash_table_lookup(s->calendars, calendar);
     if (!cal) {
-        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, "%s: no such calendar", calendar);
+        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, _("%s: no such calendar"), calendar);
         return FALSE;
     }
     char *text = icalcomponent_as_ical_string_r(cal);

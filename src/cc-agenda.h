@@ -3,6 +3,10 @@
 
 #include "cc-store.h"
 
+/* Local midnight of the day of time. */
+GDateTime *cc_day_start(GDateTime *time);
+gboolean cc_same_day(GDateTime *a, GDateTime *b);
+
 /* What the face shows among today's occurrences (sorted, as cc_store_events
  * returns them): the timed event in progress that started last, else the
  * next timed one, else the first all-day event; NULL when none. *more: the

@@ -93,6 +93,8 @@ test_refused(void)
         "<d:multistatus xmlns:d=\"DAV:\"><d:response></d:multistatus>",
         "<d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>\xff\xfe</d:href></d:response></d:multistatus>",
         "<!DOCTYPE x [<!ENTITY e \"boom\">]><x>&e;</x>",
+        /* a 207 whose root is no multistatus would read as an empty collection */
+        "<d:error xmlns:d=\"DAV:\"><d:response><d:href>/a</d:href></d:response></d:error>",
     };
     for (guint i = 0; i < G_N_ELEMENTS(bad); i++) {
         GError *err = NULL;
@@ -107,6 +109,19 @@ test_refused(void)
     GPtrArray *a = cc_dav_parse(MS("<d:response><d:propstat/></d:response>"), -1, &err);
     g_assert_no_error(err);
     g_assert_cmpuint(a->len, ==, 0);
+    g_ptr_array_unref(a);
+
+    /* the same names nested deeper are content, never a second response */
+    a = cc_dav_parse(MS("<d:response><d:href>/c/</d:href><d:propstat><d:status>HTTP/1.1 200 OK</d:status>"
+                        "<d:multistatus><d:response><d:href>/b</d:href></d:response></d:multistatus>"
+                        "<d:prop><d:displayname>C</d:displayname><x:response xmlns:x=\"urn:x\">"
+                        "<d:href>/x</d:href><d:propstat/></x:response></d:prop>"
+                        "</d:propstat></d:response>"),
+                     -1, &err);
+    g_assert_no_error(err);
+    g_assert_cmpuint(a->len, ==, 1);
+    g_assert_cmpstr(((CcDavResponse *)a->pdata[0])->href, ==, "/c/");
+    g_assert_cmpstr(cc_dav_prop(a->pdata[0], "displayname"), ==, "C");
     g_ptr_array_unref(a);
 }
 
