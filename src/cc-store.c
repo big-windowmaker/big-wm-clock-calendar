@@ -297,8 +297,7 @@ has_by_parts(const struct icalrecurrencetype *rule)
 }
 
 /* The first occurrence of a sub-daily interval rule at or before `target`:
- * `start` plus whole intervals of wall-clock time, which is elapsed time
- * for a UTC or floating `start`. */
+ * `start` plus whole intervals of wall-clock time. */
 static icaltimetype
 aligned_start(const struct icalrecurrencetype *rule, icaltimetype start, icaltimetype target)
 {
@@ -394,10 +393,14 @@ walk_series(Walk *w, icalcomponent *ev, icaltimetype dtstart, icaltimetype dtend
     }
     GPtrArray *starts = g_ptr_array_new_with_free_func(g_free);
     if (rule) {
-        /* A sub-daily interval rule without BY parts runs in UTC, where its
-         * elapsed time is wall-clock time, so it can start aligned near the
-         * window; with BY parts (local hours) it walks from DTSTART. */
-        gboolean sub_daily = sub_daily_interval(rule), in_utc = sub_daily && !has_by_parts(rule);
+        /* A sub-daily interval rule runs in UTC, where its elapsed time is
+         * wall-clock time, so it can start aligned near the window. Not
+         * with BY parts (local hours) or a local UNTIL, which keep to
+         * DTSTART's zone: such a rule walks from DTSTART. For a zone known
+         * only by its VTIMEZONE libical's own walk is wall-clock time. */
+        gboolean sub_daily = sub_daily_interval(rule);
+        gboolean local_until = !icaltime_is_null_time(rule->until) && !icaltime_is_utc(rule->until);
+        gboolean in_utc = sub_daily && !has_by_parts(rule) && !(dtstart.zone && local_until);
         icaltimetype base = dtstart;
         if (in_utc && dtstart.zone)
             base = icaltime_convert_to_zone(dtstart, icaltimezone_get_utc_timezone());

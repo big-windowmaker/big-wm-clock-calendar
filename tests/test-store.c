@@ -4,6 +4,7 @@
  * RFC 5545 and the US rule (daylight saving from the second Sunday of
  * March, 2026-03-08). */
 #include <glib/gstdio.h>
+#include <libical/ical.h>
 #include <string.h>
 #include <sys/stat.h>
 
@@ -793,6 +794,56 @@ test_interval_phase(void)
     }
 }
 
+/* A local UNTIL (a date, or a time without Z, which feeds write) ends a
+ * sub-daily interval rule where libical's own walk from DTSTART ends it. */
+static void
+test_local_until(void)
+{
+    static const char *const rows[][2] = {
+        { "America/New_York", "FREQ=HOURLY;INTERVAL=5;UNTIL=20260321" },
+        { "America/Los_Angeles", "FREQ=HOURLY;INTERVAL=2;UNTIL=20260321" },
+        { "Asia/Tokyo", "FREQ=HOURLY;INTERVAL=2;UNTIL=20260321T050000" },
+    };
+    for (guint i = 0; i < G_N_ELEMENTS(rows); i++) {
+        char *dir = tmpdir();
+        char *ics = g_strdup_printf(HEAD "BEGIN:VEVENT\r\nUID:u\r\nDTSTART;TZID=%s:20260301T013000\r\n"
+                                         "RRULE:%s\r\nEND:VEVENT\r\n" TAIL,
+                                    rows[i][0], rows[i][1]);
+        CcStore *s = store_with(dir, "u", ics);
+        GPtrArray *a = events(s, 2026, 3, 19, 2026, 3, 24);
+        icaltimezone *z = icaltimezone_get_builtin_timezone(rows[i][0]);
+        icaltimetype start = icaltime_from_string("20260301T013000");
+        start = icaltime_set_timezone(&start, z);
+        struct icalrecurrencetype *rule = icalrecurrencetype_new_from_string(rows[i][1]);
+        icalrecur_iterator *it = icalrecur_iterator_new(rule, start);
+        GDateTime *from = at(2026, 3, 19, 0, 0), *to = at(2026, 3, 24, 0, 0);
+        GPtrArray *want = g_ptr_array_new_with_free_func(g_free);
+        for (icaltimetype o = icalrecur_iterator_next(it); !icaltime_is_null_time(o); o = icalrecur_iterator_next(it)) {
+            o.zone = z;
+            GDateTime *l = g_date_time_new_from_unix_local(icaltime_as_timet_with_zone(o, z));
+            gboolean before = g_date_time_compare(l, from) < 0, after = g_date_time_compare(l, to) >= 0;
+            if (!before && !after)
+                g_ptr_array_add(want, g_date_time_format(l, "%Y-%m-%d %H:%M"));
+            g_date_time_unref(l);
+            if (after)
+                break;
+        }
+        g_ptr_array_add(want, NULL);
+        g_assert_cmpuint(want->len, >, 1);
+        assert_starts(a, (const char *const *)want->pdata);
+        g_ptr_array_unref(want);
+        g_date_time_unref(from);
+        g_date_time_unref(to);
+        icalrecur_iterator_free(it);
+        icalrecurrencetype_unref(rule);
+        g_ptr_array_unref(a);
+        cc_store_free(s);
+        g_free(ics);
+        rmtree(dir);
+        g_free(dir);
+    }
+}
+
 /* Guards: persisted data: one occurrence out of a zoned series names the
  * zone, so every program skips the same instant. */
 static void
@@ -978,6 +1029,7 @@ main(int argc, char **argv)
     g_test_add_func("/store/two-writers", test_two_writers);
     g_test_add_func("/store/fair-budget", test_fair_budget);
     g_test_add_func("/store/interval-phase", test_interval_phase);
+    g_test_add_func("/store/local-until", test_local_until);
     g_test_add_func("/store/exdate-zone", test_exdate_zone);
     g_test_add_func("/store/foreign-alarms", test_foreign_alarms);
     g_test_add_func("/store/lone-overrides", test_lone_overrides);
