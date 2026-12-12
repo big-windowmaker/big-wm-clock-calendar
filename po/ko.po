@@ -1,0 +1,930 @@
+# Korean translations for big-wm-clock-calendar package.
+# Copyright (C) 2026 THE big-wm-clock-calendar'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-wm-clock-calendar package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-clock-calendar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"PO-Revision-Date: 2026-12-11 21:51-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
+#: src/cc-dockapp.c
+msgid "Calendar"
+msgstr "캘린더"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "Events, reminders and CalDAV calendars of the Clock & Calendar dock-app"
+msgstr "시계와 캘린더 독 앱의 일정, 알림, CalDAV 캘린더"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "agenda;event;reminder;caldav;ics;webcal;"
+msgstr "일정;이벤트;알림;달력;caldav;ics;webcal;"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
+msgid "New Event"
+msgstr "새 일정"
+
+#: src/cc-accounts.c
+msgid "Could not save the calendars"
+msgstr "캘린더를 저장할 수 없습니다"
+
+#: src/cc-accounts.c
+msgid "On this computer only"
+msgstr "이 컴퓨터에만"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Not synced: %s"
+msgstr "동기화 안 됨: %s"
+
+#. TRANSLATORS: when a calendar last synced (strftime)
+#: src/cc-accounts.c
+msgid "%x at %H:%M"
+msgstr "%x %H:%M"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Synced on %s"
+msgstr "%s에 동기화됨"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "%s. Changes the server replaced are kept in %s"
+msgstr "%s. 서버가 대체한 변경 사항은 %s에 보관되어 있습니다"
+
+#: src/cc-accounts.c
+msgid "Synced"
+msgstr "동기화됨"
+
+#: src/cc-accounts.c
+msgid "Not synced yet"
+msgstr "아직 동기화되지 않음"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Subscription, read-only · %s"
+msgstr "구독, 읽기 전용 · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV · %s at %s"
+msgstr "CalDAV · %s(%s)"
+
+#: src/cc-accounts.c
+msgid "Local calendar"
+msgstr "로컬 캘린더"
+
+#: src/cc-accounts.c src/cc-editor.c src/cc-window.c
+msgid "_Cancel"
+msgstr "취소(_C)"
+
+#: src/cc-accounts.c src/cc-editor.c
+#, c-format
+msgid "Delete “%s”?"
+msgstr "“%s”을(를) 삭제하시겠습니까?"
+
+#: src/cc-accounts.c
+msgid "Its events go to the trash, where they can be restored from."
+msgstr "이 캘린더의 일정은 휴지통으로 이동하며, 휴지통에서 복원할 수 있습니다."
+
+#: src/cc-accounts.c
+msgid ""
+"The copy on this computer goes to the trash; the server keeps its events."
+msgstr "이 컴퓨터에 있는 사본은 휴지통으로 이동하며, 일정은 서버에 그대로 남습니다."
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Delete"
+msgstr "삭제(_D)"
+
+#: src/cc-accounts.c
+msgid "Could not move the calendar to the trash"
+msgstr "캘린더를 휴지통으로 이동할 수 없습니다"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Color of “%s”"
+msgstr "“%s”의 색상"
+
+#: src/cc-accounts.c
+msgid "Calendar name"
+msgstr "캘린더 이름"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Delete “%s”"
+msgstr "“%s” 삭제"
+
+#: src/cc-accounts.c
+msgid "New Calendar"
+msgstr "새 캘린더"
+
+#: src/cc-accounts.c
+msgid "Subscribe to a Calendar"
+msgstr "캘린더 구독"
+
+#: src/cc-accounts.c
+msgid "_Subscribe"
+msgstr "구독(_S)"
+
+#: src/cc-accounts.c
+msgid "_Address"
+msgstr "주소(_A)"
+
+#: src/cc-accounts.c
+msgid "_Name"
+msgstr "이름(_N)"
+
+#: src/cc-accounts.c
+msgid "The address is kept in the keyring: it may hold a private key."
+msgstr "주소에 비공개 키가 포함되어 있을 수 있으므로 키링에 보관됩니다."
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Calendar subscription “%s”"
+msgstr "캘린더 구독 “%s”"
+
+#: src/cc-accounts.c
+msgid "Could not keep the address in the keyring"
+msgstr "주소를 키링에 보관할 수 없습니다"
+
+#: src/cc-accounts.c
+msgid "Choose the calendars to add:"
+msgstr "추가할 캘린더를 선택하십시오:"
+
+#: src/cc-accounts.c
+msgid "No calendars found"
+msgstr "캘린더를 찾을 수 없습니다"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not reach the calendars: %s"
+msgstr "캘린더에 접근할 수 없습니다: %s"
+
+#: src/cc-accounts.c
+msgid "Looking for calendars…"
+msgstr "캘린더를 찾는 중…"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV password of %s at %s"
+msgstr "%s의 CalDAV 암호(%s)"
+
+#: src/cc-accounts.c
+msgid "Could not keep the password in the keyring"
+msgstr "암호를 키링에 보관할 수 없습니다"
+
+#: src/cc-accounts.c
+msgid "Add a CalDAV Account"
+msgstr "CalDAV 계정 추가"
+
+#: src/cc-accounts.c
+msgid "_Add"
+msgstr "추가(_A)"
+
+#: src/cc-accounts.c
+msgid "_Server"
+msgstr "서버(_S)"
+
+#: src/cc-accounts.c
+msgid "_User"
+msgstr "사용자(_U)"
+
+#: src/cc-accounts.c
+msgid "_Password"
+msgstr "암호(_P)"
+
+#: src/cc-accounts.c
+msgid "_Find Calendars"
+msgstr "캘린더 찾기(_F)"
+
+#: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "암호는 키링에 보관됩니다."
+
+#: src/cc-accounts.c
+msgid "Calendars and Accounts"
+msgstr "캘린더 및 계정"
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Close"
+msgstr "닫기(_C)"
+
+#: src/cc-accounts.c
+msgid "_New Calendar"
+msgstr "새 캘린더(_N)"
+
+#: src/cc-accounts.c
+msgid "_Subscribe…"
+msgstr "구독(_S)…"
+
+#: src/cc-accounts.c
+msgid "Add CalDAV _Account…"
+msgstr "CalDAV 계정 추가(_A)…"
+
+#: src/cc-accounts.c
+msgid "Sync Now"
+msgstr "지금 동기화"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-face.c
+msgctxt "event"
+msgid "all day"
+msgstr "종일"
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "%s을(를) 읽을 수 없습니다. 읽을 수 있을 때까지 그대로 둡니다"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Time and calendar"
+msgstr "시간과 캘린더"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Calendar and agenda"
+msgstr "캘린더와 일정 목록"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-popup.c src/cc-window.c
+msgid "Agenda"
+msgstr "일정 목록"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Complete"
+msgstr "전체"
+
+#: src/cc-app.c
+msgid "Could not save the settings"
+msgstr "설정을 저장할 수 없습니다"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Clock & Calendar"
+msgstr "시계와 캘린더"
+
+#: src/cc-app.c src/cc-popup.c
+msgid "_Open Calendar"
+msgstr "캘린더 열기(_O)"
+
+#: src/cc-app.c
+msgid "_New Event…"
+msgstr "새 일정(_N)…"
+
+#: src/cc-app.c
+msgid "_Layout"
+msgstr "레이아웃(_L)"
+
+#: src/cc-app.c
+msgid "_24-hour clock"
+msgstr "24시간제(_2)"
+
+#: src/cc-app.c
+msgid "Show _seconds"
+msgstr "초 표시(_S)"
+
+#: src/cc-app.c
+msgid "_Discreet (hide event titles)"
+msgstr "숨김 모드(일정 제목 숨기기)(_D)"
+
+#: src/cc-app.c
+msgid "_Window Maker Options…"
+msgstr "Window Maker 옵션(_W)…"
+
+#: src/cc-app.c
+msgid "A_bout"
+msgstr "정보(_B)"
+
+#: src/cc-app.c
+msgid "Create an event"
+msgstr "일정 만들기"
+
+#: src/cc-calendars.c src/cc-editor.c
+msgid "Personal"
+msgstr "개인"
+
+#: src/cc-dockapp.c
+msgid "Open Calendar"
+msgstr "캘린더 열기"
+
+#: src/cc-dockapp.c
+msgid "New Event..."
+msgstr "새 일정..."
+
+#: src/cc-dockapp.c
+msgid "Layout"
+msgstr "레이아웃"
+
+#: src/cc-dockapp.c
+msgid "24-hour clock"
+msgstr "24시간제"
+
+#: src/cc-dockapp.c
+msgid "Show seconds"
+msgstr "초 표시"
+
+#: src/cc-dockapp.c
+msgid "Discreet (hide event titles)"
+msgstr "숨김 모드(일정 제목 숨기기)"
+
+#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
+#: src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "일정"
+
+#. TRANSLATORS: a date on the editor's buttons (strftime)
+#: src/cc-editor.c
+msgctxt "editor"
+msgid "%a, %b %-d, %Y"
+msgstr "%Y년 %-m월 %-d일 (%a)"
+
+#: src/cc-editor.c
+msgid "Type the time as 14:30 (or 2:30 pm)."
+msgstr "시간은 14:30(또는 2:30 pm) 형식으로 입력하십시오."
+
+#: src/cc-editor.c
+msgid "The event ends before it starts."
+msgstr "일정의 종료 시간이 시작 시간보다 앞섭니다."
+
+#: src/cc-editor.c
+msgid "The repetition ends before the event starts."
+msgstr "반복 종료가 일정 시작보다 앞섭니다."
+
+#: src/cc-editor.c
+msgid ""
+"The event repeats. The change can be only for this day, or for every "
+"repetition."
+msgstr "반복 일정입니다. 변경 사항을 이날에만 적용하거나 모든 반복에 적용할 수 있습니다."
+
+#: src/cc-editor.c
+msgid "Change this event?"
+msgstr "이 일정을 변경하시겠습니까?"
+
+#: src/cc-editor.c
+msgid "Only _This Day"
+msgstr "이날만(_T)"
+
+#: src/cc-editor.c
+msgid "_Every Repetition"
+msgstr "모든 반복(_E)"
+
+#: src/cc-editor.c
+msgid "Could not save the event"
+msgstr "일정을 저장할 수 없습니다"
+
+#: src/cc-editor.c
+msgid "Delete this event?"
+msgstr "이 일정을 삭제하시겠습니까?"
+
+#: src/cc-editor.c
+msgid "Delete Only _This Day"
+msgstr "이날만 삭제(_T)"
+
+#: src/cc-editor.c
+msgid "Delete _Every Repetition"
+msgstr "모든 반복 삭제(_E)"
+
+#: src/cc-editor.c
+msgid "Could not delete the event"
+msgstr "일정을 삭제할 수 없습니다"
+
+#: src/cc-editor.c
+msgid "None"
+msgstr "없음"
+
+#: src/cc-editor.c
+msgid "At the start"
+msgstr "시작 시"
+
+#: src/cc-editor.c
+msgid "5 minutes before"
+msgstr "5분 전"
+
+#: src/cc-editor.c
+msgid "10 minutes before"
+msgstr "10분 전"
+
+#: src/cc-editor.c
+msgid "15 minutes before"
+msgstr "15분 전"
+
+#: src/cc-editor.c
+msgid "30 minutes before"
+msgstr "30분 전"
+
+#: src/cc-editor.c
+msgid "1 hour before"
+msgstr "1시간 전"
+
+#: src/cc-editor.c
+msgid "1 day before"
+msgstr "1일 전"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%u reminder)"
+msgid_plural "As it is (%u reminders)"
+msgstr[0] "변경 안 함(알림 %u개)"
+
+#: src/cc-editor.c
+msgid "Event"
+msgstr "일정"
+
+#: src/cc-editor.c
+msgid "Edit Event"
+msgstr "일정 편집"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Save"
+msgstr "저장(_S)"
+
+#: src/cc-editor.c
+msgid "What is it?"
+msgstr "어떤 일정인가요?"
+
+#: src/cc-editor.c
+msgid "T_itle"
+msgstr "제목(_I)"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "Ca_lendar"
+msgstr "캘린더(_L)"
+
+#: src/cc-editor.c
+msgid "_All day"
+msgstr "종일(_A)"
+
+#: src/cc-editor.c
+msgid "S_tarts"
+msgstr "시작(_T)"
+
+#: src/cc-editor.c
+msgid "_Ends"
+msgstr "종료(_E)"
+
+#: src/cc-editor.c
+msgid "Does not repeat"
+msgstr "반복 안 함"
+
+#: src/cc-editor.c
+msgid "Every day"
+msgstr "매일"
+
+#: src/cc-editor.c
+msgid "Every week"
+msgstr "매주"
+
+#: src/cc-editor.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "평일마다(월요일~금요일)"
+
+#: src/cc-editor.c
+msgid "Every month"
+msgstr "매월"
+
+#: src/cc-editor.c
+msgid "Every year"
+msgstr "매년"
+
+#: src/cc-editor.c
+msgid "_Repeats"
+msgstr "반복(_R)"
+
+#: src/cc-editor.c
+msgid "Forever"
+msgstr "계속"
+
+#: src/cc-editor.c
+msgid "Until"
+msgstr "종료 날짜 지정"
+
+#: src/cc-editor.c
+msgid "A number of times"
+msgstr "횟수 지정"
+
+#: src/cc-editor.c
+msgid "Repetition e_nds"
+msgstr "반복 종료(_N)"
+
+#: src/cc-editor.c
+msgid "Re_minder"
+msgstr "알림(_M)"
+
+#: src/cc-editor.c
+msgid "_Place"
+msgstr "장소(_P)"
+
+#: src/cc-editor.c
+msgid "Lin_k"
+msgstr "링크(_K)"
+
+#: src/cc-editor.c
+msgid "N_otes"
+msgstr "메모(_O)"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%s)"
+msgstr "변경 안 함(%s)"
+
+#: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "이 캘린더는 구독 캘린더이므로 일정을 읽기만 할 수 있습니다."
+
+#: src/cc-face.c
+msgctxt "countdown"
+msgid "now"
+msgstr "지금"
+
+#. TRANSLATORS: time until an event, on a 56 px face: keep it short
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d min"
+msgstr "%d분 후"
+
+#. TRANSLATORS: time until an event in hours and minutes, eg. "in 1 h 05"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d h %02d"
+msgstr "%d시간 %02d분 후"
+
+#. TRANSLATORS: an event in progress: the time it ends
+#: src/cc-face.c
+#, c-format
+msgctxt "event"
+msgid "to %s"
+msgstr "%s까지"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "no events"
+msgstr "일정 없음"
+
+#. TRANSLATORS: more events today after the one shown
+#: src/cc-face.c
+#, c-format
+msgid "+%d event"
+msgid_plural "+%d events"
+msgstr[0] "+%d개"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "NOW"
+msgstr "진행 중"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "AGENDA"
+msgstr "일정"
+
+#: src/cc-popup.c
+#, c-format
+msgid "%d more…"
+msgid_plural "%d more…"
+msgstr[0] "%d개 더…"
+
+#. TRANSLATORS: the date under the weekday in the popup (strftime)
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "%B %-d, %Y"
+msgstr "%Y년 %-m월 %-d일"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Now"
+msgstr "진행 중"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Later today"
+msgstr "오늘 남은 일정"
+
+#: src/cc-popup.c
+msgid "Nothing more today"
+msgstr "오늘은 더 이상 일정이 없습니다"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Tomorrow"
+msgstr "내일"
+
+#: src/cc-popup.c
+msgid "No events"
+msgstr "일정 없음"
+
+#: src/cc-popup.c src/cc-window.c
+msgid "_New Event"
+msgstr "새 일정(_N)"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr "%s: iCalendar 파일이 아닙니다"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr "%s: 캘린더 이름이 아닙니다"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr "%s: 일부 줄을 읽을 수 없어 캘린더가 읽기 전용입니다"
+
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr "%s에 이 프로그램이 읽을 수 없는 줄이 있어 변경하지 않고 그대로 둡니다"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr "%s: 일정이 더 이상 없습니다"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr "%s: 일부 줄을 읽을 수 없어 제외했습니다"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr "%s: 해당 캘린더가 없습니다"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the answer is over %d MiB"
+msgstr "%s: 응답이 %d MiB를 초과합니다"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: not a web address"
+msgstr "%s: 웹 주소가 아닙니다"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr "%s: 암호는 https를 통해서만 다른 컴퓨터로 전송됩니다"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the server answered %u %s"
+msgstr "%s: 서버 응답 %u %s"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
+msgstr "%s: 다른 서버에 있어 제외했습니다\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: no calendar of events there"
+msgstr "%s: 해당 위치에 일정 캘린더가 없습니다"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The address of “%s” is not in the keyring"
+msgstr "“%s”의 주소가 키링에 없습니다"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: outside the calendar, left alone\n"
+msgstr "%s: 캘린더 밖에 있어 그대로 두었습니다\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr "%s: 이 캘린더가 읽을 수 없는 일정이라 그대로 두었습니다\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” moved to another server (%s)"
+msgstr "“%s”이(가) 다른 서버로 이동했습니다(%s)"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] "서버의 일정 %u개를 읽을 수 없습니다"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: %s; starting over\n"
+msgstr "%s: %s. 처음부터 다시 시작합니다\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The password of %s is not in the keyring"
+msgstr "%s의 암호가 키링에 없습니다"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” has no address"
+msgstr "“%s”에 주소가 없습니다"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: changes made here and on the server; yours are kept in %s\n"
+msgstr "%s: 이곳과 서버 양쪽에서 변경되었습니다. 이곳의 변경 사항은 %s에 보관되어 있습니다\n"
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
+msgstr "새로 고침 간격이 지난 캘린더만"
+
+#: src/cc-sync.c
+msgid "List the calendars of a CalDAV account (password on standard input)"
+msgstr "CalDAV 계정의 캘린더 목록 표시(암호는 표준 입력으로)"
+
+#: src/cc-sync.c
+msgid "ADDRESS"
+msgstr "주소"
+
+#: src/cc-sync.c
+msgid "The account's user name"
+msgstr "계정의 사용자 이름"
+
+#: src/cc-sync.c
+msgid "NAME"
+msgstr "이름"
+
+#: src/cc-sync.c
+msgid "[CALENDAR…]"
+msgstr "[캘린더…]"
+
+#: src/cc-sync.c
+msgid "Downloads the subscribed calendars and syncs the CalDAV ones."
+msgstr "구독한 캘린더를 다운로드하고 CalDAV 캘린더를 동기화합니다."
+
+#: src/cc-sync.c
+#, c-format
+msgid "Could not take the sync lock: %s\n"
+msgstr "동기화 잠금을 얻을 수 없습니다: %s\n"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] "%d개 더"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d"
+msgstr "%-m월 %-d일 %A"
+
+#: src/cc-window.c
+#, c-format
+msgid "%s, %d event"
+msgid_plural "%s, %d events"
+msgstr[0] "%s, 일정 %d개"
+
+#. TRANSLATORS: a day's heading in the week view (strftime)
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%a %-d"
+msgstr "%-d일 (%a)"
+
+#: src/cc-window.c
+#, c-format
+msgid "No events in the next %d day."
+msgid_plural "No events in the next %d days."
+msgstr[0] "앞으로 %d일 동안 일정이 없습니다."
+
+#: src/cc-window.c
+msgid "Could not save the list of calendars"
+msgstr "캘린더 목록을 저장할 수 없습니다"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d, %Y"
+msgstr "%Y년 %-m월 %-d일 %A"
+
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%b %-d"
+msgstr "%-m월 %-d일"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%b %-d, %Y"
+msgstr "%Y년 %-m월 %-d일"
+
+#. TRANSLATORS: the week view's title: from the first day to the last
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "%s – %s"
+msgstr "%s – %s"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %Y"
+msgstr "%Y년 %-m월"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %-d, %Y"
+msgstr "%Y년 %-m월 %-d일"
+
+#. TRANSLATORS: the agenda's title
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "From %s"
+msgstr "%s부터"
+
+#: src/cc-window.c
+msgid "Calendars (iCalendar)"
+msgstr "캘린더(iCalendar)"
+
+#: src/cc-window.c
+msgid "Import Events"
+msgstr "일정 가져오기"
+
+#: src/cc-window.c
+msgid "_Open"
+msgstr "열기(_O)"
+
+#: src/cc-window.c
+msgid "_Import"
+msgstr "가져오기(_I)"
+
+#: src/cc-window.c
+msgid "Could not import the events"
+msgstr "일정을 가져올 수 없습니다"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d event imported."
+msgid_plural "%d events imported."
+msgstr[0] "일정 %d개를 가져왔습니다."
+
+#: src/cc-window.c
+msgid "Export a Calendar"
+msgstr "캘린더 내보내기"
+
+#: src/cc-window.c
+msgid "_Next"
+msgstr "다음(_N)"
+
+#: src/cc-window.c
+msgid "Could not export the calendar"
+msgstr "캘린더를 내보낼 수 없습니다"
+
+#: src/cc-window.c
+msgid "_Today"
+msgstr "오늘(_T)"
+
+#: src/cc-window.c
+msgid "Previous"
+msgstr "이전"
+
+#: src/cc-window.c
+msgid "Next"
+msgstr "다음"
+
+#: src/cc-window.c
+msgid "_Import Events…"
+msgstr "일정 가져오기(_I)…"
+
+#: src/cc-window.c
+msgid "_Export a Calendar…"
+msgstr "캘린더 내보내기(_E)…"
+
+#: src/cc-window.c
+msgid "_Calendars and Accounts…"
+msgstr "캘린더 및 계정(_C)…"
+
+#: src/cc-window.c
+msgid "Menu"
+msgstr "메뉴"
+
+#: src/cc-window.c
+msgid "Day"
+msgstr "일"
+
+#: src/cc-window.c
+msgid "Week"
+msgstr "주"
+
+#: src/cc-window.c
+msgid "Month"
+msgstr "월"
+
+#: src/cc-window.c
+msgid "Year"
+msgstr "연도"
+
+#: src/cc-window.c
+msgid "Calendars"
+msgstr "캘린더"

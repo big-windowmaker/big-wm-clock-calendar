@@ -1,0 +1,936 @@
+# Turkish translations for big-wm-clock-calendar package.
+# Copyright (C) 2026 THE big-wm-clock-calendar'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-wm-clock-calendar package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-clock-calendar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"PO-Revision-Date: 2026-12-11 21:51-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
+#: src/cc-dockapp.c
+msgid "Calendar"
+msgstr "Takvim"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "Events, reminders and CalDAV calendars of the Clock & Calendar dock-app"
+msgstr ""
+"Saat ve Takvim dock-app'inin etkinlikleri, anımsatıcıları ve CalDAV "
+"takvimleri"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "agenda;event;reminder;caldav;ics;webcal;"
+msgstr "ajanda;etkinlik;randevu;anımsatıcı;hatırlatıcı;caldav;ics;webcal;"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
+msgid "New Event"
+msgstr "Yeni Etkinlik"
+
+#: src/cc-accounts.c
+msgid "Could not save the calendars"
+msgstr "Takvimler kaydedilemedi"
+
+#: src/cc-accounts.c
+msgid "On this computer only"
+msgstr "Yalnızca bu bilgisayarda"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Not synced: %s"
+msgstr "Eşitlenmedi: %s"
+
+#. TRANSLATORS: when a calendar last synced (strftime)
+#: src/cc-accounts.c
+msgid "%x at %H:%M"
+msgstr "%-d.%m.%Y %H:%M"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Synced on %s"
+msgstr "Eşitleme: %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "%s. Changes the server replaced are kept in %s"
+msgstr "%s. Sunucunun değiştirdiği düzenlemeler %s içinde saklanıyor"
+
+#: src/cc-accounts.c
+msgid "Synced"
+msgstr "Eşitlendi"
+
+#: src/cc-accounts.c
+msgid "Not synced yet"
+msgstr "Henüz eşitlenmedi"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Subscription, read-only · %s"
+msgstr "Abonelik, salt okunur · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV · %s at %s"
+msgstr "CalDAV · %s, %s üzerinde"
+
+#: src/cc-accounts.c
+msgid "Local calendar"
+msgstr "Yerel takvim"
+
+#: src/cc-accounts.c src/cc-editor.c src/cc-window.c
+msgid "_Cancel"
+msgstr "İ_ptal"
+
+#: src/cc-accounts.c src/cc-editor.c
+#, c-format
+msgid "Delete “%s”?"
+msgstr "“%s” silinsin mi?"
+
+#: src/cc-accounts.c
+msgid "Its events go to the trash, where they can be restored from."
+msgstr "Etkinlikleri çöpe gider ve oradan geri yüklenebilir."
+
+#: src/cc-accounts.c
+msgid ""
+"The copy on this computer goes to the trash; the server keeps its events."
+msgstr "Bu bilgisayardaki kopya çöpe gider; sunucu etkinliklerini korur."
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Delete"
+msgstr "_Sil"
+
+#: src/cc-accounts.c
+msgid "Could not move the calendar to the trash"
+msgstr "Takvim çöpe taşınamadı"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Color of “%s”"
+msgstr "“%s” rengi"
+
+#: src/cc-accounts.c
+msgid "Calendar name"
+msgstr "Takvim adı"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Delete “%s”"
+msgstr "“%s” takvimini sil"
+
+#: src/cc-accounts.c
+msgid "New Calendar"
+msgstr "Yeni Takvim"
+
+#: src/cc-accounts.c
+msgid "Subscribe to a Calendar"
+msgstr "Bir Takvime Abone Ol"
+
+#: src/cc-accounts.c
+msgid "_Subscribe"
+msgstr "Abone _Ol"
+
+#: src/cc-accounts.c
+msgid "_Address"
+msgstr "A_dres"
+
+#: src/cc-accounts.c
+msgid "_Name"
+msgstr "_Ad"
+
+#: src/cc-accounts.c
+msgid "The address is kept in the keyring: it may hold a private key."
+msgstr "Adres anahtarlıkta saklanır, çünkü özel bir anahtar içerebilir."
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Calendar subscription “%s”"
+msgstr "“%s” takvim aboneliği"
+
+#: src/cc-accounts.c
+msgid "Could not keep the address in the keyring"
+msgstr "Adres anahtarlıkta saklanamadı"
+
+#: src/cc-accounts.c
+msgid "Choose the calendars to add:"
+msgstr "Eklenecek takvimleri seçin:"
+
+#: src/cc-accounts.c
+msgid "No calendars found"
+msgstr "Takvim bulunamadı"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not reach the calendars: %s"
+msgstr "Takvimlere ulaşılamadı: %s"
+
+#: src/cc-accounts.c
+msgid "Looking for calendars…"
+msgstr "Takvimler aranıyor…"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV password of %s at %s"
+msgstr "%s kullanıcısının %s üzerindeki CalDAV parolası"
+
+#: src/cc-accounts.c
+msgid "Could not keep the password in the keyring"
+msgstr "Parola anahtarlıkta saklanamadı"
+
+#: src/cc-accounts.c
+msgid "Add a CalDAV Account"
+msgstr "CalDAV Hesabı Ekle"
+
+#: src/cc-accounts.c
+msgid "_Add"
+msgstr "_Ekle"
+
+#: src/cc-accounts.c
+msgid "_Server"
+msgstr "_Sunucu"
+
+#: src/cc-accounts.c
+msgid "_User"
+msgstr "_Kullanıcı"
+
+#: src/cc-accounts.c
+msgid "_Password"
+msgstr "P_arola"
+
+#: src/cc-accounts.c
+msgid "_Find Calendars"
+msgstr "Takvimleri _Bul"
+
+#: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "Parola anahtarlıkta saklanır."
+
+#: src/cc-accounts.c
+msgid "Calendars and Accounts"
+msgstr "Takvimler ve Hesaplar"
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Close"
+msgstr "_Kapat"
+
+#: src/cc-accounts.c
+msgid "_New Calendar"
+msgstr "_Yeni Takvim"
+
+#: src/cc-accounts.c
+msgid "_Subscribe…"
+msgstr "_Abone Ol…"
+
+#: src/cc-accounts.c
+msgid "Add CalDAV _Account…"
+msgstr "_CalDAV Hesabı Ekle…"
+
+#: src/cc-accounts.c
+msgid "Sync Now"
+msgstr "Şimdi Eşitle"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-face.c
+msgctxt "event"
+msgid "all day"
+msgstr "tüm gün"
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "%s okunamadı; okunabilene kadar olduğu gibi bırakılıyor"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Time and calendar"
+msgstr "Saat ve takvim"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Calendar and agenda"
+msgstr "Takvim ve ajanda"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-popup.c src/cc-window.c
+msgid "Agenda"
+msgstr "Ajanda"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Complete"
+msgstr "Tam"
+
+#: src/cc-app.c
+msgid "Could not save the settings"
+msgstr "Ayarlar kaydedilemedi"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Clock & Calendar"
+msgstr "Saat ve Takvim"
+
+#: src/cc-app.c src/cc-popup.c
+msgid "_Open Calendar"
+msgstr "Takvimi _Aç"
+
+#: src/cc-app.c
+msgid "_New Event…"
+msgstr "_Yeni Etkinlik…"
+
+#: src/cc-app.c
+msgid "_Layout"
+msgstr "Yer_leşim"
+
+#: src/cc-app.c
+msgid "_24-hour clock"
+msgstr "_24 saat biçimi"
+
+#: src/cc-app.c
+msgid "Show _seconds"
+msgstr "_Saniyeleri göster"
+
+#: src/cc-app.c
+msgid "_Discreet (hide event titles)"
+msgstr "_Gizli (etkinlik başlıklarını gizle)"
+
+#: src/cc-app.c
+msgid "_Window Maker Options…"
+msgstr "_Window Maker Seçenekleri…"
+
+#: src/cc-app.c
+msgid "A_bout"
+msgstr "_Hakkında"
+
+#: src/cc-app.c
+msgid "Create an event"
+msgstr "Bir etkinlik oluştur"
+
+#: src/cc-calendars.c src/cc-editor.c
+msgid "Personal"
+msgstr "Kişisel"
+
+#: src/cc-dockapp.c
+msgid "Open Calendar"
+msgstr "Takvimi Aç"
+
+#: src/cc-dockapp.c
+msgid "New Event..."
+msgstr "Yeni Etkinlik..."
+
+#: src/cc-dockapp.c
+msgid "Layout"
+msgstr "Yerleşim"
+
+#: src/cc-dockapp.c
+msgid "24-hour clock"
+msgstr "24 saat biçimi"
+
+#: src/cc-dockapp.c
+msgid "Show seconds"
+msgstr "Saniyeleri göster"
+
+#: src/cc-dockapp.c
+msgid "Discreet (hide event titles)"
+msgstr "Gizli (etkinlik başlıklarını gizle)"
+
+#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
+#: src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "Etkinlik"
+
+#. TRANSLATORS: a date on the editor's buttons (strftime)
+#: src/cc-editor.c
+msgctxt "editor"
+msgid "%a, %b %-d, %Y"
+msgstr "%-d %b %Y %a"
+
+#: src/cc-editor.c
+msgid "Type the time as 14:30 (or 2:30 pm)."
+msgstr "Saati 14:30 (ya da 2:30 pm) biçiminde yazın."
+
+#: src/cc-editor.c
+msgid "The event ends before it starts."
+msgstr "Etkinlik başlamadan önce bitiyor."
+
+#: src/cc-editor.c
+msgid "The repetition ends before the event starts."
+msgstr "Yineleme, etkinlik başlamadan önce bitiyor."
+
+#: src/cc-editor.c
+msgid ""
+"The event repeats. The change can be only for this day, or for every "
+"repetition."
+msgstr ""
+"Etkinlik yineleniyor. Değişiklik yalnızca bu gün ya da tüm yinelemeler için "
+"geçerli olabilir."
+
+#: src/cc-editor.c
+msgid "Change this event?"
+msgstr "Bu etkinlik değiştirilsin mi?"
+
+#: src/cc-editor.c
+msgid "Only _This Day"
+msgstr "Yalnızca _Bu Gün"
+
+#: src/cc-editor.c
+msgid "_Every Repetition"
+msgstr "_Tüm Yinelemeler"
+
+#: src/cc-editor.c
+msgid "Could not save the event"
+msgstr "Etkinlik kaydedilemedi"
+
+#: src/cc-editor.c
+msgid "Delete this event?"
+msgstr "Bu etkinlik silinsin mi?"
+
+#: src/cc-editor.c
+msgid "Delete Only _This Day"
+msgstr "Yalnızca _Bu Günü Sil"
+
+#: src/cc-editor.c
+msgid "Delete _Every Repetition"
+msgstr "_Tüm Yinelemeleri Sil"
+
+#: src/cc-editor.c
+msgid "Could not delete the event"
+msgstr "Etkinlik silinemedi"
+
+#: src/cc-editor.c
+msgid "None"
+msgstr "Yok"
+
+#: src/cc-editor.c
+msgid "At the start"
+msgstr "Başlangıçta"
+
+#: src/cc-editor.c
+msgid "5 minutes before"
+msgstr "5 dakika önce"
+
+#: src/cc-editor.c
+msgid "10 minutes before"
+msgstr "10 dakika önce"
+
+#: src/cc-editor.c
+msgid "15 minutes before"
+msgstr "15 dakika önce"
+
+#: src/cc-editor.c
+msgid "30 minutes before"
+msgstr "30 dakika önce"
+
+#: src/cc-editor.c
+msgid "1 hour before"
+msgstr "1 saat önce"
+
+#: src/cc-editor.c
+msgid "1 day before"
+msgstr "1 gün önce"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%u reminder)"
+msgid_plural "As it is (%u reminders)"
+msgstr[0] "Olduğu gibi (%u anımsatıcı)"
+
+#: src/cc-editor.c
+msgid "Event"
+msgstr "Etkinlik"
+
+#: src/cc-editor.c
+msgid "Edit Event"
+msgstr "Etkinliği Düzenle"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Save"
+msgstr "_Kaydet"
+
+#: src/cc-editor.c
+msgid "What is it?"
+msgstr "Nedir?"
+
+#: src/cc-editor.c
+msgid "T_itle"
+msgstr "_Başlık"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "Ca_lendar"
+msgstr "Tak_vim"
+
+#: src/cc-editor.c
+msgid "_All day"
+msgstr "_Tüm gün"
+
+#: src/cc-editor.c
+msgid "S_tarts"
+msgstr "Başlan_gıç"
+
+#: src/cc-editor.c
+msgid "_Ends"
+msgstr "B_itiş"
+
+#: src/cc-editor.c
+msgid "Does not repeat"
+msgstr "Yinelenmez"
+
+#: src/cc-editor.c
+msgid "Every day"
+msgstr "Her gün"
+
+#: src/cc-editor.c
+msgid "Every week"
+msgstr "Her hafta"
+
+#: src/cc-editor.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "Her iş günü (pazartesiden cumaya)"
+
+#: src/cc-editor.c
+msgid "Every month"
+msgstr "Her ay"
+
+#: src/cc-editor.c
+msgid "Every year"
+msgstr "Her yıl"
+
+#: src/cc-editor.c
+msgid "_Repeats"
+msgstr "_Yineleme"
+
+#: src/cc-editor.c
+msgid "Forever"
+msgstr "Sonsuza dek"
+
+#: src/cc-editor.c
+msgid "Until"
+msgstr "Şu tarihe dek"
+
+#: src/cc-editor.c
+msgid "A number of times"
+msgstr "Belirli sayıda kez"
+
+#: src/cc-editor.c
+msgid "Repetition e_nds"
+msgstr "Yineleme bit_er"
+
+#: src/cc-editor.c
+msgid "Re_minder"
+msgstr "_Anımsatıcı"
+
+#: src/cc-editor.c
+msgid "_Place"
+msgstr "Ye_r"
+
+#: src/cc-editor.c
+msgid "Lin_k"
+msgstr "Bağ_lantı"
+
+#: src/cc-editor.c
+msgid "N_otes"
+msgstr "_Notlar"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%s)"
+msgstr "Olduğu gibi (%s)"
+
+#: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Bu takvim bir abonelik: etkinlikleri yalnızca okunabilir."
+
+#: src/cc-face.c
+msgctxt "countdown"
+msgid "now"
+msgstr "şimdi"
+
+#. TRANSLATORS: time until an event, on a 56 px face: keep it short
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d min"
+msgstr "%d dk sonra"
+
+#. TRANSLATORS: time until an event in hours and minutes, eg. "in 1 h 05"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d h %02d"
+msgstr "%d sa %02d sonra"
+
+#. TRANSLATORS: an event in progress: the time it ends
+#: src/cc-face.c
+#, c-format
+msgctxt "event"
+msgid "to %s"
+msgstr "bitiş %s"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "no events"
+msgstr "etkinlik yok"
+
+#. TRANSLATORS: more events today after the one shown
+#: src/cc-face.c
+#, c-format
+msgid "+%d event"
+msgid_plural "+%d events"
+msgstr[0] "+%d etkinlik"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "NOW"
+msgstr "ŞİMDİ"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "AGENDA"
+msgstr "AJANDA"
+
+#: src/cc-popup.c
+#, c-format
+msgid "%d more…"
+msgid_plural "%d more…"
+msgstr[0] "%d tane daha…"
+
+#. TRANSLATORS: the date under the weekday in the popup (strftime)
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "%B %-d, %Y"
+msgstr "%-d %B %Y"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Now"
+msgstr "Şimdi"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Later today"
+msgstr "Bugün daha sonra"
+
+#: src/cc-popup.c
+msgid "Nothing more today"
+msgstr "Bugün başka bir şey yok"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Tomorrow"
+msgstr "Yarın"
+
+#: src/cc-popup.c
+msgid "No events"
+msgstr "Etkinlik yok"
+
+#: src/cc-popup.c src/cc-window.c
+msgid "_New Event"
+msgstr "_Yeni Etkinlik"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr "%s: iCalendar dosyası değil"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr "%s: takvim adı değil"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr "%s: bazı satırlar okunamadı; takvim salt okunur"
+
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr ""
+"%s bu programın okuyamadığı satırlar içeriyor; değiştirilmeden bırakılıyor"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr "%s: etkinlik artık yok"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr "%s: bazı satırlar okunamadı ve dışarıda bırakıldı"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr "%s: böyle bir takvim yok"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the answer is over %d MiB"
+msgstr "%s: yanıt %d MiB'den büyük"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: not a web address"
+msgstr "%s: web adresi değil"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr "%s: parola başka bir bilgisayara yalnızca https ile gönderilir"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the server answered %u %s"
+msgstr "%s: sunucu %u %s yanıtını verdi"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
+msgstr "%s: başka bir sunucuda, dışarıda bırakıldı\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: no calendar of events there"
+msgstr "%s: orada etkinlik takvimi yok"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The address of “%s” is not in the keyring"
+msgstr "“%s” adresi anahtarlıkta yok"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: outside the calendar, left alone\n"
+msgstr "%s: takvimin dışında, dokunulmadı\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr "%s: bu takvimin okuyamadığı bir etkinlik, olduğu gibi bırakıldı\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” moved to another server (%s)"
+msgstr "“%s” başka bir sunucuya taşındı (%s)"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] "Sunucudaki %u etkinlik okunamadı"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: %s; starting over\n"
+msgstr "%s: %s; baştan başlanıyor\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The password of %s is not in the keyring"
+msgstr "%s parolası anahtarlıkta yok"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” has no address"
+msgstr "“%s” için adres yok"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: changes made here and on the server; yours are kept in %s\n"
+msgstr ""
+"%s: burada ve sunucuda değişiklik yapıldı; sizinkiler %s içinde saklanıyor\n"
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
+msgstr "Yalnızca yenileme aralığı geçmiş takvimler"
+
+#: src/cc-sync.c
+msgid "List the calendars of a CalDAV account (password on standard input)"
+msgstr "Bir CalDAV hesabının takvimlerini listele (parola standart girdiden)"
+
+#: src/cc-sync.c
+msgid "ADDRESS"
+msgstr "ADRES"
+
+#: src/cc-sync.c
+msgid "The account's user name"
+msgstr "Hesabın kullanıcı adı"
+
+#: src/cc-sync.c
+msgid "NAME"
+msgstr "AD"
+
+#: src/cc-sync.c
+msgid "[CALENDAR…]"
+msgstr "[TAKVİM…]"
+
+#: src/cc-sync.c
+msgid "Downloads the subscribed calendars and syncs the CalDAV ones."
+msgstr "Abone olunan takvimleri indirir ve CalDAV takvimlerini eşitler."
+
+#: src/cc-sync.c
+#, c-format
+msgid "Could not take the sync lock: %s\n"
+msgstr "Eşitleme kilidi alınamadı: %s\n"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] "%d tane daha"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d"
+msgstr "%-d %B %A"
+
+#: src/cc-window.c
+#, c-format
+msgid "%s, %d event"
+msgid_plural "%s, %d events"
+msgstr[0] "%s, %d etkinlik"
+
+#. TRANSLATORS: a day's heading in the week view (strftime)
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%a %-d"
+msgstr "%-d %a"
+
+#: src/cc-window.c
+#, c-format
+msgid "No events in the next %d day."
+msgid_plural "No events in the next %d days."
+msgstr[0] "Önümüzdeki %d gün içinde etkinlik yok."
+
+#: src/cc-window.c
+msgid "Could not save the list of calendars"
+msgstr "Takvim listesi kaydedilemedi"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d, %Y"
+msgstr "%-d %B %Y %A"
+
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%b %-d"
+msgstr "%-d %b"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%b %-d, %Y"
+msgstr "%-d %b %Y"
+
+#. TRANSLATORS: the week view's title: from the first day to the last
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "%s – %s"
+msgstr "%s – %s"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %Y"
+msgstr "%B %Y"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %-d, %Y"
+msgstr "%-d %B %Y"
+
+#. TRANSLATORS: the agenda's title
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "From %s"
+msgstr "%s tarihinden itibaren"
+
+#: src/cc-window.c
+msgid "Calendars (iCalendar)"
+msgstr "Takvimler (iCalendar)"
+
+#: src/cc-window.c
+msgid "Import Events"
+msgstr "Etkinlikleri İçe Aktar"
+
+#: src/cc-window.c
+msgid "_Open"
+msgstr "_Aç"
+
+#: src/cc-window.c
+msgid "_Import"
+msgstr "_İçe Aktar"
+
+#: src/cc-window.c
+msgid "Could not import the events"
+msgstr "Etkinlikler içe aktarılamadı"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d event imported."
+msgid_plural "%d events imported."
+msgstr[0] "%d etkinlik içe aktarıldı."
+
+#: src/cc-window.c
+msgid "Export a Calendar"
+msgstr "Bir Takvimi Dışa Aktar"
+
+#: src/cc-window.c
+msgid "_Next"
+msgstr "_Sonraki"
+
+#: src/cc-window.c
+msgid "Could not export the calendar"
+msgstr "Takvim dışa aktarılamadı"
+
+#: src/cc-window.c
+msgid "_Today"
+msgstr "_Bugün"
+
+#: src/cc-window.c
+msgid "Previous"
+msgstr "Önceki"
+
+#: src/cc-window.c
+msgid "Next"
+msgstr "Sonraki"
+
+#: src/cc-window.c
+msgid "_Import Events…"
+msgstr "Etkinlikleri _İçe Aktar…"
+
+#: src/cc-window.c
+msgid "_Export a Calendar…"
+msgstr "Bir Takvimi _Dışa Aktar…"
+
+#: src/cc-window.c
+msgid "_Calendars and Accounts…"
+msgstr "_Takvimler ve Hesaplar…"
+
+#: src/cc-window.c
+msgid "Menu"
+msgstr "Menü"
+
+#: src/cc-window.c
+msgid "Day"
+msgstr "Gün"
+
+#: src/cc-window.c
+msgid "Week"
+msgstr "Hafta"
+
+#: src/cc-window.c
+msgid "Month"
+msgstr "Ay"
+
+#: src/cc-window.c
+msgid "Year"
+msgstr "Yıl"
+
+#: src/cc-window.c
+msgid "Calendars"
+msgstr "Takvimler"

@@ -545,6 +545,7 @@ fill_week(Grid *g, GDateTime *selected)
     for (int k = 0; k < days; k++) {
         GDateTime *d = g_date_time_add_days(g->first, k);
         /* TRANSLATORS: a day's heading in the week view (strftime) */
+        /* xgettext:no-c-format */
         char *label = g_date_time_format(d, days == 7 ? C_("window", "%a %-d") : C_("window", "%A, %B %-d"));
         GtkWidget *h = gtk_button_new_with_label(label);
         g_free(label);
@@ -1000,7 +1001,9 @@ pick_calendar(CcWindow *w, const char *title, const char *action, gboolean writa
     gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     g_object_set(box, "margin", 12, NULL);
-    gtk_container_add(GTK_CONTAINER(box), gtk_label_new_with_mnemonic(_("_Calendar")));
+    GtkWidget *label = gtk_label_new_with_mnemonic(_("Ca_lendar"));
+    gtk_label_set_mnemonic_widget(GTK_LABEL(label), combo);
+    gtk_container_add(GTK_CONTAINER(box), label);
     gtk_container_add(GTK_CONTAINER(box), combo);
     gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))), box);
     gtk_widget_show_all(box);

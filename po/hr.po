@@ -1,0 +1,957 @@
+# Croatian translations for big-wm-clock-calendar package.
+# Copyright (C) 2026 THE big-wm-clock-calendar'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-wm-clock-calendar package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-clock-calendar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"PO-Revision-Date: 2026-12-11 21:51-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: hr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
+#: src/cc-dockapp.c
+msgid "Calendar"
+msgstr "Kalendar"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "Events, reminders and CalDAV calendars of the Clock & Calendar dock-app"
+msgstr ""
+"Događaji, podsjetnici i CalDAV kalendari u aplikaciji za dok „Sat i kalendar“"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "agenda;event;reminder;caldav;ics;webcal;"
+msgstr "raspored;događaj;podsjetnik;sastanak;caldav;ics;webcal;"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
+msgid "New Event"
+msgstr "Novi događaj"
+
+#: src/cc-accounts.c
+msgid "Could not save the calendars"
+msgstr "Nije moguće spremiti kalendare"
+
+#: src/cc-accounts.c
+msgid "On this computer only"
+msgstr "Samo na ovom računalu"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Not synced: %s"
+msgstr "Nije sinkronizirano: %s"
+
+#. TRANSLATORS: when a calendar last synced (strftime)
+#: src/cc-accounts.c
+msgid "%x at %H:%M"
+msgstr "%x u %H:%M"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Synced on %s"
+msgstr "Sinkronizirano %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "%s. Changes the server replaced are kept in %s"
+msgstr "%s. Promjene koje je poslužitelj zamijenio spremljene su u %s"
+
+#: src/cc-accounts.c
+msgid "Synced"
+msgstr "Sinkronizirano"
+
+#: src/cc-accounts.c
+msgid "Not synced yet"
+msgstr "Još nije sinkronizirano"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Subscription, read-only · %s"
+msgstr "Pretplata, samo za čitanje · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV · %s at %s"
+msgstr "CalDAV · %s na %s"
+
+#: src/cc-accounts.c
+msgid "Local calendar"
+msgstr "Lokalni kalendar"
+
+#: src/cc-accounts.c src/cc-editor.c src/cc-window.c
+msgid "_Cancel"
+msgstr "Od_ustani"
+
+#: src/cc-accounts.c src/cc-editor.c
+#, c-format
+msgid "Delete “%s”?"
+msgstr "Obrisati „%s“?"
+
+#: src/cc-accounts.c
+msgid "Its events go to the trash, where they can be restored from."
+msgstr "Njegovi događaji premještaju se u smeće, odakle ih je moguće vratiti."
+
+#: src/cc-accounts.c
+msgid ""
+"The copy on this computer goes to the trash; the server keeps its events."
+msgstr ""
+"Kopija na ovom računalu premješta se u smeće; poslužitelj zadržava svoje "
+"događaje."
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Delete"
+msgstr "_Obriši"
+
+#: src/cc-accounts.c
+msgid "Could not move the calendar to the trash"
+msgstr "Nije moguće premjestiti kalendar u smeće"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Color of “%s”"
+msgstr "Boja „%s“"
+
+#: src/cc-accounts.c
+msgid "Calendar name"
+msgstr "Naziv kalendara"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Delete “%s”"
+msgstr "Obriši „%s“"
+
+#: src/cc-accounts.c
+msgid "New Calendar"
+msgstr "Novi kalendar"
+
+#: src/cc-accounts.c
+msgid "Subscribe to a Calendar"
+msgstr "Pretplata na kalendar"
+
+#: src/cc-accounts.c
+msgid "_Subscribe"
+msgstr "_Pretplati se"
+
+#: src/cc-accounts.c
+msgid "_Address"
+msgstr "_Adresa"
+
+#: src/cc-accounts.c
+msgid "_Name"
+msgstr "_Naziv"
+
+#: src/cc-accounts.c
+msgid "The address is kept in the keyring: it may hold a private key."
+msgstr "Adresa se čuva u skupu ključeva: može sadržavati privatni ključ."
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Calendar subscription “%s”"
+msgstr "Pretplata na kalendar „%s“"
+
+#: src/cc-accounts.c
+msgid "Could not keep the address in the keyring"
+msgstr "Nije moguće spremiti adresu u skup ključeva"
+
+#: src/cc-accounts.c
+msgid "Choose the calendars to add:"
+msgstr "Odaberite kalendare za dodavanje:"
+
+#: src/cc-accounts.c
+msgid "No calendars found"
+msgstr "Nema pronađenih kalendara"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not reach the calendars: %s"
+msgstr "Nije moguće pristupiti kalendarima: %s"
+
+#: src/cc-accounts.c
+msgid "Looking for calendars…"
+msgstr "Traženje kalendara…"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV password of %s at %s"
+msgstr "CalDAV lozinka za %s na %s"
+
+#: src/cc-accounts.c
+msgid "Could not keep the password in the keyring"
+msgstr "Nije moguće spremiti lozinku u skup ključeva"
+
+#: src/cc-accounts.c
+msgid "Add a CalDAV Account"
+msgstr "Dodaj CalDAV račun"
+
+#: src/cc-accounts.c
+msgid "_Add"
+msgstr "_Dodaj"
+
+#: src/cc-accounts.c
+msgid "_Server"
+msgstr "_Poslužitelj"
+
+#: src/cc-accounts.c
+msgid "_User"
+msgstr "_Korisnik"
+
+#: src/cc-accounts.c
+msgid "_Password"
+msgstr "_Lozinka"
+
+#: src/cc-accounts.c
+msgid "_Find Calendars"
+msgstr "Pro_nađi kalendare"
+
+#: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "Lozinka se čuva u skupu ključeva."
+
+#: src/cc-accounts.c
+msgid "Calendars and Accounts"
+msgstr "Kalendari i računi"
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Close"
+msgstr "_Zatvori"
+
+#: src/cc-accounts.c
+msgid "_New Calendar"
+msgstr "_Novi kalendar"
+
+#: src/cc-accounts.c
+msgid "_Subscribe…"
+msgstr "_Pretplati se…"
+
+#: src/cc-accounts.c
+msgid "Add CalDAV _Account…"
+msgstr "Dodaj _CalDAV račun…"
+
+#: src/cc-accounts.c
+msgid "Sync Now"
+msgstr "Sinkroniziraj sada"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-face.c
+msgctxt "event"
+msgid "all day"
+msgstr "cijeli dan"
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr ""
+"Nije moguće pročitati %s; ostaje nepromijenjeno dok ga ne bude moguće "
+"pročitati"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Time and calendar"
+msgstr "Vrijeme i kalendar"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Calendar and agenda"
+msgstr "Kalendar i raspored"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-popup.c src/cc-window.c
+msgid "Agenda"
+msgstr "Raspored"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Complete"
+msgstr "Potpuni"
+
+#: src/cc-app.c
+msgid "Could not save the settings"
+msgstr "Nije moguće spremiti postavke"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Clock & Calendar"
+msgstr "Sat i kalendar"
+
+#: src/cc-app.c src/cc-popup.c
+msgid "_Open Calendar"
+msgstr "_Otvori kalendar"
+
+#: src/cc-app.c
+msgid "_New Event…"
+msgstr "_Novi događaj…"
+
+#: src/cc-app.c
+msgid "_Layout"
+msgstr "_Izgled"
+
+#: src/cc-app.c
+msgid "_24-hour clock"
+msgstr "_24-satni format"
+
+#: src/cc-app.c
+msgid "Show _seconds"
+msgstr "Prikaži _sekunde"
+
+#: src/cc-app.c
+msgid "_Discreet (hide event titles)"
+msgstr "_Diskretno (sakrij naslove događaja)"
+
+#: src/cc-app.c
+msgid "_Window Maker Options…"
+msgstr "Mogućnosti za _Window Maker…"
+
+#: src/cc-app.c
+msgid "A_bout"
+msgstr "O _programu"
+
+#: src/cc-app.c
+msgid "Create an event"
+msgstr "Stvori događaj"
+
+#: src/cc-calendars.c src/cc-editor.c
+msgid "Personal"
+msgstr "Osobni"
+
+#: src/cc-dockapp.c
+msgid "Open Calendar"
+msgstr "Otvori kalendar"
+
+#: src/cc-dockapp.c
+msgid "New Event..."
+msgstr "Novi događaj..."
+
+#: src/cc-dockapp.c
+msgid "Layout"
+msgstr "Izgled"
+
+#: src/cc-dockapp.c
+msgid "24-hour clock"
+msgstr "24-satni format"
+
+#: src/cc-dockapp.c
+msgid "Show seconds"
+msgstr "Prikaži sekunde"
+
+#: src/cc-dockapp.c
+msgid "Discreet (hide event titles)"
+msgstr "Diskretno (sakrij naslove događaja)"
+
+#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
+#: src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "Događaj"
+
+#. TRANSLATORS: a date on the editor's buttons (strftime)
+#: src/cc-editor.c
+msgctxt "editor"
+msgid "%a, %b %-d, %Y"
+msgstr "%a, %-d. %-m. %Y."
+
+#: src/cc-editor.c
+msgid "Type the time as 14:30 (or 2:30 pm)."
+msgstr "Upišite vrijeme kao 14:30 (ili 2:30 pm)."
+
+#: src/cc-editor.c
+msgid "The event ends before it starts."
+msgstr "Događaj završava prije nego što počinje."
+
+#: src/cc-editor.c
+msgid "The repetition ends before the event starts."
+msgstr "Ponavljanje završava prije početka događaja."
+
+#: src/cc-editor.c
+msgid ""
+"The event repeats. The change can be only for this day, or for every "
+"repetition."
+msgstr ""
+"Događaj se ponavlja. Promjena može vrijediti samo za ovaj dan ili za sva "
+"ponavljanja."
+
+#: src/cc-editor.c
+msgid "Change this event?"
+msgstr "Promijeniti ovaj događaj?"
+
+#: src/cc-editor.c
+msgid "Only _This Day"
+msgstr "Samo _ovaj dan"
+
+#: src/cc-editor.c
+msgid "_Every Repetition"
+msgstr "_Sva ponavljanja"
+
+#: src/cc-editor.c
+msgid "Could not save the event"
+msgstr "Nije moguće spremiti događaj"
+
+#: src/cc-editor.c
+msgid "Delete this event?"
+msgstr "Obrisati ovaj događaj?"
+
+#: src/cc-editor.c
+msgid "Delete Only _This Day"
+msgstr "Obriši samo _ovaj dan"
+
+#: src/cc-editor.c
+msgid "Delete _Every Repetition"
+msgstr "Obriši _sva ponavljanja"
+
+#: src/cc-editor.c
+msgid "Could not delete the event"
+msgstr "Nije moguće obrisati događaj"
+
+#: src/cc-editor.c
+msgid "None"
+msgstr "Bez podsjetnika"
+
+#: src/cc-editor.c
+msgid "At the start"
+msgstr "Na početku"
+
+#: src/cc-editor.c
+msgid "5 minutes before"
+msgstr "5 minuta prije"
+
+#: src/cc-editor.c
+msgid "10 minutes before"
+msgstr "10 minuta prije"
+
+#: src/cc-editor.c
+msgid "15 minutes before"
+msgstr "15 minuta prije"
+
+#: src/cc-editor.c
+msgid "30 minutes before"
+msgstr "30 minuta prije"
+
+#: src/cc-editor.c
+msgid "1 hour before"
+msgstr "1 sat prije"
+
+#: src/cc-editor.c
+msgid "1 day before"
+msgstr "1 dan prije"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%u reminder)"
+msgid_plural "As it is (%u reminders)"
+msgstr[0] "Bez promjene (%u podsjetnik)"
+msgstr[1] "Bez promjene (%u podsjetnika)"
+msgstr[2] "Bez promjene (%u podsjetnika)"
+
+#: src/cc-editor.c
+msgid "Event"
+msgstr "Događaj"
+
+#: src/cc-editor.c
+msgid "Edit Event"
+msgstr "Uredi događaj"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Save"
+msgstr "_Spremi"
+
+#: src/cc-editor.c
+msgid "What is it?"
+msgstr "Što je to?"
+
+#: src/cc-editor.c
+msgid "T_itle"
+msgstr "_Naslov"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "Ca_lendar"
+msgstr "_Kalendar"
+
+#: src/cc-editor.c
+msgid "_All day"
+msgstr "_Cijeli dan"
+
+#: src/cc-editor.c
+msgid "S_tarts"
+msgstr "_Početak"
+
+#: src/cc-editor.c
+msgid "_Ends"
+msgstr "Z_avršetak"
+
+#: src/cc-editor.c
+msgid "Does not repeat"
+msgstr "Ne ponavlja se"
+
+#: src/cc-editor.c
+msgid "Every day"
+msgstr "Svaki dan"
+
+#: src/cc-editor.c
+msgid "Every week"
+msgstr "Svaki tjedan"
+
+#: src/cc-editor.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "Svaki radni dan (od ponedjeljka do petka)"
+
+#: src/cc-editor.c
+msgid "Every month"
+msgstr "Svaki mjesec"
+
+#: src/cc-editor.c
+msgid "Every year"
+msgstr "Svake godine"
+
+#: src/cc-editor.c
+msgid "_Repeats"
+msgstr "Ponavl_janje"
+
+#: src/cc-editor.c
+msgid "Forever"
+msgstr "Bez kraja"
+
+#: src/cc-editor.c
+msgid "Until"
+msgstr "Do datuma"
+
+#: src/cc-editor.c
+msgid "A number of times"
+msgstr "Određeni broj puta"
+
+#: src/cc-editor.c
+msgid "Repetition e_nds"
+msgstr "Završetak pona_vljanja"
+
+#: src/cc-editor.c
+msgid "Re_minder"
+msgstr "Podsje_tnik"
+
+#: src/cc-editor.c
+msgid "_Place"
+msgstr "_Mjesto"
+
+#: src/cc-editor.c
+msgid "Lin_k"
+msgstr "Pov_eznica"
+
+#: src/cc-editor.c
+msgid "N_otes"
+msgstr "Bi_lješke"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%s)"
+msgstr "Bez promjene (%s)"
+
+#: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Ovaj kalendar je pretplata: njegovi događaji su samo za čitanje."
+
+#: src/cc-face.c
+msgctxt "countdown"
+msgid "now"
+msgstr "sada"
+
+#. TRANSLATORS: time until an event, on a 56 px face: keep it short
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d min"
+msgstr "za %d min"
+
+#. TRANSLATORS: time until an event in hours and minutes, eg. "in 1 h 05"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d h %02d"
+msgstr "za %d h %02d"
+
+#. TRANSLATORS: an event in progress: the time it ends
+#: src/cc-face.c
+#, c-format
+msgctxt "event"
+msgid "to %s"
+msgstr "do %s"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "no events"
+msgstr "nema događaja"
+
+#. TRANSLATORS: more events today after the one shown
+#: src/cc-face.c
+#, c-format
+msgid "+%d event"
+msgid_plural "+%d events"
+msgstr[0] "+%d događaj"
+msgstr[1] "+%d događaja"
+msgstr[2] "+%d događaja"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "NOW"
+msgstr "SADA"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "AGENDA"
+msgstr "PLAN"
+
+#: src/cc-popup.c
+#, c-format
+msgid "%d more…"
+msgid_plural "%d more…"
+msgstr[0] "još %d…"
+msgstr[1] "još %d…"
+msgstr[2] "još %d…"
+
+#. TRANSLATORS: the date under the weekday in the popup (strftime)
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "%B %-d, %Y"
+msgstr "%-d. %B %Y."
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Now"
+msgstr "Sada"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Later today"
+msgstr "Kasnije danas"
+
+#: src/cc-popup.c
+msgid "Nothing more today"
+msgstr "Danas više ništa"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Tomorrow"
+msgstr "Sutra"
+
+#: src/cc-popup.c
+msgid "No events"
+msgstr "Nema događaja"
+
+#: src/cc-popup.c src/cc-window.c
+msgid "_New Event"
+msgstr "_Novi događaj"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr "%s: nije iCalendar datoteka"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr "%s: nije naziv kalendara"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr "%s: neke retke nije moguće pročitati; kalendar je samo za čitanje"
+
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr ""
+"%s sadrži retke koje ovaj program ne može pročitati; ostaje nepromijenjeno"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr "%s: događaj više ne postoji"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr "%s: neke retke nije moguće pročitati pa su izostavljeni"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr "%s: kalendar ne postoji"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the answer is over %d MiB"
+msgstr "%s: odgovor premašuje %d MiB"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: not a web address"
+msgstr "%s: nije web adresa"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr "%s: lozinka se drugom računalu šalje samo preko https"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the server answered %u %s"
+msgstr "%s: poslužitelj je odgovorio %u %s"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
+msgstr "%s: na drugom poslužitelju, izostavljeno\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: no calendar of events there"
+msgstr "%s: tamo nema kalendara događaja"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The address of “%s” is not in the keyring"
+msgstr "Adresa kalendara „%s“ nije u skupu ključeva"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: outside the calendar, left alone\n"
+msgstr "%s: izvan kalendara, ostavljeno nepromijenjeno\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr ""
+"%s: događaj koji ovaj kalendar ne može pročitati, ostavljen nepromijenjen\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” moved to another server (%s)"
+msgstr "Kalendar „%s“ premješten je na drugi poslužitelj (%s)"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] "Nije moguće pročitati %u događaj na poslužitelju"
+msgstr[1] "Nije moguće pročitati %u događaja na poslužitelju"
+msgstr[2] "Nije moguće pročitati %u događaja na poslužitelju"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: %s; starting over\n"
+msgstr "%s: %s; počinje se ispočetka\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The password of %s is not in the keyring"
+msgstr "Lozinka za %s nije u skupu ključeva"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” has no address"
+msgstr "Kalendar „%s“ nema adresu"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: changes made here and on the server; yours are kept in %s\n"
+msgstr ""
+"%s: promjene su napravljene ovdje i na poslužitelju; vaše su spremljene u "
+"%s\n"
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
+msgstr "Samo kalendari kojima je istekao interval osvježavanja"
+
+#: src/cc-sync.c
+msgid "List the calendars of a CalDAV account (password on standard input)"
+msgstr "Ispiši kalendare CalDAV računa (lozinka sa standardnog ulaza)"
+
+#: src/cc-sync.c
+msgid "ADDRESS"
+msgstr "ADRESA"
+
+#: src/cc-sync.c
+msgid "The account's user name"
+msgstr "Korisničko ime računa"
+
+#: src/cc-sync.c
+msgid "NAME"
+msgstr "IME"
+
+#: src/cc-sync.c
+msgid "[CALENDAR…]"
+msgstr "[KALENDAR…]"
+
+#: src/cc-sync.c
+msgid "Downloads the subscribed calendars and syncs the CalDAV ones."
+msgstr "Preuzima pretplaćene kalendare i sinkronizira CalDAV kalendare."
+
+#: src/cc-sync.c
+#, c-format
+msgid "Could not take the sync lock: %s\n"
+msgstr "Nije moguće dobiti zaključavanje sinkronizacije: %s\n"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] "još %d"
+msgstr[1] "još %d"
+msgstr[2] "još %d"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d"
+msgstr "%A, %-d. %B"
+
+#: src/cc-window.c
+#, c-format
+msgid "%s, %d event"
+msgid_plural "%s, %d events"
+msgstr[0] "%s, %d događaj"
+msgstr[1] "%s, %d događaja"
+msgstr[2] "%s, %d događaja"
+
+#. TRANSLATORS: a day's heading in the week view (strftime)
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%a %-d"
+msgstr "%a %-d."
+
+#: src/cc-window.c
+#, c-format
+msgid "No events in the next %d day."
+msgid_plural "No events in the next %d days."
+msgstr[0] "Nema događaja u sljedećih %d dan."
+msgstr[1] "Nema događaja u sljedeća %d dana."
+msgstr[2] "Nema događaja u sljedećih %d dana."
+
+#: src/cc-window.c
+msgid "Could not save the list of calendars"
+msgstr "Nije moguće spremiti popis kalendara"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d, %Y"
+msgstr "%A, %-d. %B %Y."
+
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%b %-d"
+msgstr "%-d. %-m."
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%b %-d, %Y"
+msgstr "%-d. %-m. %Y."
+
+#. TRANSLATORS: the week view's title: from the first day to the last
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "%s – %s"
+msgstr "%s – %s"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %Y"
+msgstr "%OB %Y."
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %-d, %Y"
+msgstr "%-d. %B %Y."
+
+#. TRANSLATORS: the agenda's title
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "From %s"
+msgstr "Od %s"
+
+#: src/cc-window.c
+msgid "Calendars (iCalendar)"
+msgstr "Kalendari (iCalendar)"
+
+#: src/cc-window.c
+msgid "Import Events"
+msgstr "Uvoz događaja"
+
+#: src/cc-window.c
+msgid "_Open"
+msgstr "_Otvori"
+
+#: src/cc-window.c
+msgid "_Import"
+msgstr "Uv_ezi"
+
+#: src/cc-window.c
+msgid "Could not import the events"
+msgstr "Nije moguće uvesti događaje"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d event imported."
+msgid_plural "%d events imported."
+msgstr[0] "Uvezen je %d događaj."
+msgstr[1] "Uvezena su %d događaja."
+msgstr[2] "Uvezeno je %d događaja."
+
+#: src/cc-window.c
+msgid "Export a Calendar"
+msgstr "Izvoz kalendara"
+
+#: src/cc-window.c
+msgid "_Next"
+msgstr "_Dalje"
+
+#: src/cc-window.c
+msgid "Could not export the calendar"
+msgstr "Nije moguće izvesti kalendar"
+
+#: src/cc-window.c
+msgid "_Today"
+msgstr "_Danas"
+
+#: src/cc-window.c
+msgid "Previous"
+msgstr "Prethodno"
+
+#: src/cc-window.c
+msgid "Next"
+msgstr "Sljedeće"
+
+#: src/cc-window.c
+msgid "_Import Events…"
+msgstr "_Uvezi događaje…"
+
+#: src/cc-window.c
+msgid "_Export a Calendar…"
+msgstr "_Izvezi kalendar…"
+
+#: src/cc-window.c
+msgid "_Calendars and Accounts…"
+msgstr "_Kalendari i računi…"
+
+#: src/cc-window.c
+msgid "Menu"
+msgstr "Izbornik"
+
+#: src/cc-window.c
+msgid "Day"
+msgstr "Dan"
+
+#: src/cc-window.c
+msgid "Week"
+msgstr "Tjedan"
+
+#: src/cc-window.c
+msgid "Month"
+msgstr "Mjesec"
+
+#: src/cc-window.c
+msgid "Year"
+msgstr "Godina"
+
+#: src/cc-window.c
+msgid "Calendars"
+msgstr "Kalendari"

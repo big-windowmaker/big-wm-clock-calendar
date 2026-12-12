@@ -9,4 +9,4 @@
   repetição (RFC 5545) e lembretes, importação e exportação iCalendar.
 - Calendários locais, assinaturas ICS/WebCal e contas CalDAV com
   sincronização nos dois sentidos; senhas e endereços no chaveiro.
-- Tradução pt_BR.
+- Traduções em 29 idiomas (po/LINGUAS).

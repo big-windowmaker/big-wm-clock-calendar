@@ -511,11 +511,11 @@ cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *st
     gtk_entry_set_placeholder_text(GTK_ENTRY(ed->title), _("What is it?"));
     gtk_entry_set_activates_default(GTK_ENTRY(ed->title), TRUE);
     gtk_widget_set_hexpand(ed->title, TRUE);
-    row_label(grid, row, _("_Title"), ed->title);
+    row_label(grid, row, _("T_itle"), ed->title);
     gtk_grid_attach(GTK_GRID(grid), ed->title, 1, row++, 1, 1);
 
     ed->calendar = gtk_combo_box_text_new();
-    row_label(grid, row, _("_Calendar"), ed->calendar);
+    row_label(grid, row, _("Ca_lendar"), ed->calendar);
     gtk_grid_attach(GTK_GRID(grid), ed->calendar, 1, row++, 1, 1);
 
     ed->all_day = gtk_check_button_new_with_mnemonic(_("_All day"));
@@ -524,7 +524,7 @@ cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *st
 
     ed->start_date = date_button(ed, &ed->start_day);
     ed->start_time = time_entry(ed);
-    row_label(grid, row, _("_Starts"), ed->start_time);
+    row_label(grid, row, _("S_tarts"), ed->start_time);
     gtk_grid_attach(GTK_GRID(grid), hbox(ed->start_date, ed->start_time), 1, row++, 1, 1);
     ed->end_date = date_button(ed, &ed->end_day);
     ed->end_time = time_entry(ed);
@@ -563,7 +563,7 @@ cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *st
     ed->url = gtk_entry_new();
     gtk_entry_set_input_purpose(GTK_ENTRY(ed->url), GTK_INPUT_PURPOSE_URL);
     gtk_entry_set_activates_default(GTK_ENTRY(ed->url), TRUE);
-    row_label(grid, row, _("_Link"), ed->url);
+    row_label(grid, row, _("Lin_k"), ed->url);
     gtk_grid_attach(GTK_GRID(grid), ed->url, 1, row++, 1, 1);
     ed->description = gtk_text_view_new();
     gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(ed->description), GTK_WRAP_WORD_CHAR);
@@ -571,7 +571,7 @@ cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *st
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
     gtk_scrolled_window_set_min_content_height(GTK_SCROLLED_WINDOW(sw), 80);
     gtk_container_add(GTK_CONTAINER(sw), ed->description);
-    GtkWidget *nl = row_label(grid, row, _("_Notes"), ed->description);
+    GtkWidget *nl = row_label(grid, row, _("N_otes"), ed->description);
     gtk_widget_set_valign(nl, GTK_ALIGN_START);
     gtk_grid_attach(GTK_GRID(grid), sw, 1, row++, 1, 1);
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 21:51-0300\n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
 "PO-Revision-Date: 2026-12-11 19:11-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -30,7 +30,7 @@ msgstr ""
 
 #: data/io.github.big_windowmaker.ClockCalendar.desktop.in
 msgid "agenda;event;reminder;caldav;ics;webcal;"
-msgstr "agenda;evento;compromisso;lembrete;calendário;caldav;ics;webcal;"
+msgstr "agenda;evento;compromisso;lembrete;caldav;ics;webcal;"
 
 #: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
 msgid "New Event"
@@ -232,7 +232,7 @@ msgid "_Subscribe…"
 msgstr "_Assinar…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "Adicionar conta _CalDAV…"
 
 #: src/cc-accounts.c
@@ -457,24 +457,24 @@ msgid "What is it?"
 msgstr "O que é?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Título"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
-msgstr "_Calendário"
+msgid "Ca_lendar"
+msgstr "C_alendário"
 
 #: src/cc-editor.c
 msgid "_All day"
 msgstr "_Dia inteiro"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "Co_meça"
 
 #: src/cc-editor.c
 msgid "_Ends"
-msgstr "_Termina"
+msgstr "Term_ina"
 
 #: src/cc-editor.c
 msgid "Does not repeat"
@@ -529,11 +529,11 @@ msgid "_Place"
 msgstr "_Local"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "Lin_k"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "_Notas"
 
 #: src/cc-editor.c
@@ -803,7 +803,7 @@ msgstr[1] "%s, %d eventos"
 
 #. TRANSLATORS: a day's heading in the week view (strftime)
 #: src/cc-window.c
-#, c-format
+#, no-c-format
 msgctxt "window"
 msgid "%a %-d"
 msgstr "%a %-d"

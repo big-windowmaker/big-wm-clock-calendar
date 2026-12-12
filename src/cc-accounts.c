@@ -706,7 +706,7 @@ cc_accounts_present(CcApp *app, GtkWindow *parent)
     g_object_set(bar, "margin", 8, NULL);
     button(bar, _("_New Calendar"), G_CALLBACK(on_new_local), a);
     button(bar, _("_Subscribe…"), G_CALLBACK(on_subscribe), a);
-    button(bar, _("Add _CalDAV Account…"), G_CALLBACK(on_add_account), a);
+    button(bar, _("Add CalDAV _Account…"), G_CALLBACK(on_add_account), a);
     a->sync = gtk_button_new_from_icon_name("view-refresh-symbolic", GTK_ICON_SIZE_BUTTON);
     gtk_widget_set_tooltip_text(a->sync, _("Sync Now"));
     atk_object_set_name(gtk_widget_get_accessible(a->sync), _("Sync Now"));

@@ -1,0 +1,931 @@
+# Chinese translations for big-wm-clock-calendar package
+# big-wm-clock-calendar 软件包的简体中文翻译.
+# Copyright (C) 2026 THE big-wm-clock-calendar'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-wm-clock-calendar package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-clock-calendar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"PO-Revision-Date: 2026-12-11 21:51-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
+#: src/cc-dockapp.c
+msgid "Calendar"
+msgstr "日历"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "Events, reminders and CalDAV calendars of the Clock & Calendar dock-app"
+msgstr "“时钟与日历”停靠应用的日程、提醒和 CalDAV 日历"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "agenda;event;reminder;caldav;ics;webcal;"
+msgstr "日程;事件;活动;提醒;caldav;ics;webcal;"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
+msgid "New Event"
+msgstr "新建日程"
+
+#: src/cc-accounts.c
+msgid "Could not save the calendars"
+msgstr "无法保存日历"
+
+#: src/cc-accounts.c
+msgid "On this computer only"
+msgstr "仅限此计算机"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Not synced: %s"
+msgstr "未同步：%s"
+
+#. TRANSLATORS: when a calendar last synced (strftime)
+#: src/cc-accounts.c
+msgid "%x at %H:%M"
+msgstr "%x %H:%M"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Synced on %s"
+msgstr "已于 %s 同步"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "%s. Changes the server replaced are kept in %s"
+msgstr "%s。被服务器替换的更改已保存在 %s 中"
+
+#: src/cc-accounts.c
+msgid "Synced"
+msgstr "已同步"
+
+#: src/cc-accounts.c
+msgid "Not synced yet"
+msgstr "尚未同步"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Subscription, read-only · %s"
+msgstr "订阅，只读 · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV · %s at %s"
+msgstr "CalDAV · %s（%s）"
+
+#: src/cc-accounts.c
+msgid "Local calendar"
+msgstr "本地日历"
+
+#: src/cc-accounts.c src/cc-editor.c src/cc-window.c
+msgid "_Cancel"
+msgstr "取消(_C)"
+
+#: src/cc-accounts.c src/cc-editor.c
+#, c-format
+msgid "Delete “%s”?"
+msgstr "要删除“%s”吗？"
+
+#: src/cc-accounts.c
+msgid "Its events go to the trash, where they can be restored from."
+msgstr "其中的日程将移至回收站，可从那里恢复。"
+
+#: src/cc-accounts.c
+msgid ""
+"The copy on this computer goes to the trash; the server keeps its events."
+msgstr "此计算机上的副本将移至回收站；服务器上的日程会保留。"
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Delete"
+msgstr "删除(_D)"
+
+#: src/cc-accounts.c
+msgid "Could not move the calendar to the trash"
+msgstr "无法将日历移至回收站"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Color of “%s”"
+msgstr "“%s”的颜色"
+
+#: src/cc-accounts.c
+msgid "Calendar name"
+msgstr "日历名称"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Delete “%s”"
+msgstr "删除“%s”"
+
+#: src/cc-accounts.c
+msgid "New Calendar"
+msgstr "新建日历"
+
+#: src/cc-accounts.c
+msgid "Subscribe to a Calendar"
+msgstr "订阅日历"
+
+#: src/cc-accounts.c
+msgid "_Subscribe"
+msgstr "订阅(_S)"
+
+#: src/cc-accounts.c
+msgid "_Address"
+msgstr "地址(_A)"
+
+#: src/cc-accounts.c
+msgid "_Name"
+msgstr "名称(_N)"
+
+#: src/cc-accounts.c
+msgid "The address is kept in the keyring: it may hold a private key."
+msgstr "地址保存在密钥环中，因为它可能包含私钥。"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Calendar subscription “%s”"
+msgstr "日历订阅“%s”"
+
+#: src/cc-accounts.c
+msgid "Could not keep the address in the keyring"
+msgstr "无法将地址保存到密钥环"
+
+#: src/cc-accounts.c
+msgid "Choose the calendars to add:"
+msgstr "选择要添加的日历："
+
+#: src/cc-accounts.c
+msgid "No calendars found"
+msgstr "未找到日历"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not reach the calendars: %s"
+msgstr "无法访问日历：%s"
+
+#: src/cc-accounts.c
+msgid "Looking for calendars…"
+msgstr "正在查找日历…"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV password of %s at %s"
+msgstr "%s 在 %s 上的 CalDAV 密码"
+
+#: src/cc-accounts.c
+msgid "Could not keep the password in the keyring"
+msgstr "无法将密码保存到密钥环"
+
+#: src/cc-accounts.c
+msgid "Add a CalDAV Account"
+msgstr "添加 CalDAV 账户"
+
+#: src/cc-accounts.c
+msgid "_Add"
+msgstr "添加(_A)"
+
+#: src/cc-accounts.c
+msgid "_Server"
+msgstr "服务器(_S)"
+
+#: src/cc-accounts.c
+msgid "_User"
+msgstr "用户(_U)"
+
+#: src/cc-accounts.c
+msgid "_Password"
+msgstr "密码(_P)"
+
+#: src/cc-accounts.c
+msgid "_Find Calendars"
+msgstr "查找日历(_F)"
+
+#: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "密码保存在密钥环中。"
+
+#: src/cc-accounts.c
+msgid "Calendars and Accounts"
+msgstr "日历和账户"
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Close"
+msgstr "关闭(_C)"
+
+#: src/cc-accounts.c
+msgid "_New Calendar"
+msgstr "新建日历(_N)"
+
+#: src/cc-accounts.c
+msgid "_Subscribe…"
+msgstr "订阅(_S)…"
+
+#: src/cc-accounts.c
+msgid "Add CalDAV _Account…"
+msgstr "添加 CalDAV 账户(_A)…"
+
+#: src/cc-accounts.c
+msgid "Sync Now"
+msgstr "立即同步"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-face.c
+msgctxt "event"
+msgid "all day"
+msgstr "全天"
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "无法读取 %s；在可以读取之前将保持原样"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Time and calendar"
+msgstr "时间和日历"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Calendar and agenda"
+msgstr "日历和日程列表"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-popup.c src/cc-window.c
+msgid "Agenda"
+msgstr "日程列表"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Complete"
+msgstr "完整"
+
+#: src/cc-app.c
+msgid "Could not save the settings"
+msgstr "无法保存设置"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Clock & Calendar"
+msgstr "时钟与日历"
+
+#: src/cc-app.c src/cc-popup.c
+msgid "_Open Calendar"
+msgstr "打开日历(_O)"
+
+#: src/cc-app.c
+msgid "_New Event…"
+msgstr "新建日程(_N)…"
+
+#: src/cc-app.c
+msgid "_Layout"
+msgstr "布局(_L)"
+
+#: src/cc-app.c
+msgid "_24-hour clock"
+msgstr "24 小时制(_2)"
+
+#: src/cc-app.c
+msgid "Show _seconds"
+msgstr "显示秒(_S)"
+
+#: src/cc-app.c
+msgid "_Discreet (hide event titles)"
+msgstr "隐私模式（隐藏日程标题）(_D)"
+
+#: src/cc-app.c
+msgid "_Window Maker Options…"
+msgstr "Window Maker 选项(_W)…"
+
+#: src/cc-app.c
+msgid "A_bout"
+msgstr "关于(_B)"
+
+#: src/cc-app.c
+msgid "Create an event"
+msgstr "创建日程"
+
+#: src/cc-calendars.c src/cc-editor.c
+msgid "Personal"
+msgstr "个人"
+
+#: src/cc-dockapp.c
+msgid "Open Calendar"
+msgstr "打开日历"
+
+#: src/cc-dockapp.c
+msgid "New Event..."
+msgstr "新建日程..."
+
+#: src/cc-dockapp.c
+msgid "Layout"
+msgstr "布局"
+
+#: src/cc-dockapp.c
+msgid "24-hour clock"
+msgstr "24 小时制"
+
+#: src/cc-dockapp.c
+msgid "Show seconds"
+msgstr "显示秒"
+
+#: src/cc-dockapp.c
+msgid "Discreet (hide event titles)"
+msgstr "隐私模式（隐藏日程标题）"
+
+#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
+#: src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "日程"
+
+#. TRANSLATORS: a date on the editor's buttons (strftime)
+#: src/cc-editor.c
+msgctxt "editor"
+msgid "%a, %b %-d, %Y"
+msgstr "%Y年%-m月%-d日 周%a"
+
+#: src/cc-editor.c
+msgid "Type the time as 14:30 (or 2:30 pm)."
+msgstr "请按 14:30（或 2:30 pm）的格式输入时间。"
+
+#: src/cc-editor.c
+msgid "The event ends before it starts."
+msgstr "日程的结束时间早于开始时间。"
+
+#: src/cc-editor.c
+msgid "The repetition ends before the event starts."
+msgstr "重复的结束日期早于日程开始。"
+
+#: src/cc-editor.c
+msgid ""
+"The event repeats. The change can be only for this day, or for every "
+"repetition."
+msgstr "这是重复日程。更改可以仅应用于这一天，也可以应用于所有重复。"
+
+#: src/cc-editor.c
+msgid "Change this event?"
+msgstr "要更改此日程吗？"
+
+#: src/cc-editor.c
+msgid "Only _This Day"
+msgstr "仅这一天(_T)"
+
+#: src/cc-editor.c
+msgid "_Every Repetition"
+msgstr "所有重复(_E)"
+
+#: src/cc-editor.c
+msgid "Could not save the event"
+msgstr "无法保存日程"
+
+#: src/cc-editor.c
+msgid "Delete this event?"
+msgstr "要删除此日程吗？"
+
+#: src/cc-editor.c
+msgid "Delete Only _This Day"
+msgstr "仅删除这一天(_T)"
+
+#: src/cc-editor.c
+msgid "Delete _Every Repetition"
+msgstr "删除所有重复(_E)"
+
+#: src/cc-editor.c
+msgid "Could not delete the event"
+msgstr "无法删除日程"
+
+#: src/cc-editor.c
+msgid "None"
+msgstr "无"
+
+#: src/cc-editor.c
+msgid "At the start"
+msgstr "开始时"
+
+#: src/cc-editor.c
+msgid "5 minutes before"
+msgstr "提前 5 分钟"
+
+#: src/cc-editor.c
+msgid "10 minutes before"
+msgstr "提前 10 分钟"
+
+#: src/cc-editor.c
+msgid "15 minutes before"
+msgstr "提前 15 分钟"
+
+#: src/cc-editor.c
+msgid "30 minutes before"
+msgstr "提前 30 分钟"
+
+#: src/cc-editor.c
+msgid "1 hour before"
+msgstr "提前 1 小时"
+
+#: src/cc-editor.c
+msgid "1 day before"
+msgstr "提前 1 天"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%u reminder)"
+msgid_plural "As it is (%u reminders)"
+msgstr[0] "保持不变（%u 个提醒）"
+
+#: src/cc-editor.c
+msgid "Event"
+msgstr "日程"
+
+#: src/cc-editor.c
+msgid "Edit Event"
+msgstr "编辑日程"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Save"
+msgstr "保存(_S)"
+
+#: src/cc-editor.c
+msgid "What is it?"
+msgstr "是什么日程？"
+
+#: src/cc-editor.c
+msgid "T_itle"
+msgstr "标题(_I)"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "Ca_lendar"
+msgstr "日历(_L)"
+
+#: src/cc-editor.c
+msgid "_All day"
+msgstr "全天(_A)"
+
+#: src/cc-editor.c
+msgid "S_tarts"
+msgstr "开始(_T)"
+
+#: src/cc-editor.c
+msgid "_Ends"
+msgstr "结束(_E)"
+
+#: src/cc-editor.c
+msgid "Does not repeat"
+msgstr "不重复"
+
+#: src/cc-editor.c
+msgid "Every day"
+msgstr "每天"
+
+#: src/cc-editor.c
+msgid "Every week"
+msgstr "每周"
+
+#: src/cc-editor.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "每个工作日（周一至周五）"
+
+#: src/cc-editor.c
+msgid "Every month"
+msgstr "每月"
+
+#: src/cc-editor.c
+msgid "Every year"
+msgstr "每年"
+
+#: src/cc-editor.c
+msgid "_Repeats"
+msgstr "重复(_R)"
+
+#: src/cc-editor.c
+msgid "Forever"
+msgstr "永不结束"
+
+#: src/cc-editor.c
+msgid "Until"
+msgstr "直到指定日期"
+
+#: src/cc-editor.c
+msgid "A number of times"
+msgstr "指定次数"
+
+#: src/cc-editor.c
+msgid "Repetition e_nds"
+msgstr "重复结束(_N)"
+
+#: src/cc-editor.c
+msgid "Re_minder"
+msgstr "提醒(_M)"
+
+#: src/cc-editor.c
+msgid "_Place"
+msgstr "地点(_P)"
+
+#: src/cc-editor.c
+msgid "Lin_k"
+msgstr "链接(_K)"
+
+#: src/cc-editor.c
+msgid "N_otes"
+msgstr "备注(_O)"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%s)"
+msgstr "保持不变（%s）"
+
+#: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "此日历为订阅日历：其中的日程只能查看。"
+
+#: src/cc-face.c
+msgctxt "countdown"
+msgid "now"
+msgstr "现在"
+
+#. TRANSLATORS: time until an event, on a 56 px face: keep it short
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d min"
+msgstr "%d分钟后"
+
+#. TRANSLATORS: time until an event in hours and minutes, eg. "in 1 h 05"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d h %02d"
+msgstr "%d小时%02d分后"
+
+#. TRANSLATORS: an event in progress: the time it ends
+#: src/cc-face.c
+#, c-format
+msgctxt "event"
+msgid "to %s"
+msgstr "至 %s"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "no events"
+msgstr "无日程"
+
+#. TRANSLATORS: more events today after the one shown
+#: src/cc-face.c
+#, c-format
+msgid "+%d event"
+msgid_plural "+%d events"
+msgstr[0] "+%d 项"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "NOW"
+msgstr "进行中"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "AGENDA"
+msgstr "日程"
+
+#: src/cc-popup.c
+#, c-format
+msgid "%d more…"
+msgid_plural "%d more…"
+msgstr[0] "还有 %d 项…"
+
+#. TRANSLATORS: the date under the weekday in the popup (strftime)
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "%B %-d, %Y"
+msgstr "%Y年%-m月%-d日"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Now"
+msgstr "进行中"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Later today"
+msgstr "今天稍后"
+
+#: src/cc-popup.c
+msgid "Nothing more today"
+msgstr "今天没有其他日程"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Tomorrow"
+msgstr "明天"
+
+#: src/cc-popup.c
+msgid "No events"
+msgstr "没有日程"
+
+#: src/cc-popup.c src/cc-window.c
+msgid "_New Event"
+msgstr "新建日程(_N)"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr "%s：不是 iCalendar 文件"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr "%s：不是日历名称"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr "%s：部分行无法读取；该日历为只读"
+
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr "%s 中有本程序无法读取的行；将保持不变"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr "%s：该日程已不存在"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr "%s：部分行无法读取，已略过"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr "%s：没有此日历"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the answer is over %d MiB"
+msgstr "%s：响应超过 %d MiB"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: not a web address"
+msgstr "%s：不是网址"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr "%s：密码只会通过 https 发送到其他计算机"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the server answered %u %s"
+msgstr "%s：服务器返回 %u %s"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
+msgstr "%s：位于其他服务器，已略过\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: no calendar of events there"
+msgstr "%s：该位置没有日程日历"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The address of “%s” is not in the keyring"
+msgstr "“%s”的地址不在密钥环中"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: outside the calendar, left alone\n"
+msgstr "%s：位于日历之外，未作处理\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr "%s：此日历无法读取的日程，已保持原样\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” moved to another server (%s)"
+msgstr "“%s”已迁移到其他服务器（%s）"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] "服务器上有 %u 个日程无法读取"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: %s; starting over\n"
+msgstr "%s：%s；正在重新开始\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The password of %s is not in the keyring"
+msgstr "%s 的密码不在密钥环中"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” has no address"
+msgstr "“%s”没有地址"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: changes made here and on the server; yours are kept in %s\n"
+msgstr "%s：本地和服务器上都有更改；您的更改已保存在 %s 中\n"
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
+msgstr "仅限已超过刷新间隔的日历"
+
+#: src/cc-sync.c
+msgid "List the calendars of a CalDAV account (password on standard input)"
+msgstr "列出 CalDAV 账户的日历（从标准输入读取密码）"
+
+#: src/cc-sync.c
+msgid "ADDRESS"
+msgstr "地址"
+
+#: src/cc-sync.c
+msgid "The account's user name"
+msgstr "账户的用户名"
+
+#: src/cc-sync.c
+msgid "NAME"
+msgstr "名称"
+
+#: src/cc-sync.c
+msgid "[CALENDAR…]"
+msgstr "[日历…]"
+
+#: src/cc-sync.c
+msgid "Downloads the subscribed calendars and syncs the CalDAV ones."
+msgstr "下载订阅的日历并同步 CalDAV 日历。"
+
+#: src/cc-sync.c
+#, c-format
+msgid "Could not take the sync lock: %s\n"
+msgstr "无法获取同步锁：%s\n"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] "还有 %d 项"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d"
+msgstr "%-m月%-d日 %A"
+
+#: src/cc-window.c
+#, c-format
+msgid "%s, %d event"
+msgid_plural "%s, %d events"
+msgstr[0] "%s，%d 个日程"
+
+#. TRANSLATORS: a day's heading in the week view (strftime)
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%a %-d"
+msgstr "%-d日 周%a"
+
+#: src/cc-window.c
+#, c-format
+msgid "No events in the next %d day."
+msgid_plural "No events in the next %d days."
+msgstr[0] "未来 %d 天内没有日程。"
+
+#: src/cc-window.c
+msgid "Could not save the list of calendars"
+msgstr "无法保存日历列表"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d, %Y"
+msgstr "%Y年%-m月%-d日 %A"
+
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%b %-d"
+msgstr "%-m月%-d日"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%b %-d, %Y"
+msgstr "%Y年%-m月%-d日"
+
+#. TRANSLATORS: the week view's title: from the first day to the last
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "%s – %s"
+msgstr "%s – %s"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %Y"
+msgstr "%Y年%-m月"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %-d, %Y"
+msgstr "%Y年%-m月%-d日"
+
+#. TRANSLATORS: the agenda's title
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "From %s"
+msgstr "%s起"
+
+#: src/cc-window.c
+msgid "Calendars (iCalendar)"
+msgstr "日历（iCalendar）"
+
+#: src/cc-window.c
+msgid "Import Events"
+msgstr "导入日程"
+
+#: src/cc-window.c
+msgid "_Open"
+msgstr "打开(_O)"
+
+#: src/cc-window.c
+msgid "_Import"
+msgstr "导入(_I)"
+
+#: src/cc-window.c
+msgid "Could not import the events"
+msgstr "无法导入日程"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d event imported."
+msgid_plural "%d events imported."
+msgstr[0] "已导入 %d 个日程。"
+
+#: src/cc-window.c
+msgid "Export a Calendar"
+msgstr "导出日历"
+
+#: src/cc-window.c
+msgid "_Next"
+msgstr "下一步(_N)"
+
+#: src/cc-window.c
+msgid "Could not export the calendar"
+msgstr "无法导出日历"
+
+#: src/cc-window.c
+msgid "_Today"
+msgstr "今天(_T)"
+
+#: src/cc-window.c
+msgid "Previous"
+msgstr "上一个"
+
+#: src/cc-window.c
+msgid "Next"
+msgstr "下一个"
+
+#: src/cc-window.c
+msgid "_Import Events…"
+msgstr "导入日程(_I)…"
+
+#: src/cc-window.c
+msgid "_Export a Calendar…"
+msgstr "导出日历(_E)…"
+
+#: src/cc-window.c
+msgid "_Calendars and Accounts…"
+msgstr "日历和账户(_C)…"
+
+#: src/cc-window.c
+msgid "Menu"
+msgstr "菜单"
+
+#: src/cc-window.c
+msgid "Day"
+msgstr "日"
+
+#: src/cc-window.c
+msgid "Week"
+msgstr "周"
+
+#: src/cc-window.c
+msgid "Month"
+msgstr "月"
+
+#: src/cc-window.c
+msgid "Year"
+msgstr "年"
+
+#: src/cc-window.c
+msgid "Calendars"
+msgstr "日历"

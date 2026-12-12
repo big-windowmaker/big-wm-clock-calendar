@@ -1,0 +1,946 @@
+# Estonian translations for big-wm-clock-calendar package.
+# Copyright (C) 2026 THE big-wm-clock-calendar'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-wm-clock-calendar package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-clock-calendar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"PO-Revision-Date: 2026-12-11 21:51-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: et\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
+#: src/cc-dockapp.c
+msgid "Calendar"
+msgstr "Kalender"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "Events, reminders and CalDAV calendars of the Clock & Calendar dock-app"
+msgstr ""
+"Dokirakenduse Kell ja kalender sündmused, meeldetuletused ja CalDAV-kalendrid"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "agenda;event;reminder;caldav;ics;webcal;"
+msgstr "ajakava;sündmus;meeldetuletus;caldav;ics;webcal;"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
+msgid "New Event"
+msgstr "Uus sündmus"
+
+#: src/cc-accounts.c
+msgid "Could not save the calendars"
+msgstr "Kalendrite salvestamine nurjus"
+
+#: src/cc-accounts.c
+msgid "On this computer only"
+msgstr "Ainult selles arvutis"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Not synced: %s"
+msgstr "Sünkroonimata: %s"
+
+#. TRANSLATORS: when a calendar last synced (strftime)
+#: src/cc-accounts.c
+msgid "%x at %H:%M"
+msgstr "%x kell %H:%M"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Synced on %s"
+msgstr "Sünkroonitud %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "%s. Changes the server replaced are kept in %s"
+msgstr "%s. Muudatused, mille server asendas, on hoiul failis %s"
+
+#: src/cc-accounts.c
+msgid "Synced"
+msgstr "Sünkroonitud"
+
+#: src/cc-accounts.c
+msgid "Not synced yet"
+msgstr "Pole veel sünkroonitud"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Subscription, read-only · %s"
+msgstr "Tellimus, kirjutuskaitstud · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV · %s at %s"
+msgstr "CalDAV · %s serveris %s"
+
+#: src/cc-accounts.c
+msgid "Local calendar"
+msgstr "Kohalik kalender"
+
+#: src/cc-accounts.c src/cc-editor.c src/cc-window.c
+msgid "_Cancel"
+msgstr "Loo_bu"
+
+#: src/cc-accounts.c src/cc-editor.c
+#, c-format
+msgid "Delete “%s”?"
+msgstr "Kas kustutada „%s“?"
+
+#: src/cc-accounts.c
+msgid "Its events go to the trash, where they can be restored from."
+msgstr "Selle sündmused viiakse prügikasti, kust neid saab taastada."
+
+#: src/cc-accounts.c
+msgid ""
+"The copy on this computer goes to the trash; the server keeps its events."
+msgstr ""
+"Selles arvutis olev koopia viiakse prügikasti; sündmused jäävad serverisse "
+"alles."
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Delete"
+msgstr "Ku_stuta"
+
+#: src/cc-accounts.c
+msgid "Could not move the calendar to the trash"
+msgstr "Kalendri viimine prügikasti nurjus"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Color of “%s”"
+msgstr "Kalendri „%s“ värv"
+
+#: src/cc-accounts.c
+msgid "Calendar name"
+msgstr "Kalendri nimi"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Delete “%s”"
+msgstr "Kustuta „%s“"
+
+#: src/cc-accounts.c
+msgid "New Calendar"
+msgstr "Uus kalender"
+
+#: src/cc-accounts.c
+msgid "Subscribe to a Calendar"
+msgstr "Kalendri tellimine"
+
+#: src/cc-accounts.c
+msgid "_Subscribe"
+msgstr "_Telli"
+
+#: src/cc-accounts.c
+msgid "_Address"
+msgstr "_Aadress"
+
+#: src/cc-accounts.c
+msgid "_Name"
+msgstr "_Nimi"
+
+#: src/cc-accounts.c
+msgid "The address is kept in the keyring: it may hold a private key."
+msgstr "Aadressi hoitakse võtmerõngas, sest see võib sisaldada privaatvõtit."
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Calendar subscription “%s”"
+msgstr "Kalendri tellimus „%s“"
+
+#: src/cc-accounts.c
+msgid "Could not keep the address in the keyring"
+msgstr "Aadressi salvestamine võtmerõngasse nurjus"
+
+#: src/cc-accounts.c
+msgid "Choose the calendars to add:"
+msgstr "Vali lisatavad kalendrid:"
+
+#: src/cc-accounts.c
+msgid "No calendars found"
+msgstr "Kalendreid ei leitud"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not reach the calendars: %s"
+msgstr "Kalendritega ei saadud ühendust: %s"
+
+#: src/cc-accounts.c
+msgid "Looking for calendars…"
+msgstr "Kalendrite otsimine…"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV password of %s at %s"
+msgstr "Kasutaja %s CalDAV-parool serveris %s"
+
+#: src/cc-accounts.c
+msgid "Could not keep the password in the keyring"
+msgstr "Parooli salvestamine võtmerõngasse nurjus"
+
+#: src/cc-accounts.c
+msgid "Add a CalDAV Account"
+msgstr "CalDAV-konto lisamine"
+
+#: src/cc-accounts.c
+msgid "_Add"
+msgstr "L_isa"
+
+#: src/cc-accounts.c
+msgid "_Server"
+msgstr "_Server"
+
+#: src/cc-accounts.c
+msgid "_User"
+msgstr "_Kasutaja"
+
+#: src/cc-accounts.c
+msgid "_Password"
+msgstr "_Parool"
+
+#: src/cc-accounts.c
+msgid "_Find Calendars"
+msgstr "_Otsi kalendreid"
+
+#: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "Parooli hoitakse võtmerõngas."
+
+#: src/cc-accounts.c
+msgid "Calendars and Accounts"
+msgstr "Kalendrid ja kontod"
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Close"
+msgstr "Sul_ge"
+
+#: src/cc-accounts.c
+msgid "_New Calendar"
+msgstr "_Uus kalender"
+
+#: src/cc-accounts.c
+msgid "_Subscribe…"
+msgstr "_Telli…"
+
+#: src/cc-accounts.c
+msgid "Add CalDAV _Account…"
+msgstr "Lisa _CalDAV-konto…"
+
+#: src/cc-accounts.c
+msgid "Sync Now"
+msgstr "Sünkrooni kohe"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-face.c
+msgctxt "event"
+msgid "all day"
+msgstr "kogu päev"
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr ""
+"Faili %s ei saanud lugeda; see jäetakse muutmata, kuni seda saab lugeda"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Time and calendar"
+msgstr "Kellaaeg ja kalender"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Calendar and agenda"
+msgstr "Kalender ja ajakava"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-popup.c src/cc-window.c
+msgid "Agenda"
+msgstr "Ajakava"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Complete"
+msgstr "Täielik"
+
+#: src/cc-app.c
+msgid "Could not save the settings"
+msgstr "Sätete salvestamine nurjus"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Clock & Calendar"
+msgstr "Kell ja kalender"
+
+#: src/cc-app.c src/cc-popup.c
+msgid "_Open Calendar"
+msgstr "_Ava kalender"
+
+#: src/cc-app.c
+msgid "_New Event…"
+msgstr "_Uus sündmus…"
+
+#: src/cc-app.c
+msgid "_Layout"
+msgstr "_Paigutus"
+
+#: src/cc-app.c
+msgid "_24-hour clock"
+msgstr "_24-tunnine kell"
+
+#: src/cc-app.c
+msgid "Show _seconds"
+msgstr "Näita _sekundeid"
+
+#: src/cc-app.c
+msgid "_Discreet (hide event titles)"
+msgstr "_Diskreetne (peida sündmuste pealkirjad)"
+
+#: src/cc-app.c
+msgid "_Window Maker Options…"
+msgstr "_Window Makeri valikud…"
+
+#: src/cc-app.c
+msgid "A_bout"
+msgstr "_Teave"
+
+#: src/cc-app.c
+msgid "Create an event"
+msgstr "Loo sündmus"
+
+#: src/cc-calendars.c src/cc-editor.c
+msgid "Personal"
+msgstr "Isiklik"
+
+#: src/cc-dockapp.c
+msgid "Open Calendar"
+msgstr "Ava kalender"
+
+#: src/cc-dockapp.c
+msgid "New Event..."
+msgstr "Uus sündmus..."
+
+#: src/cc-dockapp.c
+msgid "Layout"
+msgstr "Paigutus"
+
+#: src/cc-dockapp.c
+msgid "24-hour clock"
+msgstr "24-tunnine kell"
+
+#: src/cc-dockapp.c
+msgid "Show seconds"
+msgstr "Näita sekundeid"
+
+#: src/cc-dockapp.c
+msgid "Discreet (hide event titles)"
+msgstr "Diskreetne (peida sündmuste pealkirjad)"
+
+#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
+#: src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "Sündmus"
+
+#. TRANSLATORS: a date on the editor's buttons (strftime)
+#: src/cc-editor.c
+msgctxt "editor"
+msgid "%a, %b %-d, %Y"
+msgstr "%a, %-d. %b %Y"
+
+#: src/cc-editor.c
+msgid "Type the time as 14:30 (or 2:30 pm)."
+msgstr "Sisesta kellaaeg kujul 14:30 (või 2:30 pm)."
+
+#: src/cc-editor.c
+msgid "The event ends before it starts."
+msgstr "Sündmus lõpeb enne, kui see algab."
+
+#: src/cc-editor.c
+msgid "The repetition ends before the event starts."
+msgstr "Kordumine lõpeb enne sündmuse algust."
+
+#: src/cc-editor.c
+msgid ""
+"The event repeats. The change can be only for this day, or for every "
+"repetition."
+msgstr ""
+"Sündmus kordub. Muudatus võib kehtida ainult selle päeva või kõigi korduste "
+"kohta."
+
+#: src/cc-editor.c
+msgid "Change this event?"
+msgstr "Kas muuta seda sündmust?"
+
+#: src/cc-editor.c
+msgid "Only _This Day"
+msgstr "Ainult _see päev"
+
+#: src/cc-editor.c
+msgid "_Every Repetition"
+msgstr "_Kõik kordused"
+
+#: src/cc-editor.c
+msgid "Could not save the event"
+msgstr "Sündmuse salvestamine nurjus"
+
+#: src/cc-editor.c
+msgid "Delete this event?"
+msgstr "Kas kustutada see sündmus?"
+
+#: src/cc-editor.c
+msgid "Delete Only _This Day"
+msgstr "Kustuta ainult _see päev"
+
+#: src/cc-editor.c
+msgid "Delete _Every Repetition"
+msgstr "Kustuta _kõik kordused"
+
+#: src/cc-editor.c
+msgid "Could not delete the event"
+msgstr "Sündmuse kustutamine nurjus"
+
+#: src/cc-editor.c
+msgid "None"
+msgstr "Puudub"
+
+#: src/cc-editor.c
+msgid "At the start"
+msgstr "Alguses"
+
+#: src/cc-editor.c
+msgid "5 minutes before"
+msgstr "5 minutit enne"
+
+#: src/cc-editor.c
+msgid "10 minutes before"
+msgstr "10 minutit enne"
+
+#: src/cc-editor.c
+msgid "15 minutes before"
+msgstr "15 minutit enne"
+
+#: src/cc-editor.c
+msgid "30 minutes before"
+msgstr "30 minutit enne"
+
+#: src/cc-editor.c
+msgid "1 hour before"
+msgstr "1 tund enne"
+
+#: src/cc-editor.c
+msgid "1 day before"
+msgstr "1 päev enne"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%u reminder)"
+msgid_plural "As it is (%u reminders)"
+msgstr[0] "Muutmata (%u meeldetuletus)"
+msgstr[1] "Muutmata (%u meeldetuletust)"
+
+#: src/cc-editor.c
+msgid "Event"
+msgstr "Sündmus"
+
+#: src/cc-editor.c
+msgid "Edit Event"
+msgstr "Sündmuse muutmine"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Save"
+msgstr "Salves_ta"
+
+#: src/cc-editor.c
+msgid "What is it?"
+msgstr "Mis see on?"
+
+#: src/cc-editor.c
+msgid "T_itle"
+msgstr "_Pealkiri"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "Ca_lendar"
+msgstr "Kal_ender"
+
+#: src/cc-editor.c
+msgid "_All day"
+msgstr "_Kogu päev"
+
+#: src/cc-editor.c
+msgid "S_tarts"
+msgstr "_Algus"
+
+#: src/cc-editor.c
+msgid "_Ends"
+msgstr "L_õpp"
+
+#: src/cc-editor.c
+msgid "Does not repeat"
+msgstr "Ei kordu"
+
+#: src/cc-editor.c
+msgid "Every day"
+msgstr "Iga päev"
+
+#: src/cc-editor.c
+msgid "Every week"
+msgstr "Iga nädal"
+
+#: src/cc-editor.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "Igal tööpäeval (esmaspäevast reedeni)"
+
+#: src/cc-editor.c
+msgid "Every month"
+msgstr "Iga kuu"
+
+#: src/cc-editor.c
+msgid "Every year"
+msgstr "Iga aasta"
+
+#: src/cc-editor.c
+msgid "_Repeats"
+msgstr "Ko_rdumine"
+
+#: src/cc-editor.c
+msgid "Forever"
+msgstr "Lõputult"
+
+#: src/cc-editor.c
+msgid "Until"
+msgstr "Kuupäevani"
+
+#: src/cc-editor.c
+msgid "A number of times"
+msgstr "Teatud arv kordi"
+
+#: src/cc-editor.c
+msgid "Repetition e_nds"
+msgstr "Kordumise _lõpp"
+
+#: src/cc-editor.c
+msgid "Re_minder"
+msgstr "_Meeldetuletus"
+
+#: src/cc-editor.c
+msgid "_Place"
+msgstr "K_oht"
+
+#: src/cc-editor.c
+msgid "Lin_k"
+msgstr "L_ink"
+
+#: src/cc-editor.c
+msgid "N_otes"
+msgstr "M_ärkmed"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%s)"
+msgstr "Muutmata (%s)"
+
+#: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "See kalender on tellimus: selle sündmusi saab ainult lugeda."
+
+#: src/cc-face.c
+msgctxt "countdown"
+msgid "now"
+msgstr "praegu"
+
+#. TRANSLATORS: time until an event, on a 56 px face: keep it short
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d min"
+msgstr "%d min pärast"
+
+#. TRANSLATORS: time until an event in hours and minutes, eg. "in 1 h 05"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d h %02d"
+msgstr "%d h %02d pärast"
+
+#. TRANSLATORS: an event in progress: the time it ends
+#: src/cc-face.c
+#, c-format
+msgctxt "event"
+msgid "to %s"
+msgstr "kuni %s"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "no events"
+msgstr "sündmusi pole"
+
+#. TRANSLATORS: more events today after the one shown
+#: src/cc-face.c
+#, c-format
+msgid "+%d event"
+msgid_plural "+%d events"
+msgstr[0] "+%d sündmus"
+msgstr[1] "+%d sündmust"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "NOW"
+msgstr "PRAEGU"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "AGENDA"
+msgstr "AJAKAVA"
+
+#: src/cc-popup.c
+#, c-format
+msgid "%d more…"
+msgid_plural "%d more…"
+msgstr[0] "veel %d…"
+msgstr[1] "veel %d…"
+
+#. TRANSLATORS: the date under the weekday in the popup (strftime)
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "%B %-d, %Y"
+msgstr "%-d. %B %Y"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Now"
+msgstr "Praegu"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Later today"
+msgstr "Hiljem täna"
+
+#: src/cc-popup.c
+msgid "Nothing more today"
+msgstr "Täna rohkem midagi pole"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Tomorrow"
+msgstr "Homme"
+
+#: src/cc-popup.c
+msgid "No events"
+msgstr "Sündmusi pole"
+
+#: src/cc-popup.c src/cc-window.c
+msgid "_New Event"
+msgstr "_Uus sündmus"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr "%s: pole iCalendar-fail"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr "%s: pole kalendri nimi"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr "%s: mõnda rida ei saanud lugeda; kalender on kirjutuskaitstud"
+
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr ""
+"Failis %s on ridu, mida see programm lugeda ei oska; see jäetakse muutmata"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr "%s: sündmust enam pole"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr "%s: mõnda rida ei saanud lugeda ja need jäeti välja"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr "%s: sellist kalendrit pole"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the answer is over %d MiB"
+msgstr "%s: vastus on üle %d MiB"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: not a web address"
+msgstr "%s: pole veebiaadress"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr "%s: parool saadetakse teise arvutisse ainult https kaudu"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the server answered %u %s"
+msgstr "%s: server vastas %u %s"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
+msgstr "%s: teises serveris, jäeti välja\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: no calendar of events there"
+msgstr "%s: seal pole sündmuste kalendrit"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The address of “%s” is not in the keyring"
+msgstr "Kalendri „%s“ aadressi pole võtmerõngas"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: outside the calendar, left alone\n"
+msgstr "%s: väljaspool kalendrit, jäeti puutumata\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr "%s: sündmus, mida see kalender lugeda ei oska, jäeti muutmata\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” moved to another server (%s)"
+msgstr "„%s“ kolis teise serverisse (%s)"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] "Serveris olevat %u sündmust ei saanud lugeda"
+msgstr[1] "Serveris olevat %u sündmust ei saanud lugeda"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: %s; starting over\n"
+msgstr "%s: %s; alustatakse otsast peale\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The password of %s is not in the keyring"
+msgstr "Kasutaja %s parooli pole võtmerõngas"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” has no address"
+msgstr "Kalendril „%s“ pole aadressi"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: changes made here and on the server; yours are kept in %s\n"
+msgstr ""
+"%s: muudatusi tehti nii siin kui ka serveris; sinu omad on hoiul failis %s\n"
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
+msgstr "Ainult kalendrid, mille värskendusintervall on möödunud"
+
+#: src/cc-sync.c
+msgid "List the calendars of a CalDAV account (password on standard input)"
+msgstr "Loetle CalDAV-konto kalendrid (parool standardsisendist)"
+
+#: src/cc-sync.c
+msgid "ADDRESS"
+msgstr "AADRESS"
+
+#: src/cc-sync.c
+msgid "The account's user name"
+msgstr "Konto kasutajanimi"
+
+#: src/cc-sync.c
+msgid "NAME"
+msgstr "NIMI"
+
+#: src/cc-sync.c
+msgid "[CALENDAR…]"
+msgstr "[KALENDER…]"
+
+#: src/cc-sync.c
+msgid "Downloads the subscribed calendars and syncs the CalDAV ones."
+msgstr "Laadib alla tellitud kalendrid ja sünkroonib CalDAV-kalendrid."
+
+#: src/cc-sync.c
+#, c-format
+msgid "Could not take the sync lock: %s\n"
+msgstr "Sünkroonimisluku võtmine nurjus: %s\n"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] "veel %d"
+msgstr[1] "veel %d"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d"
+msgstr "%A, %-d. %B"
+
+#: src/cc-window.c
+#, c-format
+msgid "%s, %d event"
+msgid_plural "%s, %d events"
+msgstr[0] "%s, %d sündmus"
+msgstr[1] "%s, %d sündmust"
+
+#. TRANSLATORS: a day's heading in the week view (strftime)
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%a %-d"
+msgstr "%a %-d."
+
+#: src/cc-window.c
+#, c-format
+msgid "No events in the next %d day."
+msgid_plural "No events in the next %d days."
+msgstr[0] "Järgmise %d päeva jooksul sündmusi pole."
+msgstr[1] "Järgmise %d päeva jooksul sündmusi pole."
+
+#: src/cc-window.c
+msgid "Could not save the list of calendars"
+msgstr "Kalendrite loendi salvestamine nurjus"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d, %Y"
+msgstr "%A, %-d. %B %Y"
+
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%b %-d"
+msgstr "%-d. %b"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%b %-d, %Y"
+msgstr "%-d. %b %Y"
+
+#. TRANSLATORS: the week view's title: from the first day to the last
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "%s – %s"
+msgstr "%s – %s"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %Y"
+msgstr "%B %Y"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %-d, %Y"
+msgstr "%-d. %B %Y"
+
+#. TRANSLATORS: the agenda's title
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "From %s"
+msgstr "Alates %s"
+
+#: src/cc-window.c
+msgid "Calendars (iCalendar)"
+msgstr "Kalendrid (iCalendar)"
+
+#: src/cc-window.c
+msgid "Import Events"
+msgstr "Sündmuste importimine"
+
+#: src/cc-window.c
+msgid "_Open"
+msgstr "_Ava"
+
+#: src/cc-window.c
+msgid "_Import"
+msgstr "_Impordi"
+
+#: src/cc-window.c
+msgid "Could not import the events"
+msgstr "Sündmuste importimine nurjus"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d event imported."
+msgid_plural "%d events imported."
+msgstr[0] "Imporditi %d sündmus."
+msgstr[1] "Imporditi %d sündmust."
+
+#: src/cc-window.c
+msgid "Export a Calendar"
+msgstr "Kalendri eksportimine"
+
+#: src/cc-window.c
+msgid "_Next"
+msgstr "_Järgmine"
+
+#: src/cc-window.c
+msgid "Could not export the calendar"
+msgstr "Kalendri eksportimine nurjus"
+
+#: src/cc-window.c
+msgid "_Today"
+msgstr "_Täna"
+
+#: src/cc-window.c
+msgid "Previous"
+msgstr "Eelmine"
+
+#: src/cc-window.c
+msgid "Next"
+msgstr "Järgmine"
+
+#: src/cc-window.c
+msgid "_Import Events…"
+msgstr "_Impordi sündmusi…"
+
+#: src/cc-window.c
+msgid "_Export a Calendar…"
+msgstr "_Ekspordi kalender…"
+
+#: src/cc-window.c
+msgid "_Calendars and Accounts…"
+msgstr "_Kalendrid ja kontod…"
+
+#: src/cc-window.c
+msgid "Menu"
+msgstr "Menüü"
+
+#: src/cc-window.c
+msgid "Day"
+msgstr "Päev"
+
+#: src/cc-window.c
+msgid "Week"
+msgstr "Nädal"
+
+#: src/cc-window.c
+msgid "Month"
+msgstr "Kuu"
+
+#: src/cc-window.c
+msgid "Year"
+msgstr "Aasta"
+
+#: src/cc-window.c
+msgid "Calendars"
+msgstr "Kalendrid"
