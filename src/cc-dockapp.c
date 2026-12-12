@@ -18,6 +18,7 @@
 #include <glib-unix.h>
 #include <glib/gi18n.h>
 #include <locale.h>
+#include <malloc.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/timerfd.h>
@@ -65,7 +66,7 @@ typedef struct {
     gboolean dark;
     GFileMonitor *theme_monitor;
 
-    CcStore *store;
+    char *calendars_dir;
     GFileMonitor *store_monitor;
     GPtrArray *calendars; /* names, colors and which are shown */
     char *calendars_path;
@@ -239,7 +240,14 @@ refresh_events(Clock *c, GDateTime *now)
     g_clear_pointer(&c->events_day, g_date_time_unref);
     c->events_day = cc_day_start(now);
     GDateTime *to = g_date_time_add_days(c->events_day, HORIZON_DAYS);
-    c->events = cc_store_events(c->store, c->events_day, to, cc_calendars_visible, c->calendars);
+    /* parsed only for this: a calendar holds about ten times its file in
+     * memory, and the files are read again on any change anyway; glibc
+     * keeps what is freed until malloc_trim hands it back */
+    CcStore *store = cc_store_new(c->calendars_dir);
+    cc_store_load_all(store);
+    c->events = cc_store_events(store, c->events_day, to, cc_calendars_visible, c->calendars);
+    cc_store_free(store);
+    malloc_trim(0);
     g_date_time_unref(to);
 }
 
@@ -247,7 +255,7 @@ static void
 load_calendars(Clock *c)
 {
     GError *err = NULL;
-    GPtrArray *list = cc_calendars_load(c->calendars_path, cc_store_dir(c->store), &err);
+    GPtrArray *list = cc_calendars_load(c->calendars_path, c->calendars_dir, &err);
     if (!list) {
         g_warning("%s: %s", c->calendars_path, err->message); /* the last list read stays */
         g_error_free(err);
@@ -318,15 +326,10 @@ schedule_sync(Clock *c)
 }
 
 static gboolean
-reload_store(gpointer data)
+reload_events(gpointer data)
 {
     Clock *c = data;
     c->reload_id = 0;
-    char *dir = g_strdup(cc_store_dir(c->store));
-    cc_store_free(c->store);
-    c->store = cc_store_new(dir);
-    cc_store_load_all(c->store);
-    g_free(dir);
     load_calendars(c);
     schedule_sync(c);
     g_clear_pointer(&c->events_day, g_date_time_unref); /* tick() refreshes */
@@ -341,7 +344,7 @@ on_store_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent e, Clock
         return;
     if (c->reload_id)
         g_source_remove(c->reload_id);
-    c->reload_id = g_timeout_add(RELOAD_MS, reload_store, c);
+    c->reload_id = g_timeout_add(RELOAD_MS, reload_events, c);
 }
 
 /* ---- reminders ------------------------------------------------------------- */
@@ -929,12 +932,9 @@ main(int argc, char **argv)
         wlm_write(c);
     }
 
-    char *calendars = cc_calendars_dir();
-    g_mkdir_with_parents(calendars, 0700);
-    c->store = cc_store_new(calendars);
-    cc_store_load_all(c->store);
-    c->store_monitor = watch(calendars, TRUE, G_CALLBACK(on_store_changed), c);
-    g_free(calendars);
+    c->calendars_dir = cc_calendars_dir();
+    g_mkdir_with_parents(c->calendars_dir, 0700);
+    c->store_monitor = watch(c->calendars_dir, TRUE, G_CALLBACK(on_store_changed), c);
     c->calendars_path = cc_calendars_path();
     load_calendars(c);
     schedule_sync(c);
