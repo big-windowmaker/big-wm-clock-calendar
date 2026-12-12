@@ -104,9 +104,15 @@ test_refused(void)
         g_assert_nonnull(err);
         g_clear_error(&err);
     }
-    /* a response without an href names nothing: left out */
+    /* an empty 207: GBytes holds NULL for no bytes */
     GError *err = NULL;
-    GPtrArray *a = cc_dav_parse(MS("<d:response><d:propstat/></d:response>"), -1, &err);
+    GPtrArray *a = cc_dav_parse(NULL, 0, &err);
+    g_assert_null(a);
+    g_assert_nonnull(err);
+    g_clear_error(&err);
+
+    /* a response without an href names nothing: left out */
+    a = cc_dav_parse(MS("<d:response><d:propstat/></d:response>"), -1, &err);
     g_assert_no_error(err);
     g_assert_cmpuint(a->len, ==, 0);
     g_ptr_array_unref(a);

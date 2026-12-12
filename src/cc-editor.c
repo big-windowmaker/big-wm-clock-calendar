@@ -287,6 +287,11 @@ save(Editor *ed)
                                                            : cc_rule_build(&old_rule, ed->old->all_day);
         gboolean rule_changed = g_strcmp0(d->rrule, before) != 0;
         g_free(before);
+        /* untouched: the rule as written (its UNTIL time, WKST and the rest) */
+        if (!rule_changed) {
+            g_free(d->rrule);
+            d->rrule = g_strdup(ed->old_rule);
+        }
         gboolean moved = !g_str_equal(cal, ed->old->calendar);
         if (ed->old->rid && !rule_changed) {
             int r = ask_scope(ed, _("Change this event?"), _("Only _This Day"), _("_Every Repetition"));

@@ -1,8 +1,6 @@
 # Changelog
 
-Uma seção por versão; datas no fuso de Brasília.
-
-## 0.1.0 — sem data
+## 0.1.0
 
 - Primeira versão: o dock-app de 64 px com cinco layouts (relógio, dia,
   agenda, completo e calendário), agenda ao parar o ponteiro, lembretes

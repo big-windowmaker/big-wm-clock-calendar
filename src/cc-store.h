@@ -24,6 +24,8 @@ CcStore *cc_store_new(const char *dir);
 void cc_store_free(CcStore *store);
 const char *cc_store_dir(CcStore *store);
 char *cc_store_path(CcStore *store, const char *calendar);
+/* A calendar id is a file name: ASCII letters, digits, - and _, up to 64. */
+gboolean cc_store_id_valid(const char *id);
 
 /* (Re)reads a calendar's file; a missing file is an empty calendar. */
 gboolean cc_store_load(CcStore *store, const char *calendar, GError **error);

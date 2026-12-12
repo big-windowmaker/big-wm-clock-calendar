@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 20:27-0300\n"
+"POT-Creation-Date: 2026-12-11 21:27-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -629,7 +629,7 @@ msgstr ""
 msgid "_New Event"
 msgstr ""
 
-#: src/cc-store.c src/cc-sync.c
+#: src/cc-store.c
 #, c-format
 msgid "%s: not an iCalendar file"
 msgstr ""
@@ -644,7 +644,7 @@ msgstr ""
 msgid "%s: some lines could not be read; the calendar is read-only"
 msgstr ""
 
-#: src/cc-store.c
+#: src/cc-store.c src/cc-sync.c
 #, c-format
 msgid "%s has lines this program cannot read; it is left unchanged"
 msgstr ""
@@ -692,11 +692,6 @@ msgstr ""
 #: src/cc-sync.c
 #, c-format
 msgid "%s: no calendar of events there"
-msgstr ""
-
-#: src/cc-sync.c
-#, c-format
-msgid "%s: some lines could not be read and were left out\n"
 msgstr ""
 
 #: src/cc-sync.c

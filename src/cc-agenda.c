@@ -17,6 +17,17 @@ cc_same_day(GDateTime *a, GDateTime *b)
            g_date_time_get_day_of_year(a) == g_date_time_get_day_of_year(b);
 }
 
+gboolean
+cc_event_on_day(const CcEvent *e, GDateTime *day)
+{
+    GDateTime *next = g_date_time_add_days(day, 1);
+    gboolean on = g_date_time_compare(e->start, next) < 0 &&
+                  (g_date_time_compare(e->end, day) > 0 ||
+                   (g_date_time_equal(e->start, e->end) && g_date_time_compare(e->start, day) >= 0));
+    g_date_time_unref(next);
+    return on;
+}
+
 const CcEvent *
 cc_agenda_focus(GPtrArray *today, GDateTime *now, int *more)
 {

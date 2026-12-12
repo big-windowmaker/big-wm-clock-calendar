@@ -79,17 +79,6 @@ today(void)
     return d;
 }
 
-/* Does the occurrence cover any part of the day? */
-static gboolean
-on_day(const CcEvent *e, GDateTime *day)
-{
-    GDateTime *next = g_date_time_add_days(day, 1);
-    gboolean on = g_date_time_compare(e->start, next) < 0 &&
-                  (g_date_time_compare(e->end, day) > 0 ||
-                   (g_date_time_equal(e->start, e->end) && g_date_time_compare(e->start, day) >= 0));
-    g_date_time_unref(next);
-    return on;
-}
 
 static void
 select_day(CcWindow *w, GDateTime *day)
@@ -113,7 +102,7 @@ mark_calendar(CcWindow *w, GtkCalendar *cal, int year, int month)
     for (int n = 1; n <= days; n++) {
         GDateTime *d = g_date_time_new_local(year, month, n, 0, 0, 0);
         for (guint i = 0; i < events->len; i++) {
-            if (on_day(events->pdata[i], d)) {
+            if (cc_event_on_day(events->pdata[i], d)) {
                 gtk_calendar_mark_day(cal, n);
                 break;
             }
@@ -202,7 +191,7 @@ fill_month(CcWindow *w)
         int count = 0, shown = 0;
         for (guint k = 0; k < w->events->len; k++) {
             CcEvent *e = w->events->pdata[k];
-            if (!on_day(e, d))
+            if (!cc_event_on_day(e, d))
                 continue;
             count++;
             if (shown == MONTH_LINES)
@@ -299,7 +288,7 @@ layout_blocks(Grid *g, int width)
         GPtrArray *mine = g_ptr_array_new();
         for (guint i = 0; i < g->events->len; i++) {
             CcEvent *e = g->events->pdata[i];
-            if (!e->all_day && on_day(e, day))
+            if (!e->all_day && cc_event_on_day(e, day))
                 g_ptr_array_add(mine, e);
         }
         g_ptr_array_sort(mine, by_start);
@@ -544,7 +533,8 @@ fill_week(Grid *g, GDateTime *selected)
     GDateTime *end = g_date_time_add_days(g->first, days), *now = today();
     g_clear_pointer(&g->events, g_ptr_array_unref);
     g->events = cc_app_events(w->app, g->first, end);
-    g->laid_width = 0;
+    /* the blocks point into the old events: laid out again at the next draw */
+    g_clear_pointer(&g->blocks, g_array_unref);
     cc_clear(g->heads);
     cc_clear(g->all_day);
     GtkWidget *pad = gtk_label_new(NULL);
@@ -573,7 +563,7 @@ fill_week(Grid *g, GDateTime *selected)
         gtk_widget_set_hexpand(col, TRUE);
         for (guint i = 0; i < g->events->len; i++) {
             CcEvent *e = g->events->pdata[i];
-            if (!e->all_day || !on_day(e, d))
+            if (!e->all_day || !cc_event_on_day(e, d))
                 continue;
             char *dot = cc_app_dot(w->app, e->calendar), *title = event_title(e), *esc = g_markup_escape_text(title, -1);
             char *markup = g_strconcat(dot, " ", esc, NULL);

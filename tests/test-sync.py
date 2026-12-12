@@ -28,6 +28,7 @@ SYNC = sys.argv.pop(1)
 
 HOME = "/dav/home/"
 CAL = HOME + "cal/"
+OLD = HOME + "old/"  # where the calendar was: redirected to CAL
 TASKS = HOME + "tasks/"
 
 
@@ -66,6 +67,9 @@ class Server(http.server.ThreadingHTTPServer):
         self.untagged = False  # PUT answered without an ETag (RFC 4791 5.3.4)
         self.foreign = []  # hrefs the collection lists outside itself
         self.calendar_href = CAL  # the calendar as the home lists it
+        self.refuse_put = False  # every PUT with If-Match answered 412
+        self.put_elsewhere = None  # address a PUT is redirected to
+        self.on_report = None  # called before a REPORT is answered
 
     def put(self, path, text):
         self.items[path] = (f'"{sha1(text.encode()).hexdigest()[:12]}"', text)
@@ -116,7 +120,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def moved(self):
+        if not self.path.startswith(OLD):
+            return False
+        self.body()
+        self.send(308, headers=[("Location", CAL + self.path[len(OLD) :])])
+        return True
+
     def allowed(self):
+        if self.moved():
+            return False
         auth = self.server.auth
         if (
             auth
@@ -166,6 +179,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_REPORT(self):
         if not self.allowed():
             return
+        if self.server.on_report:
+            self.server.on_report()
         body = ""
         for href in re.findall(r"<d:href>(.*?)</d:href>", self.body()):
             path = unescape(href)
@@ -198,7 +213,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not self.allowed():
             return
         text = self.body()
+        if self.server.put_elsewhere and self.path.startswith(CAL):
+            location = self.server.put_elsewhere + self.path[len(CAL) :]
+            self.send(307, headers=[("Location", location)])
+            return
         have = self.server.items.get(self.path)
+        if self.server.refuse_put and self.headers.get("If-Match"):
+            self.send(412)
+            return
         if (self.headers.get("If-None-Match") == "*" and have) or (
             self.headers.get("If-Match")
             and (not have or have[0] != self.headers["If-Match"])
@@ -245,6 +267,7 @@ class Base(unittest.TestCase):
         self.calendars = self.dir / "data" / "big-wm-clock-calendar" / "calendars"
         self.local = self.calendars / "work.ics"
         self.conflicts = self.dir / "state" / "big-wm-clock-calendar" / "conflicts"
+        self.state = self.dir / "state" / "big-wm-clock-calendar" / "sync" / "work.ini"
         (self.dir / "config" / "big-wm").mkdir(parents=True)
         (self.dir / "run").mkdir(mode=0o700)
 
@@ -411,6 +434,75 @@ class SyncTest(Base):
         self.sync()
         self.assertEqual(self.read_local(), {"a": "A2"})
 
+    def test_collection_moved(self):
+        """Guards: persisted data: events of a calendar that moved are fetched, sent and kept."""
+        self.server.put(CAL + "a.ics", calendar(event("a", "A1")))
+        self.configure(
+            f"[Calendar work]\nName=Work\nKind=caldav\nUrl={self.server.base}{OLD}\n"
+        )
+        self.sync()
+        self.assertEqual(self.read_local(), {"a": "A1"})
+        self.edit_local(
+            lambda t: t.replace("END:VCALENDAR", event("b", "B1") + "END:VCALENDAR")
+        )
+        self.sync()
+        self.assertEqual(self.on_server(), {"a.ics": "A1", "b.ics": "B1"})
+        self.sync()
+        self.assertEqual(self.read_local(), {"a": "A1", "b": "B1"})
+
+    def test_put_refused(self):
+        """Guards: persisted data: an edit the server keeps refusing ends as a conflict copy."""
+        self.server.put(CAL + "a.ics", calendar(event("a", "A1")))
+        self.caldav()
+        self.sync()
+        self.server.refuse_put = True
+        self.edit_local(lambda t: t.replace("SUMMARY:A1", "SUMMARY:A2"))
+        self.sync()
+        self.sync()
+        self.assertEqual(self.read_local(), {"a": "A1"})
+        (copy,) = self.conflicts.iterdir()
+        self.assertEqual(summaries(copy.read_text(encoding="utf-8")), {"a": "A2"})
+
+    def test_put_redirected_elsewhere(self):
+        """Guards: security refusal: a PUT is never sent on to another server."""
+        self.server.put(CAL + "a.ics", calendar(event("a", "A1")))
+        self.caldav()
+        self.sync()
+        port = self.server.server_address[1]
+        self.server.put_elsewhere = f"http://localhost:{port}/elsewhere/"
+        self.edit_local(lambda t: t.replace("SUMMARY:A1", "SUMMARY:A2"))
+        p = self.sync(ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("307", p.stderr)
+        self.assertNotIn(
+            "PUT", [m for m, path in self.server.log if path.startswith("/elsewhere/")]
+        )
+        self.assertEqual(self.on_server(), {"a.ics": "A1"})
+
+    def test_damaged_lines(self):
+        """Guards: persisted data: an event with lines libical cannot read is never sent back stripped."""
+        text = calendar(event("a", "A1")).replace(
+            "SUMMARY:A1", "SUMMARY:A1\r\nCREATED:garbage"
+        )
+        self.server.put(CAL + "a.ics", text)
+        self.caldav()
+        p = self.sync(ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("could not be read", p.stderr)
+        self.assertEqual(self.methods(), ["PROPFIND", "REPORT"])
+        self.assertEqual(self.server.items[CAL + "a.ics"][1], text)
+        # a failed run is due again
+        self.assertNotIn("Synced", self.state.read_text(encoding="utf-8"))
+
+    def test_deleted_during_sync(self):
+        """Guards: persisted data: a calendar deleted while a run has it does not come back."""
+        self.server.put(CAL + "a.ics", calendar(event("a", "A1")))
+        self.caldav()
+        self.server.on_report = lambda: self.configure("")
+        self.sync()
+        self.assertFalse(self.local.exists())
+        self.assertFalse(self.state.exists())
+
     def test_discovery(self):
         self.server.auth = "ana:secret"
         p = self.sync(
@@ -445,6 +537,35 @@ class SyncTest(Base):
         self.assertEqual(p.returncode, 1)
         self.assertEqual(p.stdout, "")
         self.assertIn("another server", p.stderr)
+
+
+class Proxy(http.server.ThreadingHTTPServer):
+    """A proxy that asks every request for a password and keeps what it gets."""
+
+    def __init__(self):
+        super().__init__(("127.0.0.1", 0), ProxyHandler)
+        self.got = []  # Proxy-Authorization of each request, or None
+
+
+class ProxyHandler(http.server.BaseHTTPRequestHandler):
+    server: Proxy
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *args):
+        pass
+
+    def handle_one_request(self):
+        self.raw_requestline = self.rfile.readline(65537)
+        if not self.raw_requestline or not self.parse_request():
+            self.close_connection = True
+            return
+        self.server.got.append(self.headers.get("Proxy-Authorization"))
+        n = int(self.headers.get("Content-Length") or 0)
+        self.rfile.read(n)
+        self.send_response(407)
+        self.send_header("Proxy-Authenticate", 'Basic realm="proxy"')
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
 
 def stop(process):
@@ -546,6 +667,22 @@ class KeyringTest(Base):
         self.store("secret", kind="caldav", server=self.server.base, user="ana")
         self.sync()
         self.assertEqual(self.read_local(), {"a": "A"})
+
+    def test_proxy_gets_no_password(self):
+        """Guards: security refusal: the account's password never goes to a proxy that asks for one."""
+        proxy = Proxy()
+        threading.Thread(target=proxy.serve_forever, daemon=True).start()
+        self.addCleanup(proxy.server_close)
+        self.addCleanup(proxy.shutdown)
+        address = f"http://127.0.0.1:{proxy.server_address[1]}"
+        self.env.update(http_proxy=address, https_proxy=address, no_proxy="")
+        self.server.auth = "ana:secret"
+        self.caldav(user="ana")
+        self.store("secret", kind="caldav", server=self.server.base, user="ana")
+        p = self.sync(ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertTrue(proxy.got, "the sync did not go through the proxy")
+        self.assertEqual(set(proxy.got), {None})
 
     def test_subscription(self):
         self.server.feed = ('"f1"', calendar(event("h", "Holiday", "20261225")))

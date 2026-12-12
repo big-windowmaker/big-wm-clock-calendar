@@ -125,7 +125,9 @@ cc_dav_parse(const char *xml, gssize length, GError **error)
         .text = g_string_new(NULL),
     };
     GMarkupParseContext *ctx = g_markup_parse_context_new(&parser, G_MARKUP_TREAT_CDATA_AS_TEXT, &p, NULL);
-    gboolean ok = g_markup_parse_context_parse(ctx, xml, length, error) && g_markup_parse_context_end_parse(ctx, error);
+    /* GBytes holds NULL for an empty body; the parser then reports an empty document */
+    gboolean ok = g_markup_parse_context_parse(ctx, xml ? xml : "", length, error) &&
+                  g_markup_parse_context_end_parse(ctx, error);
     g_markup_parse_context_free(ctx);
     if (p.response)
         cc_dav_response_free(p.response);

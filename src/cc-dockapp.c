@@ -41,10 +41,11 @@
 #define RELOAD_MS 400
 #define NOTIFIED_KEEP (2 * 24 * 3600)
 #define FIRST_SYNC_S 60 /* after login, once the network is up */
+#define RETRY_SYNC_S 300 /* after a failed run (no network, a server down) */
 
 /* The titles of wlmaker's menu of the dock-app (Dockapps.d/big-wm-clock-calendar.plist,
  * TextDomain big-wm-clock-calendar): listed here so xgettext puts them in the catalog. */
-const char *const cc_wlmaker_titles[] = {
+static const char *const wlmaker_titles[] G_GNUC_UNUSED = {
     N_("Open Calendar"), N_("New Event..."),  N_("Layout"),        N_("Calendar"),
     N_("Time and calendar"), N_("Calendar and agenda"), N_("Agenda"), N_("Complete"),
     N_("24-hour clock"), N_("Show seconds"), N_("Discreet (hide event titles)"), NULL,
@@ -136,16 +137,9 @@ today_events(Clock *c, GDateTime *now)
 {
     GPtrArray *today = g_ptr_array_new();
     GDateTime *midnight = cc_day_start(now);
-    GDateTime *tomorrow = g_date_time_add_days(midnight, 1);
-    for (guint i = 0; c->events && i < c->events->len; i++) {
-        CcEvent *e = c->events->pdata[i];
-        if (g_date_time_compare(e->start, tomorrow) >= 0)
-            break;
-        if (g_date_time_compare(e->end, midnight) > 0 ||
-            (g_date_time_equal(e->start, e->end) && g_date_time_compare(e->start, midnight) >= 0))
-            g_ptr_array_add(today, e);
-    }
-    g_date_time_unref(tomorrow);
+    for (guint i = 0; c->events && i < c->events->len; i++)
+        if (cc_event_on_day(c->events->pdata[i], midnight))
+            g_ptr_array_add(today, c->events->pdata[i]);
     g_date_time_unref(midnight);
     return today;
 }
@@ -260,12 +254,18 @@ load_calendars(Clock *c)
 
 static void schedule_sync(Clock *c);
 
+static gboolean on_sync_timer(gpointer data);
+
 static void
 on_sync_exit(GPid pid, int status, gpointer data)
 {
     Clock *c = data;
     g_spawn_close_pid(pid);
     c->sync_pid = 0;
+    if (!g_spawn_check_wait_status(status, NULL) && c->sync_minutes * 60 > RETRY_SYNC_S) {
+        g_clear_handle_id(&c->sync_id, g_source_remove);
+        c->sync_id = g_timeout_add_seconds(RETRY_SYNC_S, on_sync_timer, c);
+    }
 }
 
 static gboolean

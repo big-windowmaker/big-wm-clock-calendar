@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "cc-calendars.h"
+#include "cc-store.h"
 
 #include <errno.h>
 #include <glib/gi18n.h>
@@ -14,12 +15,6 @@ char *
 cc_calendars_path(void)
 {
     return g_build_filename(g_get_user_config_dir(), "big-wm", "calendars.conf", NULL);
-}
-
-const char *
-cc_kind_name(CcKind kind)
-{
-    return kind_names[kind];
 }
 
 void
@@ -66,18 +61,6 @@ calendar_new(GPtrArray *list, const char *id, const char *name)
     return c;
 }
 
-/* Ids are file names: what cc-store accepts, kept to a portable subset. */
-static gboolean
-valid_id(const char *id)
-{
-    if (!*id || strlen(id) > 64)
-        return FALSE;
-    for (const char *p = id; *p; p++)
-        if (!g_ascii_isalnum(*p) && *p != '-' && *p != '_')
-            return FALSE;
-    return TRUE;
-}
-
 static int
 by_name(gconstpointer a, gconstpointer b)
 {
@@ -120,7 +103,7 @@ cc_calendars_load(const char *path, const char *dir, GError **error)
         if (!g_str_has_prefix(*g, PREFIX))
             continue;
         const char *id = *g + strlen(PREFIX);
-        if (!valid_id(id) || cc_calendars_find(list, id))
+        if (!cc_store_id_valid(id) || cc_calendars_find(list, id))
             continue;
         char *name = g_key_file_get_string(kf, *g, "Name", NULL);
         CcCalendar *c = calendar_new(list, id, name && *name ? name : id);
@@ -152,7 +135,7 @@ cc_calendars_load(const char *path, const char *dir, GError **error)
         if (!g_str_has_suffix(f, ".ics"))
             continue;
         char *id = g_strndup(f, strlen(f) - 4);
-        if (valid_id(id) && !cc_calendars_find(list, id))
+        if (cc_store_id_valid(id) && !cc_calendars_find(list, id))
             calendar_new(list, id, id);
         g_free(id);
     }

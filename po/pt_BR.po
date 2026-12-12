@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 20:27-0300\n"
+"POT-Creation-Date: 2026-12-11 21:27-0300\n"
 "PO-Revision-Date: 2026-12-11 19:11-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -634,7 +634,7 @@ msgstr "Nenhum evento"
 msgid "_New Event"
 msgstr "_Novo evento"
 
-#: src/cc-store.c src/cc-sync.c
+#: src/cc-store.c
 #, c-format
 msgid "%s: not an iCalendar file"
 msgstr "%s: não é um arquivo iCalendar"
@@ -650,7 +650,7 @@ msgid "%s: some lines could not be read; the calendar is read-only"
 msgstr ""
 "%s: algumas linhas não puderam ser lidas; o calendário fica somente leitura"
 
-#: src/cc-store.c
+#: src/cc-store.c src/cc-sync.c
 #, c-format
 msgid "%s has lines this program cannot read; it is left unchanged"
 msgstr "%s tem linhas que este programa não consegue ler; fica sem alteração"
@@ -699,11 +699,6 @@ msgstr "%s: em outro servidor, deixado de fora\n"
 #, c-format
 msgid "%s: no calendar of events there"
 msgstr "%s: nenhum calendário de eventos ali"
-
-#: src/cc-sync.c
-#, c-format
-msgid "%s: some lines could not be read and were left out\n"
-msgstr "%s: algumas linhas não puderam ser lidas e ficaram de fora\n"
 
 #: src/cc-sync.c
 #, c-format
@@ -945,6 +940,10 @@ msgstr "Ano"
 #: src/cc-window.c
 msgid "Calendars"
 msgstr "Calendários"
+
+#, c-format
+#~ msgid "%s: some lines could not be read and were left out\n"
+#~ msgstr "%s: algumas linhas não puderam ser lidas e ficaram de fora\n"
 
 #, c-format
 #~ msgid "Another sync is running\n"

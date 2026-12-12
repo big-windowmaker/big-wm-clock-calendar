@@ -77,13 +77,13 @@ loopback(const char *host)
     return g_ascii_strcasecmp(host, "localhost") == 0 || g_str_equal(host, "127.0.0.1") || g_str_equal(host, "::1");
 }
 
-/* The password goes only to the account's server, and in clear text only to
- * this machine. */
+/* The password goes only to the account's server, never to a proxy, and in
+ * clear text only to this machine. */
 static gboolean
 on_authenticate(SoupMessage *msg, SoupAuth *auth, gboolean retrying, gpointer data)
 {
     Http *h = data;
-    if (retrying || !h->user || !h->password)
+    if (retrying || !h->user || !h->password || soup_auth_is_for_proxy(auth))
         return FALSE;
     GUri *u = soup_message_get_uri(msg);
     char *uri = g_uri_to_string(u), *server = cc_secret_server(uri);
@@ -133,14 +133,24 @@ on_restarted(SoupMessage *msg, gpointer data)
     soup_message_set_request_body_from_bytes(msg, b->type, b->body);
 }
 
-/* A redirection keeps the method, as other CalDAV clients do: the
- * well-known address answers PROPFIND with 301 (RFC 6764 5). 303 asks for a
- * GET, so it is followed only by one. */
+/* A redirection keeps the method: the well-known address answers PROPFIND
+ * with 301 (RFC 6764 5). 303 asks for a GET, so it is followed only by one.
+ * Reads go anywhere; a REPORT, PUT or DELETE stays on the server it was
+ * sent to, so a server cannot aim them at another one. */
 static gboolean
-followed(const char *method, guint status)
+followed(const char *method, guint status, const char *from, const char *to)
 {
-    return status == 301 || status == 302 || status == 307 || status == 308 ||
-           (status == 303 && g_str_equal(method, "GET"));
+    if (status == 303)
+        return g_str_equal(method, "GET");
+    if (status != 301 && status != 302 && status != 307 && status != 308)
+        return FALSE;
+    if (g_str_equal(method, "GET") || g_str_equal(method, "PROPFIND"))
+        return TRUE;
+    char *a = cc_secret_server(from), *b = cc_secret_server(to);
+    gboolean same = a && b && g_str_equal(a, b);
+    g_free(a);
+    g_free(b);
+    return same;
 }
 
 /* An address in a message: the server alone when the rest is secret. */
@@ -189,21 +199,17 @@ request(Http *h, const char *method, const char *url, const char *depth, const c
         r->status = soup_message_get_status(msg);
         SoupMessageHeaders *got = soup_message_get_response_headers(msg);
         const char *location = soup_message_headers_get_one(got, "Location");
-        if (followed(method, r->status) && location && hop < MAX_REDIRECTS) {
-            char *next = g_uri_resolve_relative(r->url, location, G_URI_FLAGS_ENCODED, NULL);
+        char *next = location && hop < MAX_REDIRECTS ? g_uri_resolve_relative(r->url, location, G_URI_FLAGS_ENCODED, NULL)
+                                                     : NULL;
+        if (next && followed(method, r->status, r->url, next)) {
             g_input_stream_close(in, NULL, NULL);
             g_object_unref(in);
             g_object_unref(msg);
-            if (!next) {
-                g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("%s: not a web address"),
-                            shown(h, location));
-                reply_clear(r);
-                return FALSE;
-            }
             g_free(r->url);
             r->url = next;
             continue;
         }
+        g_free(next);
         r->etag = g_strdup(soup_message_headers_get_one(got, "ETag"));
         gboolean ok = read_capped(in, r, shown(h, r->url), error);
         g_input_stream_close(in, NULL, NULL);
@@ -458,19 +464,15 @@ document(GPtrArray *items, GHashTable *zones)
     return g_string_free(s, FALSE);
 }
 
-/* A VCALENDAR, or NULL. Lines libical could not read are left out (it
- * keeps them as X-LIC-ERROR, which would go to the file and the server). */
+/* A VCALENDAR every line of which libical read, or NULL: the lines it
+ * cannot read would be lost when the event goes back to the server. */
 static icalcomponent *
-parse_calendar(const char *text, const char *what)
+parse_calendar(const char *text)
 {
     icalcomponent *c = icalparser_parse_string(text);
-    if (c && icalcomponent_isa(c) != ICAL_VCALENDAR_COMPONENT) {
+    if (c && (icalcomponent_isa(c) != ICAL_VCALENDAR_COMPONENT || icalcomponent_count_errors(c) > 0)) {
         icalcomponent_free(c);
         c = NULL;
-    }
-    if (c && icalcomponent_count_errors(c) > 0) {
-        g_printerr(_("%s: some lines could not be read and were left out\n"), what);
-        icalcomponent_strip_errors(c);
     }
     return c;
 }
@@ -562,6 +564,21 @@ save_state(GKeyFile *kf, const char *path, GError **error)
     return ok;
 }
 
+/* Still in the calendar list; call with the writers' lock. A calendar
+ * deleted while this run had it is not written back. */
+static gboolean
+still_listed(const char *id)
+{
+    char *conf = cc_calendars_path(), *dir = cc_calendars_dir();
+    GPtrArray *list = cc_calendars_load(conf, dir, NULL);
+    gboolean there = list && cc_calendars_find(list, id);
+    if (list)
+        g_ptr_array_unref(list);
+    g_free(dir);
+    g_free(conf);
+    return there;
+}
+
 /* ---- subscriptions --------------------------------------------------------- */
 
 static gboolean
@@ -594,7 +611,7 @@ sync_subscription(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state,
     if (r.status == 200) {
         int lock = cc_store_lock(store, error);
         ok = lock >= 0;
-        if (ok) {
+        if (ok && still_listed(c->id)) {
             gsize n;
             const char *text = g_bytes_get_data(r.body, &n);
             char *path = cc_store_path(store, c->id), *now = NULL;
@@ -661,9 +678,10 @@ path_of_url(const char *url)
     return p;
 }
 
-/* The resources of the collection: address → ETag. */
+/* The resources of the collection: address → ETag; *at: the collection's
+ * address after redirections. */
 static GHashTable *
-list_collection(Http *h, const char *base, GError **error)
+list_collection(Http *h, const char *base, char **at_out, GError **error)
 {
     char *xml = propfind("<d:resourcetype/><d:getetag/>"), *at = NULL;
     GPtrArray *list = dav(h, "PROPFIND", base, "1", xml, &at, error);
@@ -685,7 +703,7 @@ list_collection(Http *h, const char *base, GError **error)
         }
     }
     g_ptr_array_unref(list);
-    g_free(at);
+    *at_out = at;
     return server;
 }
 
@@ -716,7 +734,7 @@ fetch(Http *h, const char *base, GPtrArray *urls, GHashTable *zones, GPtrArray *
             Fetched *f = g_new0(Fetched, 1);
             f->href = resolve(at, r->href);
             f->etag = g_strdup(etag);
-            icalcomponent *cal = parse_calendar(data, f->href ? f->href : r->href);
+            icalcomponent *cal = parse_calendar(data);
             f->unreadable = !cal;
             if (cal) {
                 GHashTable *items = group(cal, zones);
@@ -735,10 +753,12 @@ fetch(Http *h, const char *base, GPtrArray *urls, GHashTable *zones, GPtrArray *
                 g_hash_table_unref(items);
                 icalcomponent_free(cal);
             }
-            if (f->href && inside(base, f->href))
+            if (f->href && inside(base, f->href)) {
                 g_ptr_array_add(out, f);
-            else
+            } else {
+                g_printerr(_("%s: outside the calendar, left alone\n"), f->href ? f->href : r->href);
                 fetched_free(f);
+            }
         }
         g_ptr_array_unref(got);
         g_free(at);
@@ -769,10 +789,11 @@ merge(CcStore *store, const CcCalendar *c, const char *base, GHashTable *server,
         g_clear_error(&e);
         text = g_strdup(CAL_HEAD CAL_TAIL);
     }
-    icalcomponent *cal = parse_calendar(text, path);
+    icalcomponent *cal = parse_calendar(text);
     g_free(text);
     if (!cal) {
-        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_PARSE, _("%s: not an iCalendar file"), path);
+        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_PARSE,
+                    _("%s has lines this program cannot read; it is left unchanged"), path);
         g_free(path);
         return FALSE;
     }
@@ -940,7 +961,14 @@ send_changes(Http *h, GPtrArray *changes, GHashTable *next, gboolean *untagged, 
             continue;
         }
         if (r.status == 412) {
-            /* changed there meanwhile: the next run takes it */
+            /* changed there meanwhile: the next run fetches it again and
+             * keeps this change as a conflict, even when the server's ETag
+             * did not move (a weak one, say) */
+            Resource *was = g_hash_table_lookup(next, ch->href);
+            if (was) {
+                g_free(was->etag);
+                was->etag = g_strdup("");
+            }
         } else if (!ch->body && (SOUP_STATUS_IS_SUCCESSFUL(r.status) || r.status == 404)) {
             g_hash_table_remove(next, ch->href);
         } else if (ch->body && SOUP_STATUS_IS_SUCCESSFUL(r.status)) {
@@ -961,8 +989,8 @@ static gboolean
 sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, char **conflicts, gboolean *untagged,
             GError **error)
 {
-    char *base = g_str_has_suffix(c->url, "/") ? g_strdup(c->url) : g_strconcat(c->url, "/", NULL);
-    GHashTable *server = list_collection(h, base, error);
+    char *base = g_str_has_suffix(c->url, "/") ? g_strdup(c->url) : g_strconcat(c->url, "/", NULL), *at = NULL;
+    GHashTable *server = list_collection(h, base, &at, error);
     if (!server) {
         g_free(base);
         return FALSE;
@@ -971,6 +999,22 @@ sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, char 
     GPtrArray *known = g_file_test(path, G_FILE_TEST_EXISTS) ? read_resources(state)
                                                              : g_ptr_array_new_with_free_func((GDestroyNotify)resource_free);
     g_free(path);
+    /* a collection that moved (a redirection): its resources, the ones
+     * remembered and the new ones are all under the address it moved to */
+    if (!same_collection(at, base)) {
+        char *moved = g_str_has_suffix(at, "/") ? g_strdup(at) : g_strconcat(at, "/", NULL);
+        for (guint i = 0; i < known->len; i++) {
+            Resource *r = known->pdata[i];
+            if (g_str_has_prefix(r->href, base)) {
+                char *href = g_strconcat(moved, r->href + strlen(base), NULL);
+                g_free(r->href);
+                r->href = href;
+            }
+        }
+        g_free(base);
+        base = moved;
+    }
+    g_free(at);
     GHashTable *etags = g_hash_table_new(g_str_hash, g_str_equal);
     for (guint i = 0; i < known->len; i++)
         g_hash_table_insert(etags, ((Resource *)known->pdata[i])->href, ((Resource *)known->pdata[i])->etag);
@@ -988,15 +1032,18 @@ sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, char 
     GPtrArray *fetched = g_ptr_array_new_with_free_func((GDestroyNotify)fetched_free);
     GPtrArray *changes = g_ptr_array_new_with_free_func((GDestroyNotify)change_free);
     guint unreadable = 0;
+    gboolean gone = FALSE;
     gboolean ok = fetch(h, base, urls, zones, fetched, error);
     if (ok) {
         int lock = cc_store_lock(store, error);
-        ok = lock >= 0 &&
-             merge(store, c, base, server, known, fetched, zones, next, changes, conflicts, &unreadable, error);
+        ok = lock >= 0;
+        gone = ok && !still_listed(c->id);
+        if (ok && !gone)
+            ok = merge(store, c, base, server, known, fetched, zones, next, changes, conflicts, &unreadable, error);
         if (lock >= 0)
             close(lock);
     }
-    if (ok) {
+    if (ok && !gone) {
         ok = send_changes(h, changes, next, untagged, error);
         GPtrArray *list = g_hash_table_get_values_as_ptr_array(next);
         write_resources(state, list);
@@ -1066,8 +1113,9 @@ sync_calendar(Http *h, CcStore *store, const CcCalendar *c)
     } else if (ok) {
         ok = sync_subscription(h, store, c, state, &e);
     }
-    g_key_file_set_int64(state, "Calendar", "Synced", g_get_real_time() / G_USEC_PER_SEC);
     if (ok) {
+        /* a failed run is due again at once: the dock-app retries it sooner */
+        g_key_file_set_int64(state, "Calendar", "Synced", g_get_real_time() / G_USEC_PER_SEC);
         g_key_file_remove_key(state, "Calendar", "Error", NULL);
     } else {
         g_printerr("%s: %s\n", c->name, e->message);
@@ -1079,7 +1127,14 @@ sync_calendar(Http *h, CcStore *store, const CcCalendar *c)
         g_key_file_set_string(state, "Calendar", "Conflicts", conflicts);
         g_free(conflicts);
     }
-    if (!save_state(state, path, &e)) {
+    int lock = cc_store_lock(store, &e);
+    if (lock >= 0 && still_listed(c->id) && !save_state(state, path, &e)) {
+        g_printerr("%s\n", e->message);
+        g_clear_error(&e);
+    }
+    if (lock >= 0) {
+        close(lock);
+    } else {
         g_printerr("%s\n", e->message);
         g_clear_error(&e);
     }

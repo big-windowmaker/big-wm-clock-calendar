@@ -9,6 +9,7 @@
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <string.h>
+#include <unistd.h>
 
 #include "cc-app.h"
 #include "cc-secret.h"
@@ -185,15 +186,23 @@ on_delete(GtkButton *b, CcAccounts *a)
     const char *detail = c->kind == CC_KIND_LOCAL
                              ? _("Its events go to the trash, where they can be restored from.")
                              : _("The copy on this computer goes to the trash; the server keeps its events.");
+    char *id = g_strdup(c->id);
+    /* the dialog runs the main loop: a reload can replace the list */
     gboolean yes = ask(a->dialog, question, detail, _("_Delete"));
     g_free(question);
-    if (!yes)
+    c = yes ? cc_calendars_find(a->app->calendars, id) : NULL;
+    if (!c) {
+        g_free(id);
         return;
-    char *id = g_strdup(c->id), *url = g_strdup(c->url), *user = g_strdup(c->user);
+    }
+    char *url = g_strdup(c->url), *user = g_strdup(c->user);
     CcKind kind = c->kind;
     g_ptr_array_remove(a->app->calendars, c);
     GError *err = NULL;
-    if (!cc_app_save_calendars(a->app, &err)) {
+    /* under the writers' lock: a sync that has the calendar checks it is
+     * still listed before writing its file */
+    int lock = cc_store_lock(a->app->store, &err);
+    if (lock < 0 || !cc_app_save_calendars(a->app, &err)) {
         cc_app_error(a->dialog, _("Could not save the calendars"), err);
         g_clear_error(&err);
     } else {
@@ -211,6 +220,8 @@ on_delete(GtkButton *b, CcAccounts *a)
         g_unlink(state);
         g_free(state);
     }
+    if (lock >= 0)
+        close(lock);
     g_free(user);
     g_free(url);
     g_free(id);

@@ -4,6 +4,7 @@
  * RFC 5545 and the US rule (daylight saving from the second Sunday of
  * March, 2026-03-08). */
 #include <glib/gstdio.h>
+#include <string.h>
 #include <sys/stat.h>
 
 #include "cc-store.h"
@@ -531,6 +532,10 @@ static void
 test_damaged(void)
 {
     char *dir = tmpdir();
+    /* a name the calendar list refuses is no calendar here either */
+    char *odd = g_build_filename(dir, "Família.ics", NULL);
+    g_assert_true(g_file_set_contents(odd, "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n", -1, NULL));
+    g_free(odd);
     g_test_expect_message(G_LOG_DOMAIN, G_LOG_LEVEL_WARNING, "*bad.ics: not an iCalendar file");
     CcStore *s = store_with(dir, "bad", "this is not iCalendar\n");
     g_test_assert_expected_messages();
@@ -623,6 +628,236 @@ test_two_writers(void)
     g_free(dir);
 }
 
+static char *
+file_text(const char *dir, const char *id)
+{
+    char *name = g_strconcat(id, ".ics", NULL), *path = g_build_filename(dir, name, NULL), *text = NULL;
+    g_assert_true(g_file_get_contents(path, &text, NULL, NULL));
+    g_free(name);
+    g_free(path);
+    return text;
+}
+
+/* Guards: regression: a calendar whose rules ask for too many steps cannot
+ * hide the occurrences of another one, whatever order the ids hash in (the
+ * four ids cover both orders). */
+static void
+test_fair_budget(void)
+{
+    for (int i = 0; i < 4; i++) {
+        char *dir = tmpdir(), *id = g_strdup_printf("d%d", i);
+        GString *flood = g_string_new(HEAD);
+        for (int j = 0; j < 3; j++)
+            g_string_append_printf(flood, "BEGIN:VEVENT\r\nUID:f%d\r\nDTSTART:20200101T000000Z\r\n"
+                                          "RRULE:FREQ=MINUTELY;COUNT=90000000\r\nEND:VEVENT\r\n", j);
+        g_string_append(flood, TAIL);
+        g_autofree char *path = g_build_filename(dir, "flood.ics", NULL);
+        g_assert_true(g_file_set_contents(path, flood->str, -1, NULL));
+        g_string_free(flood, TRUE);
+        for (int j = 0; j < 3; j++)
+            g_test_expect_message(G_LOG_DOMAIN, G_LOG_LEVEL_MESSAGE, "flood: f* repeats too often*");
+        CcStore *s = store_with(dir, id,
+                                HEAD "BEGIN:VEVENT\r\nUID:daily\r\nDTSTART:20261201T120000Z\r\n"
+                                     "RRULE:FREQ=DAILY\r\nEND:VEVENT\r\n" TAIL);
+        GDateTime *from = at(2026, 12, 15, 0, 0), *to = at(2026, 12, 23, 0, 0);
+        GPtrArray *a = cc_store_events(s, from, to, NULL, NULL);
+        g_test_assert_expected_messages();
+        guint daily = 0;
+        for (guint k = 0; k < a->len; k++)
+            daily += g_str_equal(((CcEvent *)a->pdata[k])->uid, "daily");
+        g_assert_cmpuint(daily, ==, 8);
+        g_ptr_array_unref(a);
+        g_date_time_unref(from);
+        g_date_time_unref(to);
+        cc_store_free(s);
+        rmtree(dir);
+        g_free(dir);
+        g_free(id);
+    }
+}
+
+/* Rules by the hour and the minute every few of them keep their phase from
+ * DTSTART (RFC 5545 3.3.10, INTERVAL) far from it; the oracle counts the
+ * intervals from DTSTART one by one. */
+static void
+test_interval_phase(void)
+{
+    static const struct {
+        const char *rule;
+        GTimeSpan step;
+    } rows[] = {
+        { "FREQ=HOURLY;INTERVAL=5", 5 * G_TIME_SPAN_HOUR },
+        { "FREQ=MINUTELY;INTERVAL=90", 90 * G_TIME_SPAN_MINUTE },
+        { "FREQ=HOURLY;INTERVAL=7", 7 * G_TIME_SPAN_HOUR },
+    };
+    for (guint i = 0; i < G_N_ELEMENTS(rows); i++) {
+        char *dir = tmpdir();
+        char *ics = g_strdup_printf(HEAD "BEGIN:VEVENT\r\nUID:p\r\nDTSTART:20261201T010000Z\r\nRRULE:%s\r\n"
+                                         "END:VEVENT\r\n" TAIL,
+                                    rows[i].rule);
+        CcStore *s = store_with(dir, "p", ics);
+        GDateTime *from = at(2026, 12, 20, 0, 0), *to = at(2026, 12, 21, 0, 0);
+        GPtrArray *a = cc_store_events(s, from, to, NULL, NULL);
+        GPtrArray *want = g_ptr_array_new_with_free_func(g_free);
+        GDateTime *t = g_date_time_new_utc(2026, 12, 1, 1, 0, 0);
+        while (g_date_time_compare(t, to) < 0) {
+            if (g_date_time_compare(t, from) >= 0) {
+                GDateTime *l = g_date_time_to_local(t);
+                g_ptr_array_add(want, g_date_time_format(l, "%Y-%m-%d %H:%M"));
+                g_date_time_unref(l);
+            }
+            GDateTime *next = g_date_time_add(t, rows[i].step);
+            g_date_time_unref(t);
+            t = next;
+        }
+        g_date_time_unref(t);
+        g_ptr_array_add(want, NULL);
+        assert_starts(a, (const char *const *)want->pdata);
+        g_ptr_array_unref(want);
+        g_ptr_array_unref(a);
+        g_date_time_unref(from);
+        g_date_time_unref(to);
+        cc_store_free(s);
+        g_free(ics);
+        rmtree(dir);
+        g_free(dir);
+    }
+}
+
+/* Guards: persisted data: one occurrence out of a zoned series names the
+ * zone, so every program skips the same instant. */
+static void
+test_exdate_zone(void)
+{
+    char *dir = tmpdir();
+    CcStore *s = store_with(dir, "b",
+                            HEAD "BEGIN:VEVENT\r\nUID:berlin\r\nDTSTART;TZID=Europe/Berlin:20261204T090000\r\n"
+                                 "DTEND;TZID=Europe/Berlin:20261204T100000\r\nRRULE:FREQ=WEEKLY\r\n"
+                                 "SUMMARY:Call\r\nEND:VEVENT\r\n" TAIL);
+    GPtrArray *a = events(s, 2026, 12, 18, 2026, 12, 19);
+    g_assert_cmpuint(a->len, ==, 1);
+    GError *err = NULL;
+    g_assert_true(cc_store_remove(s, a->pdata[0], CC_SCOPE_THIS, &err));
+    g_assert_no_error(err);
+    g_ptr_array_unref(a);
+    char *text = file_text(dir, "b");
+    g_assert_nonnull(strstr(text, "EXDATE;TZID=Europe/Berlin:20261218T090000"));
+    g_free(text);
+    cc_store_free(s);
+    rmtree(dir);
+    g_free(dir);
+}
+
+/* Guards: persisted data: an edit keeps the reminders the editor does not
+ * offer (by email, at a set time, before the end), and changes only its own. */
+static void
+test_foreign_alarms(void)
+{
+    char *dir = tmpdir();
+    CcStore *s = store_with(dir, "r",
+                            HEAD "BEGIN:VEVENT\r\nUID:r\r\nDTSTART:20261215T100000Z\r\nDTEND:20261215T110000Z\r\n"
+                                 "SUMMARY:Old\r\n"
+                                 "BEGIN:VALARM\r\nACTION:EMAIL\r\nTRIGGER:-PT1H\r\nSUMMARY:s\r\nDESCRIPTION:d\r\n"
+                                 "ATTENDEE:mailto:ana@example.org\r\nEND:VALARM\r\n"
+                                 "BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER;VALUE=DATE-TIME:20261214T120000Z\r\n"
+                                 "DESCRIPTION:d\r\nEND:VALARM\r\n"
+                                 "BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER;RELATED=END:-PT5M\r\nDESCRIPTION:d\r\n"
+                                 "END:VALARM\r\n"
+                                 "BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15M\r\nDESCRIPTION:d\r\nEND:VALARM\r\n"
+                                 "END:VEVENT\r\n" TAIL);
+    GPtrArray *a = events(s, 2026, 12, 15, 2026, 12, 16);
+    CcEvent *e = a->pdata[0];
+    g_assert_cmpuint(e->alarms->len, ==, 1);
+    CcEvent *m = moved_copy(e, g_date_time_ref(e->start), g_date_time_ref(e->end));
+    g_free(m->summary);
+    m->summary = g_strdup("New");
+    GError *err = NULL;
+    g_assert_true(cc_store_update(s, e, m, CC_SCOPE_ALL, &err));
+    g_assert_no_error(err);
+    char *text = file_text(dir, "r");
+    g_assert_nonnull(strstr(text, "ACTION:EMAIL"));
+    g_assert_nonnull(strstr(text, "TRIGGER;VALUE=DATE-TIME:20261214T120000Z"));
+    g_assert_nonnull(strstr(text, "TRIGGER;RELATED=END:-PT5M"));
+    g_assert_nonnull(strstr(text, "TRIGGER:-PT15M"));
+    g_free(text);
+    g_ptr_array_unref(a);
+    cc_event_free(m);
+
+    a = events(s, 2026, 12, 15, 2026, 12, 16);
+    e = a->pdata[0];
+    m = moved_copy(e, g_date_time_ref(e->start), g_date_time_ref(e->end));
+    g_array_index(m->alarms, int, 0) = 1800;
+    g_assert_true(cc_store_update(s, e, m, CC_SCOPE_ALL, &err));
+    g_assert_no_error(err);
+    text = file_text(dir, "r");
+    g_assert_nonnull(strstr(text, "ACTION:EMAIL"));
+    g_assert_nonnull(strstr(text, "TRIGGER;VALUE=DATE-TIME:20261214T120000Z"));
+    g_assert_nonnull(strstr(text, "TRIGGER;RELATED=END:-PT5M"));
+    g_assert_nonnull(strstr(text, "TRIGGER:-PT1800S"));
+    g_assert_null(strstr(text, "TRIGGER:-PT15M"));
+    g_free(text);
+    g_ptr_array_unref(a);
+    cc_event_free(m);
+    cc_store_free(s);
+    rmtree(dir);
+    g_free(dir);
+}
+
+/* Guards: persisted data: deleting one occurrence of an invitation to two
+ * (overrides without their series) keeps the other. */
+static void
+test_lone_overrides(void)
+{
+    char *dir = tmpdir();
+    CcStore *s = store_with(dir, "i",
+                            HEAD "BEGIN:VEVENT\r\nUID:inv\r\nRECURRENCE-ID:20261215T100000Z\r\n"
+                                 "DTSTART:20261215T100000Z\r\nSUMMARY:One\r\nEND:VEVENT\r\n"
+                                 "BEGIN:VEVENT\r\nUID:inv\r\nRECURRENCE-ID:20261222T100000Z\r\n"
+                                 "DTSTART:20261222T100000Z\r\nSUMMARY:Two\r\nEND:VEVENT\r\n" TAIL);
+    GPtrArray *a = events(s, 2026, 12, 15, 2026, 12, 16);
+    g_assert_cmpuint(a->len, ==, 1);
+    GError *err = NULL;
+    g_assert_true(cc_store_remove(s, a->pdata[0], CC_SCOPE_THIS, &err));
+    g_assert_no_error(err);
+    g_ptr_array_unref(a);
+    a = events(s, 2026, 12, 1, 2027, 1, 1);
+    g_assert_cmpuint(a->len, ==, 1);
+    g_assert_cmpstr(((CcEvent *)a->pdata[0])->summary, ==, "Two");
+    g_ptr_array_unref(a);
+    cc_store_free(s);
+    rmtree(dir);
+    g_free(dir);
+}
+
+/* Guards: persisted data: a TZID this machine does not know stays on the
+ * event after an edit, for the programs that do. */
+static void
+test_unknown_zone(void)
+{
+    char *dir = tmpdir();
+    CcStore *s = store_with(dir, "z",
+                            HEAD "BEGIN:VEVENT\r\nUID:z\r\nDTSTART;TZID=Customized Time Zone:20261214T100000\r\n"
+                                 "DTEND;TZID=Customized Time Zone:20261214T110000\r\nSUMMARY:Old\r\nEND:VEVENT\r\n" TAIL);
+    GPtrArray *a = events(s, 2026, 12, 14, 2026, 12, 15);
+    g_assert_cmpuint(a->len, ==, 1);
+    CcEvent *e = a->pdata[0];
+    CcEvent *m = moved_copy(e, g_date_time_ref(e->start), g_date_time_ref(e->end));
+    g_free(m->summary);
+    m->summary = g_strdup("New");
+    GError *err = NULL;
+    g_assert_true(cc_store_update(s, e, m, CC_SCOPE_ALL, &err));
+    g_assert_no_error(err);
+    char *text = file_text(dir, "z");
+    g_assert_nonnull(strstr(text, "DTSTART;TZID=Customized Time Zone:20261214T100000"));
+    g_assert_nonnull(strstr(text, "DTEND;TZID=Customized Time Zone:20261214T110000"));
+    g_free(text);
+    cc_event_free(m);
+    g_ptr_array_unref(a);
+    cc_store_free(s);
+    rmtree(dir);
+    g_free(dir);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -641,5 +876,11 @@ main(int argc, char **argv)
     g_test_add_func("/store/damaged", test_damaged);
     g_test_add_func("/store/import", test_import);
     g_test_add_func("/store/two-writers", test_two_writers);
+    g_test_add_func("/store/fair-budget", test_fair_budget);
+    g_test_add_func("/store/interval-phase", test_interval_phase);
+    g_test_add_func("/store/exdate-zone", test_exdate_zone);
+    g_test_add_func("/store/foreign-alarms", test_foreign_alarms);
+    g_test_add_func("/store/lone-overrides", test_lone_overrides);
+    g_test_add_func("/store/unknown-zone", test_unknown_zone);
     return g_test_run();
 }

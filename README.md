@@ -46,7 +46,7 @@ No menu do calendário, **Calendários e contas…**:
 - **Assinar…**: um endereço `https://`, `webcal://` ou `webcals://`; somente leitura, baixado de novo a cada hora.
 - **Adicionar conta CalDAV…**: servidor, usuário e senha; o programa procura os calendários da conta e você escolhe quais adicionar. Mudanças feitas aqui e no servidor vão para os dois lados.
 
-Quando o mesmo evento muda aqui e no servidor, vale a versão do servidor e a sua fica guardada em `~/.local/state/big-wm-clock-calendar/sync/conflicts/`; a mensagem de estado da conta diz o arquivo. Excluir um calendário manda os eventos para a lixeira.
+Quando o mesmo evento muda aqui e no servidor, vale a versão do servidor e a sua fica guardada em `~/.local/state/big-wm-clock-calendar/conflicts/`; a mensagem de estado da conta diz o arquivo. Excluir um calendário manda os eventos para a lixeira.
 
 A sincronização roda pelo dock-app (um minuto depois de entrar na sessão, depois no intervalo da assinatura ou conta) e ao abrir o calendário; `big-wm-calendar-sync` também roda à mão.
 
