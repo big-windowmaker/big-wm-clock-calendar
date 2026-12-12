@@ -16,9 +16,10 @@
  *   new here                PUT, If-None-Match *
  *   deleted here            DELETE, If-Match the last ETag
  *
- * A refused precondition (412) leaves the state as it was, so the next run
- * sees the server's change. Without a state, or without the local file, the
- * run starts over: everything on the server is taken, nothing is deleted.
+ * A refused precondition (412) forgets the event's ETag, so the next run
+ * fetches the server's version and keeps the change here as a conflict.
+ * Without a state, or without the local file, the run starts over:
+ * everything on the server is taken, nothing is deleted.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -620,8 +621,9 @@ sync_subscription(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state,
                 ok = cc_store_replace(store, c->id, text, n, FALSE, error);
             g_free(now);
             g_free(path);
-            close(lock);
         }
+        if (lock >= 0)
+            close(lock);
         if (ok)
             g_key_file_set_string(state, "Calendar", "ETag", r.etag ? r.etag : "");
     } else if (r.status != 304) {
@@ -995,6 +997,21 @@ sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, char 
         g_free(base);
         return FALSE;
     }
+    /* PROPFIND follows a redirection anywhere; the writes that would follow
+     * it stay on the account's server */
+    char *from = cc_secret_server(base), *to = cc_secret_server(at);
+    if (!from || !to || !g_str_equal(from, to)) {
+        g_set_error(error, G_IO_ERROR, G_IO_ERROR_FAILED, _("“%s” moved to another server (%s)"), c->name,
+                    to ? to : at);
+        g_free(from);
+        g_free(to);
+        g_hash_table_unref(server);
+        g_free(at);
+        g_free(base);
+        return FALSE;
+    }
+    g_free(from);
+    g_free(to);
     char *path = cc_store_path(store, c->id);
     GPtrArray *known = g_file_test(path, G_FILE_TEST_EXISTS) ? read_resources(state)
                                                              : g_ptr_array_new_with_free_func((GDestroyNotify)resource_free);
@@ -1128,13 +1145,11 @@ sync_calendar(Http *h, CcStore *store, const CcCalendar *c)
         g_free(conflicts);
     }
     int lock = cc_store_lock(store, &e);
-    if (lock >= 0 && still_listed(c->id) && !save_state(state, path, &e)) {
-        g_printerr("%s\n", e->message);
-        g_clear_error(&e);
-    }
-    if (lock >= 0) {
+    if (lock >= 0 && still_listed(c->id))
+        save_state(state, path, &e);
+    if (lock >= 0)
         close(lock);
-    } else {
+    if (e) {
         g_printerr("%s\n", e->message);
         g_clear_error(&e);
     }

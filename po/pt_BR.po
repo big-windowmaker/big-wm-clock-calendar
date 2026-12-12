@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 21:27-0300\n"
+"POT-Creation-Date: 2026-12-11 21:51-0300\n"
 "PO-Revision-Date: 2026-12-11 19:11-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -715,6 +715,11 @@ msgstr "%s: fora do calendário, deixado de lado\n"
 msgid "%s: an event this calendar cannot read, left as it was\n"
 msgstr ""
 "%s: um evento que este calendário não consegue ler, deixado como estava\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” moved to another server (%s)"
+msgstr "“%s” mudou para outro servidor (%s)"
 
 #: src/cc-sync.c
 #, c-format

@@ -198,30 +198,36 @@ on_delete(GtkButton *b, CcAccounts *a)
     char *url = g_strdup(c->url), *user = g_strdup(c->user);
     CcKind kind = c->kind;
     g_ptr_array_remove(a->app->calendars, c);
-    GError *err = NULL;
-    /* under the writers' lock: a sync that has the calendar checks it is
-     * still listed before writing its file */
+    GError *err = NULL, *trash_err = NULL;
+    /* under the writers' lock, which a sync that has the calendar takes to
+     * check it is still listed before writing its file; no dialog or
+     * keyring call while it is held */
     int lock = cc_store_lock(a->app->store, &err);
-    if (lock < 0 || !cc_app_save_calendars(a->app, &err)) {
-        cc_app_error(a->dialog, _("Could not save the calendars"), err);
-        g_clear_error(&err);
-    } else {
+    gboolean saved = lock >= 0 && cc_app_save_calendars(a->app, &err);
+    if (saved) {
         /* with the calendar gone from the list: a file left behind would
          * come back as a calendar of its own, so nothing is lost */
         char *path = cc_store_path(a->app->store, id);
         GFile *f = g_file_new_for_path(path);
-        if (!g_file_trash(f, NULL, &err) && !g_error_matches(err, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
-            cc_app_error(a->dialog, _("Could not move the calendar to the trash"), err);
-        g_clear_error(&err);
+        if (!g_file_trash(f, NULL, &trash_err) && g_error_matches(trash_err, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
+            g_clear_error(&trash_err);
         g_object_unref(f);
         g_free(path);
-        forget_secrets(a, kind, id, url, user);
         char *state = cc_calendars_sync_state(id);
         g_unlink(state);
         g_free(state);
     }
     if (lock >= 0)
         close(lock);
+    if (!saved) {
+        cc_app_error(a->dialog, _("Could not save the calendars"), err);
+    } else {
+        if (trash_err)
+            cc_app_error(a->dialog, _("Could not move the calendar to the trash"), trash_err);
+        forget_secrets(a, kind, id, url, user);
+    }
+    g_clear_error(&err);
+    g_clear_error(&trash_err);
     g_free(user);
     g_free(url);
     g_free(id);

@@ -75,6 +75,7 @@ typedef struct {
     GDateTime *events_day;
     guint sync_id, sync_minutes;
     GPid sync_pid;
+    gboolean retried; /* the next or running sync retries a failed one */
 
     int timer_fd;
     GHashTable *notified; /* reminder key -> its trigger (Unix seconds) */
@@ -136,10 +137,16 @@ static GPtrArray *
 today_events(Clock *c, GDateTime *now)
 {
     GPtrArray *today = g_ptr_array_new();
-    GDateTime *midnight = cc_day_start(now);
-    for (guint i = 0; c->events && i < c->events->len; i++)
-        if (cc_event_on_day(c->events->pdata[i], midnight))
+    GDateTime *midnight = cc_day_start(now), *tomorrow = g_date_time_add_days(midnight, 1);
+    /* sorted by start: the rest begin tomorrow or later */
+    for (guint i = 0; c->events && i < c->events->len; i++) {
+        const CcEvent *e = c->events->pdata[i];
+        if (g_date_time_compare(e->start, tomorrow) >= 0)
+            break;
+        if (cc_event_on_day(e, midnight))
             g_ptr_array_add(today, c->events->pdata[i]);
+    }
+    g_date_time_unref(tomorrow);
     g_date_time_unref(midnight);
     return today;
 }
@@ -262,7 +269,11 @@ on_sync_exit(GPid pid, int status, gpointer data)
     Clock *c = data;
     g_spawn_close_pid(pid);
     c->sync_pid = 0;
-    if (!g_spawn_check_wait_status(status, NULL) && c->sync_minutes * 60 > RETRY_SYNC_S) {
+    /* one retry per failed run, so a refused password is not tried every
+     * few minutes */
+    gboolean retry = !g_spawn_check_wait_status(status, NULL) && !c->retried && c->sync_minutes * 60 > RETRY_SYNC_S;
+    c->retried = retry;
+    if (retry) {
         g_clear_handle_id(&c->sync_id, g_source_remove);
         c->sync_id = g_timeout_add_seconds(RETRY_SYNC_S, on_sync_timer, c);
     }

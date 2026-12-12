@@ -79,7 +79,6 @@ today(void)
     return d;
 }
 
-
 static void
 select_day(CcWindow *w, GDateTime *day)
 {

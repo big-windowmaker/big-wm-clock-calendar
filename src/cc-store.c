@@ -25,18 +25,18 @@
 
 G_DEFINE_QUARK(cc-store-error-quark, cc_store_error)
 
-/* An endless daily rule over a century stays well under the first; the
- * second bounds one calendar in one query, so a downloaded calendar that
- * asks for more slows only its own events; the third bounds one query. */
+/* An endless daily rule over a century stays well under MAX_STEPS. The
+ * budgets of one calendar in one query keep a downloaded calendar that asks
+ * for more from hiding the events of the others. */
 #define MAX_STEPS 100000
 #define MAX_CALENDAR_STEPS 200000
-#define MAX_QUERY_OCCURRENCES 20000
+#define MAX_CALENDAR_OCCURRENCES 20000
 
 struct _CcStore {
     char *dir;
     GHashTable *calendars; /* id → icalcomponent (VCALENDAR) */
     GHashTable *damaged;   /* ids whose file has lines libical could not read */
-    GHashTable *cut;       /* "calendar/uid" of the series a query stopped short, logged once */
+    GHashTable *cut;       /* ids of the calendars a query showed in part, logged once */
 };
 
 /* ---- events -------------------------------------------------------------- */
@@ -248,8 +248,8 @@ typedef struct {
     GDateTime *from, *to;
     GPtrArray *out;
     GHashTable *overridden; /* "uid@rid" of the occurrences an override replaces */
-    guint steps;            /* recurrence steps left for this calendar */
-    GHashTable *cut;        /* the store's */
+    guint steps, occurrences; /* left for this calendar */
+    GHashTable *cut;          /* the store's */
 } Walk;
 
 static gboolean
@@ -272,30 +272,19 @@ end_of(icalcomponent *ev, icaltimetype start)
     return e;
 }
 
-/* A rule by the hour or the minute every few of them: its first occurrence
- * at or before `target`, DTSTART plus whole intervals. Started there it has
- * the same occurrences (UNTIL and the BY parts stay); libical's set_start
- * restarts such a rule out of phase. */
+/* libical's set_start restarts a rule by the hour or the minute every few
+ * of them out of phase with DTSTART; such a rule walks from DTSTART. */
 static gboolean
 sub_daily_interval(const struct icalrecurrencetype *rule)
 {
     return rule->interval > 1 && (rule->freq == ICAL_HOURLY_RECURRENCE || rule->freq == ICAL_MINUTELY_RECURRENCE);
 }
 
-static icaltimetype
-aligned_start(const struct icalrecurrencetype *rule, icaltimetype dtstart, icaltimetype target)
+static void
+cut_short(Walk *w)
 {
-    gint64 step = (gint64)rule->interval * (rule->freq == ICAL_HOURLY_RECURRENCE ? 60 : 1);
-    GDate a, b;
-    g_date_clear(&a, 1), g_date_clear(&b, 1);
-    g_date_set_dmy(&a, dtstart.day, dtstart.month, dtstart.year);
-    g_date_set_dmy(&b, target.day, target.month, target.year);
-    gint64 minutes = (gint64)g_date_days_between(&a, &b) * 1440 + (target.hour - dtstart.hour) * 60 +
-                     (target.minute - dtstart.minute);
-    gint64 skip = minutes / step * step;
-    icaltimetype at = dtstart;
-    icaltime_adjust(&at, (int)(skip / 1440), 0, (int)(skip % 1440), 0);
-    return at;
+    if (g_hash_table_add(w->cut, g_strdup(w->calendar)))
+        g_message("%s: too many occurrences to show them all; some are left out", w->calendar);
 }
 
 /* One occurrence starting at `occ` (in the zone of the series), lasting as
@@ -315,10 +304,16 @@ emit(Walk *w, icalcomponent *ev, icaltimetype occ, icaltimetype dtstart, icaltim
         e = g_date_time_add(s, g_date_time_difference(me, ms));
         g_date_time_unref(ms), g_date_time_unref(me);
     }
-    if (!overlaps(s, e, w->from, w->to) || w->out->len >= MAX_QUERY_OCCURRENCES) {
+    gboolean shown = overlaps(s, e, w->from, w->to);
+    if (shown && w->occurrences == 0) {
+        cut_short(w);
+        shown = FALSE;
+    }
+    if (!shown) {
         g_date_time_unref(s), g_date_time_unref(e), g_free(rid);
         return;
     }
+    w->occurrences--;
     g_ptr_array_add(w->out, make_event(w->calendar, ev, s, e, occ.is_date, rid));
 }
 
@@ -355,22 +350,26 @@ walk_series(Walk *w, icalcomponent *ev, icaltimetype dtstart, icaltimetype dtend
     /* no calendar program offers a rule by the second: its first occurrence */
     if (rule && rule->freq == ICAL_SECONDLY_RECURRENCE)
         rule = NULL;
+    /* the calendar's budget spent on other series: the first occurrence */
+    if (rule && w->steps == 0) {
+        cut_short(w);
+        rule = NULL;
+    }
     GPtrArray *starts = g_ptr_array_new_with_free_func(g_free);
     if (rule) {
         /* jump near the window (not with COUNT, which counts from DTSTART),
          * back by the series' length so a running occurrence is found */
         icaltimetype jump = icaltime_null_time();
-        if (rule->count == 0) {
+        if (rule->count == 0 && !sub_daily_interval(rule)) {
             GDateTime *ms = to_local(dtstart), *me = to_local(dtend);
             GDateTime *back = g_date_time_add(w->from, -g_date_time_difference(me, ms) - G_TIME_SPAN_DAY);
             if (g_date_time_compare(back, ms) > 0)
                 jump = from_local(back, dtstart);
             g_date_time_unref(ms), g_date_time_unref(me), g_date_time_unref(back);
         }
-        gboolean shifted = !icaltime_is_null_time(jump) && sub_daily_interval(rule);
-        icalrecur_iterator *it = icalrecur_iterator_new(rule, shifted ? aligned_start(rule, dtstart, jump) : dtstart);
+        icalrecur_iterator *it = icalrecur_iterator_new(rule, dtstart);
         if (it) {
-            if (!shifted && !icaltime_is_null_time(jump))
+            if (!icaltime_is_null_time(jump))
                 icalrecur_iterator_set_start(it, jump);
             gboolean ended = FALSE;
             for (int n = 0; n < MAX_STEPS && w->steps > 0; n++, w->steps--) {
@@ -390,9 +389,8 @@ walk_series(Walk *w, icalcomponent *ev, icaltimetype dtstart, icaltimetype dtend
                 g_ptr_array_add(starts, copy);
             }
             icalrecur_iterator_free(it);
-            if (!ended && g_hash_table_add(w->cut, g_strdup_printf("%s/%s", w->calendar, uid)))
-                g_message("%s: %s repeats too often to show it all; later occurrences are left out", w->calendar,
-                          uid);
+            if (!ended)
+                cut_short(w);
         }
     } else {
         icaltimetype *copy = g_new(icaltimetype, 1);
@@ -488,6 +486,7 @@ cc_store_events(CcStore *store, GDateTime *from, GDateTime *to, CcCalendarFilter
             continue;
         w.calendar = id;
         w.steps = MAX_CALENDAR_STEPS;
+        w.occurrences = MAX_CALENDAR_OCCURRENCES;
         walk_calendar(&w, cal);
     }
     g_ptr_array_sort(w.out, by_start);
@@ -511,6 +510,10 @@ find_master(icalcomponent *cal, const char *uid)
 CcStore *
 cc_store_new(const char *dir)
 {
+    /* other clients write empty values (LOCATION:, X-…:), and an untitled
+     * event's reminder an empty DESCRIPTION: without this libical flags
+     * them as errors, which makes the whole file read-only */
+    icalproperty_set_allow_empty_properties(true);
     CcStore *s = g_new0(CcStore, 1);
     s->dir = g_strdup(dir);
     s->calendars = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, (GDestroyNotify)icalcomponent_free);
@@ -816,6 +819,8 @@ apply_draft(icalcomponent *cal, icalcomponent *ev, const CcEvent *d, gboolean se
      * read as floating here, but kept for the programs that know it */
     char *unknown_tzid = NULL;
     icalproperty *old_start = icalcomponent_get_first_property(ev, ICAL_DTSTART_PROPERTY);
+    if (!old_start)
+        old_start = icalcomponent_get_first_property(ev, ICAL_RECURRENCEID_PROPERTY);
     icalparameter *tzid = old_start ? icalproperty_get_first_parameter(old_start, ICAL_TZID_PARAMETER) : NULL;
     if (!d->all_day && timed && !z && tzid)
         unknown_tzid = g_strdup(icalparameter_get_tzid(tzid));
@@ -929,6 +934,17 @@ cc_store_add(CcStore *s, const char *calendar, const CcEvent *d, GError **error)
         return NULL;
     }
     return uid;
+}
+
+/* The TZID of the series' DTSTART on `p`, a time of one occurrence: with
+ * none the time is floating, a time in every zone. */
+static void
+add_series_tzid(icalproperty *p, icalcomponent *master, icaltimetype t)
+{
+    icalproperty *start = icalcomponent_get_first_property(master, ICAL_DTSTART_PROPERTY);
+    icalparameter *tzid = start ? icalproperty_get_first_parameter(start, ICAL_TZID_PARAMETER) : NULL;
+    if (!t.is_date && tzid && !icalproperty_get_first_parameter(p, ICAL_TZID_PARAMETER))
+        icalproperty_add_parameter(p, icalparameter_clone(tzid));
 }
 
 /* The RECURRENCE-ID of an occurrence, in the form of the series' DTSTART. */
@@ -1068,7 +1084,9 @@ cc_store_update(CcStore *s, const CcEvent *old, const CcEvent *d, CcScope scope,
         if (!target && master) {
             target = icalcomponent_new(ICAL_VEVENT_COMPONENT);
             icalcomponent_set_uid(target, old->uid);
-            icalcomponent_set_recurrenceid(target, occurrence_time(master, old->rid));
+            icaltimetype rid = occurrence_time(master, old->rid);
+            icalcomponent_set_recurrenceid(target, rid);
+            add_series_tzid(icalcomponent_get_first_property(target, ICAL_RECURRENCEID_PROPERTY), master, rid);
             icalcomponent_add_component(cal, target);
         }
     } else {
@@ -1097,12 +1115,7 @@ exclude_occurrence(icalcomponent *cal, icalcomponent *master, const CcEvent *e)
     }
     icaltimetype t = occurrence_time(master, e->rid);
     icalproperty *x = icalproperty_new_exdate(t);
-    /* with no TZID an EXDATE is floating, a time in every zone: it takes
-     * the series' own, as DTSTART names it */
-    icalproperty *start = icalcomponent_get_first_property(master, ICAL_DTSTART_PROPERTY);
-    icalparameter *tzid = start ? icalproperty_get_first_parameter(start, ICAL_TZID_PARAMETER) : NULL;
-    if (!t.is_date && tzid)
-        icalproperty_add_parameter(x, icalparameter_clone(tzid));
+    add_series_tzid(x, master, t);
     icalcomponent_add_property(master, x);
     touch(master, TRUE);
 }

@@ -70,6 +70,8 @@ class Server(http.server.ThreadingHTTPServer):
         self.refuse_put = False  # every PUT with If-Match answered 412
         self.put_elsewhere = None  # address a PUT is redirected to
         self.on_report = None  # called before a REPORT is answered
+        self.on_feed = None  # called before the feed is answered
+        self.moved_to = ""  # server OLD is redirected to
 
     def put(self, path, text):
         self.items[path] = (f'"{sha1(text.encode()).hexdigest()[:12]}"', text)
@@ -124,7 +126,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not self.path.startswith(OLD):
             return False
         self.body()
-        self.send(308, headers=[("Location", CAL + self.path[len(OLD) :])])
+        location = self.server.moved_to + CAL + self.path[len(OLD) :]
+        self.send(308, headers=[("Location", location)])
         return True
 
     def allowed(self):
@@ -196,6 +199,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not self.allowed():
             return
         feed = self.server.feed
+        if self.path == "/feed.ics" and self.server.on_feed:
+            self.server.on_feed()
         if self.path == "/feed.ics" and feed:
             if self.headers.get("If-None-Match") == feed[0]:
                 self.send(304)
@@ -450,6 +455,19 @@ class SyncTest(Base):
         self.sync()
         self.assertEqual(self.read_local(), {"a": "A1", "b": "B1"})
 
+    def test_collection_moved_elsewhere(self):
+        """Guards: security refusal: a calendar moved to another server gets no writes there."""
+        self.server.moved_to = f"http://localhost:{self.server.server_address[1]}"
+        self.configure(
+            f"[Calendar work]\nName=Work\nKind=caldav\nUrl={self.server.base}{OLD}\n"
+        )
+        self.local.parent.mkdir(parents=True)
+        self.local.write_text(calendar(event("b", "B1")), encoding="utf-8")
+        p = self.sync(ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("localhost", p.stderr)
+        self.assertEqual(self.methods(), ["PROPFIND"])
+
     def test_put_refused(self):
         """Guards: persisted data: an edit the server keeps refusing ends as a conflict copy."""
         self.server.put(CAL + "a.ics", calendar(event("a", "A1")))
@@ -493,6 +511,17 @@ class SyncTest(Base):
         self.assertEqual(self.server.items[CAL + "a.ics"][1], text)
         # a failed run is due again
         self.assertNotIn("Synced", self.state.read_text(encoding="utf-8"))
+
+    def test_empty_values(self):
+        """Guards: regression: an event with an empty value another client wrote is synced."""
+        text = calendar(event("a", "A1")).replace(
+            "SUMMARY:A1", "SUMMARY:A1\r\nLOCATION:\r\nX-OTHER:"
+        )
+        self.server.put(CAL + "a.ics", text)
+        self.caldav()
+        self.sync()
+        self.assertEqual(self.read_local(), {"a": "A1"})
+        self.assertIn("X-OTHER:", self.local.read_text(encoding="utf-8"))
 
     def test_deleted_during_sync(self):
         """Guards: persisted data: a calendar deleted while a run has it does not come back."""
@@ -700,6 +729,22 @@ class KeyringTest(Base):
         p = self.sync(ok=False)
         self.assertEqual(p.returncode, 1)
         self.assertEqual(summaries(feed.read_text(encoding="utf-8")), {"h": "Holiday"})
+
+    def test_subscription_deleted_during_sync(self):
+        """Guards: regression: a subscription deleted while its feed downloads ends the run."""
+        self.server.feed = ('"f1"', calendar(event("h", "Holiday", "20261225")))
+        self.configure(
+            "[Calendar feed]\nName=Holidays\nKind=subscription\nUrl=127.0.0.1\n"
+        )
+        self.store(self.server.base + "/feed.ics", kind="subscription", calendar="feed")
+        self.server.on_feed = lambda: self.configure("")
+        self.sync()
+        self.assertFalse((self.calendars / "feed.ics").exists())
+        self.assertFalse(
+            (
+                self.dir / "state" / "big-wm-clock-calendar" / "sync" / "feed.ini"
+            ).exists()
+        )
 
     def test_subscription_address_hidden(self):
         """Guards: security refusal: a subscription's address, often a token, stays out of messages."""

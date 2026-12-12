@@ -48,7 +48,7 @@ No menu do calendário, **Calendários e contas…**:
 
 Quando o mesmo evento muda aqui e no servidor, vale a versão do servidor e a sua fica guardada em `~/.local/state/big-wm-clock-calendar/conflicts/`; a mensagem de estado da conta diz o arquivo. Excluir um calendário manda os eventos para a lixeira.
 
-A sincronização roda pelo dock-app (um minuto depois de entrar na sessão, depois no intervalo da assinatura ou conta) e ao abrir o calendário; `big-wm-calendar-sync` também roda à mão.
+A sincronização roda pelo dock-app (um minuto depois de entrar na sessão, depois no intervalo da assinatura ou conta, e uma vez cinco minutos depois de uma falha) e ao abrir o calendário; `big-wm-calendar-sync` também roda à mão.
 
 ### Arquivos
 
