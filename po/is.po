@@ -1,0 +1,945 @@
+# Icelandic translations for big-wm-clock-calendar package.
+# Copyright (C) 2026 THE big-wm-clock-calendar'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-wm-clock-calendar package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-clock-calendar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"PO-Revision-Date: 2026-12-11 21:51-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: is\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
+#: src/cc-dockapp.c
+msgid "Calendar"
+msgstr "Dagatal"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "Events, reminders and CalDAV calendars of the Clock & Calendar dock-app"
+msgstr ""
+"Atburðir, áminningar og CalDAV-dagatöl í dokkuforritinu Klukka og dagatal"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "agenda;event;reminder;caldav;ics;webcal;"
+msgstr "dagskrá;atburður;viðburður;áminning;caldav;ics;webcal;"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
+msgid "New Event"
+msgstr "Nýr atburður"
+
+#: src/cc-accounts.c
+msgid "Could not save the calendars"
+msgstr "Ekki tókst að vista dagatölin"
+
+#: src/cc-accounts.c
+msgid "On this computer only"
+msgstr "Aðeins á þessari tölvu"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Not synced: %s"
+msgstr "Ekki samstillt: %s"
+
+#. TRANSLATORS: when a calendar last synced (strftime)
+#: src/cc-accounts.c
+msgid "%x at %H:%M"
+msgstr "%-d.%-m.%Y kl. %H:%M"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Synced on %s"
+msgstr "Samstillt %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "%s. Changes the server replaced are kept in %s"
+msgstr "%s. Breytingar sem þjónninn skipti út eru geymdar í %s"
+
+#: src/cc-accounts.c
+msgid "Synced"
+msgstr "Samstillt"
+
+#: src/cc-accounts.c
+msgid "Not synced yet"
+msgstr "Ekki samstillt enn"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Subscription, read-only · %s"
+msgstr "Áskrift, aðeins lesanleg · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV · %s at %s"
+msgstr "CalDAV · %s á %s"
+
+#: src/cc-accounts.c
+msgid "Local calendar"
+msgstr "Staðbundið dagatal"
+
+#: src/cc-accounts.c src/cc-editor.c src/cc-window.c
+msgid "_Cancel"
+msgstr "_Hætta við"
+
+#: src/cc-accounts.c src/cc-editor.c
+#, c-format
+msgid "Delete “%s”?"
+msgstr "Eyða „%s“?"
+
+#: src/cc-accounts.c
+msgid "Its events go to the trash, where they can be restored from."
+msgstr "Atburðir þess fara í ruslið, þaðan sem hægt er að endurheimta þá."
+
+#: src/cc-accounts.c
+msgid ""
+"The copy on this computer goes to the trash; the server keeps its events."
+msgstr "Afritið á þessari tölvu fer í ruslið; þjónninn heldur atburðum sínum."
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Delete"
+msgstr "_Eyða"
+
+#: src/cc-accounts.c
+msgid "Could not move the calendar to the trash"
+msgstr "Ekki tókst að færa dagatalið í ruslið"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Color of “%s”"
+msgstr "Litur á „%s“"
+
+#: src/cc-accounts.c
+msgid "Calendar name"
+msgstr "Heiti dagatals"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Delete “%s”"
+msgstr "Eyða „%s“"
+
+#: src/cc-accounts.c
+msgid "New Calendar"
+msgstr "Nýtt dagatal"
+
+#: src/cc-accounts.c
+msgid "Subscribe to a Calendar"
+msgstr "Gerast áskrifandi að dagatali"
+
+#: src/cc-accounts.c
+msgid "_Subscribe"
+msgstr "_Gerast áskrifandi"
+
+#: src/cc-accounts.c
+msgid "_Address"
+msgstr "_Vistfang"
+
+#: src/cc-accounts.c
+msgid "_Name"
+msgstr "H_eiti"
+
+#: src/cc-accounts.c
+msgid "The address is kept in the keyring: it may hold a private key."
+msgstr ""
+"Vistfangið er geymt í lyklakippunni, því það getur innihaldið einkalykil."
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Calendar subscription “%s”"
+msgstr "Dagatalsáskrift „%s“"
+
+#: src/cc-accounts.c
+msgid "Could not keep the address in the keyring"
+msgstr "Ekki tókst að geyma vistfangið í lyklakippunni"
+
+#: src/cc-accounts.c
+msgid "Choose the calendars to add:"
+msgstr "Veldu dagatölin sem á að bæta við:"
+
+#: src/cc-accounts.c
+msgid "No calendars found"
+msgstr "Engin dagatöl fundust"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not reach the calendars: %s"
+msgstr "Ekki náðist í dagatölin: %s"
+
+#: src/cc-accounts.c
+msgid "Looking for calendars…"
+msgstr "Leita að dagatölum…"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV password of %s at %s"
+msgstr "CalDAV-lykilorð %s á %s"
+
+#: src/cc-accounts.c
+msgid "Could not keep the password in the keyring"
+msgstr "Ekki tókst að geyma lykilorðið í lyklakippunni"
+
+#: src/cc-accounts.c
+msgid "Add a CalDAV Account"
+msgstr "Bæta við CalDAV-aðgangi"
+
+#: src/cc-accounts.c
+msgid "_Add"
+msgstr "Bæt_a við"
+
+#: src/cc-accounts.c
+msgid "_Server"
+msgstr "_Þjónn"
+
+#: src/cc-accounts.c
+msgid "_User"
+msgstr "_Notandi"
+
+#: src/cc-accounts.c
+msgid "_Password"
+msgstr "_Lykilorð"
+
+#: src/cc-accounts.c
+msgid "_Find Calendars"
+msgstr "_Finna dagatöl"
+
+#: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "Lykilorðið er geymt í lyklakippunni."
+
+#: src/cc-accounts.c
+msgid "Calendars and Accounts"
+msgstr "Dagatöl og aðgangar"
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Close"
+msgstr "_Loka"
+
+#: src/cc-accounts.c
+msgid "_New Calendar"
+msgstr "_Nýtt dagatal"
+
+#: src/cc-accounts.c
+msgid "_Subscribe…"
+msgstr "_Gerast áskrifandi…"
+
+#: src/cc-accounts.c
+msgid "Add _CalDAV Account…"
+msgstr "Bæta við _CalDAV-aðgangi…"
+
+#: src/cc-accounts.c
+msgid "Sync Now"
+msgstr "Samstilla núna"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-face.c
+msgctxt "event"
+msgid "all day"
+msgstr "allan daginn"
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "Ekki tókst að lesa %s; það er látið óbreytt þar til það tekst"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Time and calendar"
+msgstr "Tími og dagatal"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Calendar and agenda"
+msgstr "Dagatal og dagskrá"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-popup.c src/cc-window.c
+msgid "Agenda"
+msgstr "Dagskrá"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Complete"
+msgstr "Allt"
+
+#: src/cc-app.c
+msgid "Could not save the settings"
+msgstr "Ekki tókst að vista stillingarnar"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Clock & Calendar"
+msgstr "Klukka og dagatal"
+
+#: src/cc-app.c src/cc-popup.c
+msgid "_Open Calendar"
+msgstr "_Opna dagatal"
+
+#: src/cc-app.c
+msgid "_New Event…"
+msgstr "_Nýr atburður…"
+
+#: src/cc-app.c
+msgid "_Layout"
+msgstr "_Framsetning"
+
+#: src/cc-app.c
+msgid "_24-hour clock"
+msgstr "_24 tíma klukka"
+
+#: src/cc-app.c
+msgid "Show _seconds"
+msgstr "Sýna _sekúndur"
+
+#: src/cc-app.c
+msgid "_Discreet (hide event titles)"
+msgstr "_Hógvært (fela titla atburða)"
+
+#: src/cc-app.c
+msgid "_Window Maker Options…"
+msgstr "Valkostir _Window Maker…"
+
+#: src/cc-app.c
+msgid "A_bout"
+msgstr "_Um"
+
+#: src/cc-app.c
+msgid "Create an event"
+msgstr "Búa til atburð"
+
+#: src/cc-calendars.c src/cc-editor.c
+msgid "Personal"
+msgstr "Persónulegt"
+
+#: src/cc-dockapp.c
+msgid "Open Calendar"
+msgstr "Opna dagatal"
+
+#: src/cc-dockapp.c
+msgid "New Event..."
+msgstr "Nýr atburður..."
+
+#: src/cc-dockapp.c
+msgid "Layout"
+msgstr "Framsetning"
+
+#: src/cc-dockapp.c
+msgid "24-hour clock"
+msgstr "24 tíma klukka"
+
+#: src/cc-dockapp.c
+msgid "Show seconds"
+msgstr "Sýna sekúndur"
+
+#: src/cc-dockapp.c
+msgid "Discreet (hide event titles)"
+msgstr "Hógvært (fela titla atburða)"
+
+#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
+#: src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "Atburður"
+
+#. TRANSLATORS: a date on the editor's buttons (strftime)
+#: src/cc-editor.c
+msgctxt "editor"
+msgid "%a, %b %-d, %Y"
+msgstr "%a %-d. %b %Y"
+
+#: src/cc-editor.c
+msgid "Type the time as 14:30 (or 2:30 pm)."
+msgstr "Sláðu inn tímann sem 14:30 (eða 2:30 pm)."
+
+#: src/cc-editor.c
+msgid "The event ends before it starts."
+msgstr "Atburðurinn endar áður en hann hefst."
+
+#: src/cc-editor.c
+msgid "The repetition ends before the event starts."
+msgstr "Endurtekningin endar áður en atburðurinn hefst."
+
+#: src/cc-editor.c
+msgid ""
+"The event repeats. The change can be only for this day, or for every "
+"repetition."
+msgstr ""
+"Atburðurinn endurtekur sig. Breytingin getur gilt aðeins fyrir þennan dag eða"
+" fyrir allar endurtekningar."
+
+#: src/cc-editor.c
+msgid "Change this event?"
+msgstr "Breyta þessum atburði?"
+
+#: src/cc-editor.c
+msgid "Only _This Day"
+msgstr "Aðeins _þennan dag"
+
+#: src/cc-editor.c
+msgid "_Every Repetition"
+msgstr "_Allar endurtekningar"
+
+#: src/cc-editor.c
+msgid "Could not save the event"
+msgstr "Ekki tókst að vista atburðinn"
+
+#: src/cc-editor.c
+msgid "Delete this event?"
+msgstr "Eyða þessum atburði?"
+
+#: src/cc-editor.c
+msgid "Delete Only _This Day"
+msgstr "Eyða aðeins _þessum degi"
+
+#: src/cc-editor.c
+msgid "Delete _Every Repetition"
+msgstr "Eyða _öllum endurtekningum"
+
+#: src/cc-editor.c
+msgid "Could not delete the event"
+msgstr "Ekki tókst að eyða atburðinum"
+
+#: src/cc-editor.c
+msgid "None"
+msgstr "Engin"
+
+#: src/cc-editor.c
+msgid "At the start"
+msgstr "Við upphaf"
+
+#: src/cc-editor.c
+msgid "5 minutes before"
+msgstr "5 mínútum áður"
+
+#: src/cc-editor.c
+msgid "10 minutes before"
+msgstr "10 mínútum áður"
+
+#: src/cc-editor.c
+msgid "15 minutes before"
+msgstr "15 mínútum áður"
+
+#: src/cc-editor.c
+msgid "30 minutes before"
+msgstr "30 mínútum áður"
+
+#: src/cc-editor.c
+msgid "1 hour before"
+msgstr "1 klukkustund áður"
+
+#: src/cc-editor.c
+msgid "1 day before"
+msgstr "1 degi áður"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%u reminder)"
+msgid_plural "As it is (%u reminders)"
+msgstr[0] "Óbreytt (%u áminning)"
+msgstr[1] "Óbreytt (%u áminningar)"
+
+#: src/cc-editor.c
+msgid "Event"
+msgstr "Atburður"
+
+#: src/cc-editor.c
+msgid "Edit Event"
+msgstr "Breyta atburði"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Save"
+msgstr "_Vista"
+
+#: src/cc-editor.c
+msgid "What is it?"
+msgstr "Hvað er þetta?"
+
+#: src/cc-editor.c
+msgid "_Title"
+msgstr "_Titill"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Calendar"
+msgstr "_Dagatal"
+
+#: src/cc-editor.c
+msgid "_All day"
+msgstr "_Allan daginn"
+
+#: src/cc-editor.c
+msgid "_Starts"
+msgstr "He_fst"
+
+#: src/cc-editor.c
+msgid "_Ends"
+msgstr "Enda_r"
+
+#: src/cc-editor.c
+msgid "Does not repeat"
+msgstr "Endurtekst ekki"
+
+#: src/cc-editor.c
+msgid "Every day"
+msgstr "Á hverjum degi"
+
+#: src/cc-editor.c
+msgid "Every week"
+msgstr "Í hverri viku"
+
+#: src/cc-editor.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "Hvern virkan dag (mánudag til föstudags)"
+
+#: src/cc-editor.c
+msgid "Every month"
+msgstr "Í hverjum mánuði"
+
+#: src/cc-editor.c
+msgid "Every year"
+msgstr "Á hverju ári"
+
+#: src/cc-editor.c
+msgid "_Repeats"
+msgstr "End_urtekst"
+
+#: src/cc-editor.c
+msgid "Forever"
+msgstr "Endalaust"
+
+#: src/cc-editor.c
+msgid "Until"
+msgstr "Þar til"
+
+#: src/cc-editor.c
+msgid "A number of times"
+msgstr "Tiltekinn fjölda skipta"
+
+#: src/cc-editor.c
+msgid "Repetition e_nds"
+msgstr "Endurtekning e_ndar"
+
+#: src/cc-editor.c
+msgid "Re_minder"
+msgstr "Á_minning"
+
+#: src/cc-editor.c
+msgid "_Place"
+msgstr "_Staður"
+
+#: src/cc-editor.c
+msgid "_Link"
+msgstr "Ten_gill"
+
+#: src/cc-editor.c
+msgid "_Notes"
+msgstr "Athugasemd_ir"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%s)"
+msgstr "Óbreytt (%s)"
+
+#: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Þetta dagatal er áskrift: atburði þess er aðeins hægt að lesa."
+
+#: src/cc-face.c
+msgctxt "countdown"
+msgid "now"
+msgstr "núna"
+
+#. TRANSLATORS: time until an event, on a 56 px face: keep it short
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d min"
+msgstr "eftir %d mín"
+
+#. TRANSLATORS: time until an event in hours and minutes, eg. "in 1 h 05"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d h %02d"
+msgstr "eftir %d klst %02d"
+
+#. TRANSLATORS: an event in progress: the time it ends
+#: src/cc-face.c
+#, c-format
+msgctxt "event"
+msgid "to %s"
+msgstr "til %s"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "no events"
+msgstr "engir atburðir"
+
+#. TRANSLATORS: more events today after the one shown
+#: src/cc-face.c
+#, c-format
+msgid "+%d event"
+msgid_plural "+%d events"
+msgstr[0] "+%d atburður"
+msgstr[1] "+%d atburðir"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "NOW"
+msgstr "NÚNA"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "AGENDA"
+msgstr "DAGSKRÁ"
+
+#: src/cc-popup.c
+#, c-format
+msgid "%d more…"
+msgid_plural "%d more…"
+msgstr[0] "%d í viðbót…"
+msgstr[1] "%d í viðbót…"
+
+#. TRANSLATORS: the date under the weekday in the popup (strftime)
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "%B %-d, %Y"
+msgstr "%-d. %B %Y"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Now"
+msgstr "Núna"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Later today"
+msgstr "Síðar í dag"
+
+#: src/cc-popup.c
+msgid "Nothing more today"
+msgstr "Ekkert meira í dag"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Tomorrow"
+msgstr "Á morgun"
+
+#: src/cc-popup.c
+msgid "No events"
+msgstr "Engir atburðir"
+
+#: src/cc-popup.c src/cc-window.c
+msgid "_New Event"
+msgstr "_Nýr atburður"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr "%s: ekki iCalendar-skrá"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr "%s: ekki heiti á dagatali"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr "%s: ekki tókst að lesa sumar línur; dagatalið er aðeins lesanlegt"
+
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr ""
+"%s er með línur sem þetta forrit getur ekki lesið; það er látið óbreytt"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr "%s: atburðurinn er ekki lengur til"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr "%s: ekki tókst að lesa sumar línur og þeim var sleppt"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr "%s: dagatalið er ekki til"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the answer is over %d MiB"
+msgstr "%s: svarið er stærra en %d MiB"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: not a web address"
+msgstr "%s: ekki veffang"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr "%s: lykilorðið er aðeins sent til annarrar tölvu um https"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the server answered %u %s"
+msgstr "%s: þjónninn svaraði %u %s"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
+msgstr "%s: á öðrum þjóni, sleppt\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: no calendar of events there"
+msgstr "%s: þar er ekkert atburðadagatal"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The address of “%s” is not in the keyring"
+msgstr "Vistfang „%s“ er ekki í lyklakippunni"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: outside the calendar, left alone\n"
+msgstr "%s: utan dagatalsins, látið óhreyft\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr ""
+"%s: atburður sem þetta dagatal getur ekki lesið, látinn vera eins og hann "
+"var\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” moved to another server (%s)"
+msgstr "„%s“ fluttist á annan þjón (%s)"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] "Ekki tókst að lesa %u atburð á þjóninum"
+msgstr[1] "Ekki tókst að lesa %u atburði á þjóninum"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: %s; starting over\n"
+msgstr "%s: %s; byrjað upp á nýtt\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The password of %s is not in the keyring"
+msgstr "Lykilorð %s er ekki í lyklakippunni"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” has no address"
+msgstr "„%s“ er ekki með vistfang"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: changes made here and on the server; yours are kept in %s\n"
+msgstr "%s: breytingar gerðar hér og á þjóninum; þínar eru geymdar í %s\n"
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
+msgstr "Aðeins dagatölin þar sem uppfærslubilið er liðið"
+
+#: src/cc-sync.c
+msgid "List the calendars of a CalDAV account (password on standard input)"
+msgstr "Telja upp dagatöl CalDAV-aðgangs (lykilorð á staðalinntaki)"
+
+#: src/cc-sync.c
+msgid "ADDRESS"
+msgstr "VISTFANG"
+
+#: src/cc-sync.c
+msgid "The account's user name"
+msgstr "Notandanafn aðgangsins"
+
+#: src/cc-sync.c
+msgid "NAME"
+msgstr "HEITI"
+
+#: src/cc-sync.c
+msgid "[CALENDAR…]"
+msgstr "[DAGATAL…]"
+
+#: src/cc-sync.c
+msgid "Downloads the subscribed calendars and syncs the CalDAV ones."
+msgstr "Sækir áskriftardagatölin og samstillir CalDAV-dagatölin."
+
+#: src/cc-sync.c
+#, c-format
+msgid "Could not take the sync lock: %s\n"
+msgstr "Ekki tókst að fá samstillingarlásinn: %s\n"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] "%d í viðbót"
+msgstr[1] "%d í viðbót"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d"
+msgstr "%A %-d. %B"
+
+#: src/cc-window.c
+#, c-format
+msgid "%s, %d event"
+msgid_plural "%s, %d events"
+msgstr[0] "%s, %d atburður"
+msgstr[1] "%s, %d atburðir"
+
+#. TRANSLATORS: a day's heading in the week view (strftime)
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%a %-d"
+msgstr "%a %-d."
+
+#: src/cc-window.c
+#, c-format
+msgid "No events in the next %d day."
+msgid_plural "No events in the next %d days."
+msgstr[0] "Engir atburðir næsta %d dag."
+msgstr[1] "Engir atburðir næstu %d daga."
+
+#: src/cc-window.c
+msgid "Could not save the list of calendars"
+msgstr "Ekki tókst að vista lista dagatala"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d, %Y"
+msgstr "%A %-d. %B %Y"
+
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%b %-d"
+msgstr "%-d. %b"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%b %-d, %Y"
+msgstr "%-d. %b %Y"
+
+#. TRANSLATORS: the week view's title: from the first day to the last
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "%s – %s"
+msgstr "%s – %s"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %Y"
+msgstr "%B %Y"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %-d, %Y"
+msgstr "%-d. %B %Y"
+
+#. TRANSLATORS: the agenda's title
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "From %s"
+msgstr "Frá %s"
+
+#: src/cc-window.c
+msgid "Calendars (iCalendar)"
+msgstr "Dagatöl (iCalendar)"
+
+#: src/cc-window.c
+msgid "Import Events"
+msgstr "Flytja inn atburði"
+
+#: src/cc-window.c
+msgid "_Open"
+msgstr "_Opna"
+
+#: src/cc-window.c
+msgid "_Import"
+msgstr "_Flytja inn"
+
+#: src/cc-window.c
+msgid "Could not import the events"
+msgstr "Ekki tókst að flytja inn atburðina"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d event imported."
+msgid_plural "%d events imported."
+msgstr[0] "%d atburður fluttur inn."
+msgstr[1] "%d atburðir fluttir inn."
+
+#: src/cc-window.c
+msgid "Export a Calendar"
+msgstr "Flytja út dagatal"
+
+#: src/cc-window.c
+msgid "_Next"
+msgstr "_Næsta"
+
+#: src/cc-window.c
+msgid "Could not export the calendar"
+msgstr "Ekki tókst að flytja út dagatalið"
+
+#: src/cc-window.c
+msgid "_Today"
+msgstr "Í _dag"
+
+#: src/cc-window.c
+msgid "Previous"
+msgstr "Fyrra"
+
+#: src/cc-window.c
+msgid "Next"
+msgstr "Næsta"
+
+#: src/cc-window.c
+msgid "_Import Events…"
+msgstr "_Flytja inn atburði…"
+
+#: src/cc-window.c
+msgid "_Export a Calendar…"
+msgstr "Flytja _út dagatal…"
+
+#: src/cc-window.c
+msgid "_Calendars and Accounts…"
+msgstr "_Dagatöl og aðgangar…"
+
+#: src/cc-window.c
+msgid "Menu"
+msgstr "Valmynd"
+
+#: src/cc-window.c
+msgid "Day"
+msgstr "Dagur"
+
+#: src/cc-window.c
+msgid "Week"
+msgstr "Vika"
+
+#: src/cc-window.c
+msgid "Month"
+msgstr "Mánuður"
+
+#: src/cc-window.c
+msgid "Year"
+msgstr "Ár"
+
+#: src/cc-window.c
+msgid "Calendars"
+msgstr "Dagatöl"

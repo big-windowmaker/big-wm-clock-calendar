@@ -545,6 +545,7 @@ fill_week(Grid *g, GDateTime *selected)
     for (int k = 0; k < days; k++) {
         GDateTime *d = g_date_time_add_days(g->first, k);
         /* TRANSLATORS: a day's heading in the week view (strftime) */
+        /* xgettext:no-c-format */
         char *label = g_date_time_format(d, days == 7 ? C_("window", "%a %-d") : C_("window", "%A, %B %-d"));
         GtkWidget *h = gtk_button_new_with_label(label);
         g_free(label);

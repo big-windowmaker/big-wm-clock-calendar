@@ -1,0 +1,943 @@
+# Danish translations for big-wm-clock-calendar package.
+# Copyright (C) 2026 THE big-wm-clock-calendar'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-wm-clock-calendar package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-clock-calendar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"PO-Revision-Date: 2026-12-11 21:51-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: da\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
+#: src/cc-dockapp.c
+msgid "Calendar"
+msgstr "Kalender"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "Events, reminders and CalDAV calendars of the Clock & Calendar dock-app"
+msgstr ""
+"Begivenheder, påmindelser og CalDAV-kalendere i dock-appen Ur og kalender"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "agenda;event;reminder;caldav;ics;webcal;"
+msgstr "agenda;begivenhed;aftale;påmindelse;caldav;ics;webcal;"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
+msgid "New Event"
+msgstr "Ny begivenhed"
+
+#: src/cc-accounts.c
+msgid "Could not save the calendars"
+msgstr "Kunne ikke gemme kalenderne"
+
+#: src/cc-accounts.c
+msgid "On this computer only"
+msgstr "Kun på denne computer"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Not synced: %s"
+msgstr "Ikke synkroniseret: %s"
+
+#. TRANSLATORS: when a calendar last synced (strftime)
+#: src/cc-accounts.c
+msgid "%x at %H:%M"
+msgstr "%x kl. %H:%M"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Synced on %s"
+msgstr "Synkroniseret %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "%s. Changes the server replaced are kept in %s"
+msgstr "%s. Ændringer, som serveren erstattede, er gemt i %s"
+
+#: src/cc-accounts.c
+msgid "Synced"
+msgstr "Synkroniseret"
+
+#: src/cc-accounts.c
+msgid "Not synced yet"
+msgstr "Endnu ikke synkroniseret"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Subscription, read-only · %s"
+msgstr "Abonnement, skrivebeskyttet · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV · %s at %s"
+msgstr "CalDAV · %s på %s"
+
+#: src/cc-accounts.c
+msgid "Local calendar"
+msgstr "Lokal kalender"
+
+#: src/cc-accounts.c src/cc-editor.c src/cc-window.c
+msgid "_Cancel"
+msgstr "_Annullér"
+
+#: src/cc-accounts.c src/cc-editor.c
+#, c-format
+msgid "Delete “%s”?"
+msgstr "Slet “%s”?"
+
+#: src/cc-accounts.c
+msgid "Its events go to the trash, where they can be restored from."
+msgstr "Dens begivenheder flyttes til papirkurven, hvorfra de kan gendannes."
+
+#: src/cc-accounts.c
+msgid ""
+"The copy on this computer goes to the trash; the server keeps its events."
+msgstr ""
+"Kopien på denne computer flyttes til papirkurven; serveren beholder sine "
+"begivenheder."
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Delete"
+msgstr "_Slet"
+
+#: src/cc-accounts.c
+msgid "Could not move the calendar to the trash"
+msgstr "Kunne ikke flytte kalenderen til papirkurven"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Color of “%s”"
+msgstr "Farve for “%s”"
+
+#: src/cc-accounts.c
+msgid "Calendar name"
+msgstr "Kalenderens navn"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Delete “%s”"
+msgstr "Slet “%s”"
+
+#: src/cc-accounts.c
+msgid "New Calendar"
+msgstr "Ny kalender"
+
+#: src/cc-accounts.c
+msgid "Subscribe to a Calendar"
+msgstr "Abonnér på en kalender"
+
+#: src/cc-accounts.c
+msgid "_Subscribe"
+msgstr "A_bonnér"
+
+#: src/cc-accounts.c
+msgid "_Address"
+msgstr "A_dresse"
+
+#: src/cc-accounts.c
+msgid "_Name"
+msgstr "_Navn"
+
+#: src/cc-accounts.c
+msgid "The address is kept in the keyring: it may hold a private key."
+msgstr "Adressen gemmes i nøgleringen, da den kan indeholde en privat nøgle."
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Calendar subscription “%s”"
+msgstr "Kalenderabonnement “%s”"
+
+#: src/cc-accounts.c
+msgid "Could not keep the address in the keyring"
+msgstr "Kunne ikke gemme adressen i nøgleringen"
+
+#: src/cc-accounts.c
+msgid "Choose the calendars to add:"
+msgstr "Vælg de kalendere, der skal tilføjes:"
+
+#: src/cc-accounts.c
+msgid "No calendars found"
+msgstr "Ingen kalendere fundet"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not reach the calendars: %s"
+msgstr "Kunne ikke nå kalenderne: %s"
+
+#: src/cc-accounts.c
+msgid "Looking for calendars…"
+msgstr "Leder efter kalendere…"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV password of %s at %s"
+msgstr "CalDAV-adgangskode for %s på %s"
+
+#: src/cc-accounts.c
+msgid "Could not keep the password in the keyring"
+msgstr "Kunne ikke gemme adgangskoden i nøgleringen"
+
+#: src/cc-accounts.c
+msgid "Add a CalDAV Account"
+msgstr "Tilføj en CalDAV-konto"
+
+#: src/cc-accounts.c
+msgid "_Add"
+msgstr "_Tilføj"
+
+#: src/cc-accounts.c
+msgid "_Server"
+msgstr "_Server"
+
+#: src/cc-accounts.c
+msgid "_User"
+msgstr "_Bruger"
+
+#: src/cc-accounts.c
+msgid "_Password"
+msgstr "A_dgangskode"
+
+#: src/cc-accounts.c
+msgid "_Find Calendars"
+msgstr "_Find kalendere"
+
+#: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "Adgangskoden gemmes i nøgleringen."
+
+#: src/cc-accounts.c
+msgid "Calendars and Accounts"
+msgstr "Kalendere og konti"
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Close"
+msgstr "_Luk"
+
+#: src/cc-accounts.c
+msgid "_New Calendar"
+msgstr "_Ny kalender"
+
+#: src/cc-accounts.c
+msgid "_Subscribe…"
+msgstr "_Abonnér…"
+
+#: src/cc-accounts.c
+msgid "Add _CalDAV Account…"
+msgstr "Tilføj _CalDAV-konto…"
+
+#: src/cc-accounts.c
+msgid "Sync Now"
+msgstr "Synkronisér nu"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-face.c
+msgctxt "event"
+msgid "all day"
+msgstr "hele dagen"
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "Kunne ikke læse %s; den forbliver uændret, indtil det lykkes"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Time and calendar"
+msgstr "Tid og kalender"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Calendar and agenda"
+msgstr "Kalender og dagsorden"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-popup.c src/cc-window.c
+msgid "Agenda"
+msgstr "Dagsorden"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Complete"
+msgstr "Komplet"
+
+#: src/cc-app.c
+msgid "Could not save the settings"
+msgstr "Kunne ikke gemme indstillingerne"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Clock & Calendar"
+msgstr "Ur og kalender"
+
+#: src/cc-app.c src/cc-popup.c
+msgid "_Open Calendar"
+msgstr "_Åbn kalender"
+
+#: src/cc-app.c
+msgid "_New Event…"
+msgstr "_Ny begivenhed…"
+
+#: src/cc-app.c
+msgid "_Layout"
+msgstr "_Layout"
+
+#: src/cc-app.c
+msgid "_24-hour clock"
+msgstr "_24-timers ur"
+
+#: src/cc-app.c
+msgid "Show _seconds"
+msgstr "Vis _sekunder"
+
+#: src/cc-app.c
+msgid "_Discreet (hide event titles)"
+msgstr "_Diskret (skjul begivenhedernes titler)"
+
+#: src/cc-app.c
+msgid "_Window Maker Options…"
+msgstr "Indstillinger for _Window Maker…"
+
+#: src/cc-app.c
+msgid "A_bout"
+msgstr "_Om"
+
+#: src/cc-app.c
+msgid "Create an event"
+msgstr "Opret en begivenhed"
+
+#: src/cc-calendars.c src/cc-editor.c
+msgid "Personal"
+msgstr "Personlig"
+
+#: src/cc-dockapp.c
+msgid "Open Calendar"
+msgstr "Åbn kalender"
+
+#: src/cc-dockapp.c
+msgid "New Event..."
+msgstr "Ny begivenhed..."
+
+#: src/cc-dockapp.c
+msgid "Layout"
+msgstr "Layout"
+
+#: src/cc-dockapp.c
+msgid "24-hour clock"
+msgstr "24-timers ur"
+
+#: src/cc-dockapp.c
+msgid "Show seconds"
+msgstr "Vis sekunder"
+
+#: src/cc-dockapp.c
+msgid "Discreet (hide event titles)"
+msgstr "Diskret (skjul begivenhedernes titler)"
+
+#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
+#: src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "Begivenhed"
+
+#. TRANSLATORS: a date on the editor's buttons (strftime)
+#: src/cc-editor.c
+msgctxt "editor"
+msgid "%a, %b %-d, %Y"
+msgstr "%a %-d. %b %Y"
+
+#: src/cc-editor.c
+msgid "Type the time as 14:30 (or 2:30 pm)."
+msgstr "Skriv tidspunktet som 14:30 (eller 2:30 pm)."
+
+#: src/cc-editor.c
+msgid "The event ends before it starts."
+msgstr "Begivenheden slutter, før den begynder."
+
+#: src/cc-editor.c
+msgid "The repetition ends before the event starts."
+msgstr "Gentagelsen slutter, før begivenheden begynder."
+
+#: src/cc-editor.c
+msgid ""
+"The event repeats. The change can be only for this day, or for every "
+"repetition."
+msgstr ""
+"Begivenheden gentages. Ændringen kan gælde kun denne dag eller alle "
+"gentagelser."
+
+#: src/cc-editor.c
+msgid "Change this event?"
+msgstr "Ændr denne begivenhed?"
+
+#: src/cc-editor.c
+msgid "Only _This Day"
+msgstr "Kun _denne dag"
+
+#: src/cc-editor.c
+msgid "_Every Repetition"
+msgstr "Alle _gentagelser"
+
+#: src/cc-editor.c
+msgid "Could not save the event"
+msgstr "Kunne ikke gemme begivenheden"
+
+#: src/cc-editor.c
+msgid "Delete this event?"
+msgstr "Slet denne begivenhed?"
+
+#: src/cc-editor.c
+msgid "Delete Only _This Day"
+msgstr "Slet kun _denne dag"
+
+#: src/cc-editor.c
+msgid "Delete _Every Repetition"
+msgstr "Slet alle _gentagelser"
+
+#: src/cc-editor.c
+msgid "Could not delete the event"
+msgstr "Kunne ikke slette begivenheden"
+
+#: src/cc-editor.c
+msgid "None"
+msgstr "Ingen"
+
+#: src/cc-editor.c
+msgid "At the start"
+msgstr "Ved start"
+
+#: src/cc-editor.c
+msgid "5 minutes before"
+msgstr "5 minutter før"
+
+#: src/cc-editor.c
+msgid "10 minutes before"
+msgstr "10 minutter før"
+
+#: src/cc-editor.c
+msgid "15 minutes before"
+msgstr "15 minutter før"
+
+#: src/cc-editor.c
+msgid "30 minutes before"
+msgstr "30 minutter før"
+
+#: src/cc-editor.c
+msgid "1 hour before"
+msgstr "1 time før"
+
+#: src/cc-editor.c
+msgid "1 day before"
+msgstr "1 dag før"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%u reminder)"
+msgid_plural "As it is (%u reminders)"
+msgstr[0] "Uændret (%u påmindelse)"
+msgstr[1] "Uændret (%u påmindelser)"
+
+#: src/cc-editor.c
+msgid "Event"
+msgstr "Begivenhed"
+
+#: src/cc-editor.c
+msgid "Edit Event"
+msgstr "Redigér begivenhed"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Save"
+msgstr "_Gem"
+
+#: src/cc-editor.c
+msgid "What is it?"
+msgstr "Hvad drejer det sig om?"
+
+#: src/cc-editor.c
+msgid "_Title"
+msgstr "_Titel"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Calendar"
+msgstr "_Kalender"
+
+#: src/cc-editor.c
+msgid "_All day"
+msgstr "_Hele dagen"
+
+#: src/cc-editor.c
+msgid "_Starts"
+msgstr "_Begynder"
+
+#: src/cc-editor.c
+msgid "_Ends"
+msgstr "Sl_utter"
+
+#: src/cc-editor.c
+msgid "Does not repeat"
+msgstr "Gentages ikke"
+
+#: src/cc-editor.c
+msgid "Every day"
+msgstr "Hver dag"
+
+#: src/cc-editor.c
+msgid "Every week"
+msgstr "Hver uge"
+
+#: src/cc-editor.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "Hver hverdag (mandag til fredag)"
+
+#: src/cc-editor.c
+msgid "Every month"
+msgstr "Hver måned"
+
+#: src/cc-editor.c
+msgid "Every year"
+msgstr "Hvert år"
+
+#: src/cc-editor.c
+msgid "_Repeats"
+msgstr "G_entages"
+
+#: src/cc-editor.c
+msgid "Forever"
+msgstr "For altid"
+
+#: src/cc-editor.c
+msgid "Until"
+msgstr "Indtil"
+
+#: src/cc-editor.c
+msgid "A number of times"
+msgstr "Et antal gange"
+
+#: src/cc-editor.c
+msgid "Repetition e_nds"
+msgstr "Gentagelsen slutte_r"
+
+#: src/cc-editor.c
+msgid "Re_minder"
+msgstr "På_mindelse"
+
+#: src/cc-editor.c
+msgid "_Place"
+msgstr "Ste_d"
+
+#: src/cc-editor.c
+msgid "_Link"
+msgstr "_Link"
+
+#: src/cc-editor.c
+msgid "_Notes"
+msgstr "_Noter"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%s)"
+msgstr "Uændret (%s)"
+
+#: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Denne kalender er et abonnement: dens begivenheder kan kun læses."
+
+#: src/cc-face.c
+msgctxt "countdown"
+msgid "now"
+msgstr "nu"
+
+#. TRANSLATORS: time until an event, on a 56 px face: keep it short
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d min"
+msgstr "om %d min"
+
+#. TRANSLATORS: time until an event in hours and minutes, eg. "in 1 h 05"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d h %02d"
+msgstr "om %d t %02d"
+
+#. TRANSLATORS: an event in progress: the time it ends
+#: src/cc-face.c
+#, c-format
+msgctxt "event"
+msgid "to %s"
+msgstr "til %s"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "no events"
+msgstr "ingen begivenheder"
+
+#. TRANSLATORS: more events today after the one shown
+#: src/cc-face.c
+#, c-format
+msgid "+%d event"
+msgid_plural "+%d events"
+msgstr[0] "+%d begivenhed"
+msgstr[1] "+%d begivenheder"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "NOW"
+msgstr "NU"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "AGENDA"
+msgstr "DAGSORDEN"
+
+#: src/cc-popup.c
+#, c-format
+msgid "%d more…"
+msgid_plural "%d more…"
+msgstr[0] "%d mere…"
+msgstr[1] "%d mere…"
+
+#. TRANSLATORS: the date under the weekday in the popup (strftime)
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "%B %-d, %Y"
+msgstr "%-d. %B %Y"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Now"
+msgstr "Nu"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Later today"
+msgstr "Senere i dag"
+
+#: src/cc-popup.c
+msgid "Nothing more today"
+msgstr "Intet mere i dag"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Tomorrow"
+msgstr "I morgen"
+
+#: src/cc-popup.c
+msgid "No events"
+msgstr "Ingen begivenheder"
+
+#: src/cc-popup.c src/cc-window.c
+msgid "_New Event"
+msgstr "_Ny begivenhed"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr "%s: ikke en iCalendar-fil"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr "%s: ikke et kalendernavn"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr "%s: nogle linjer kunne ikke læses; kalenderen er skrivebeskyttet"
+
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr "%s har linjer, som dette program ikke kan læse; den forbliver uændret"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr "%s: begivenheden findes ikke længere"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr "%s: nogle linjer kunne ikke læses og blev udeladt"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr "%s: kalenderen findes ikke"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the answer is over %d MiB"
+msgstr "%s: svaret er over %d MiB"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: not a web address"
+msgstr "%s: ikke en webadresse"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr "%s: adgangskoden sendes kun til en anden computer over https"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the server answered %u %s"
+msgstr "%s: serveren svarede %u %s"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
+msgstr "%s: på en anden server, udeladt\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: no calendar of events there"
+msgstr "%s: der er ingen begivenhedskalender der"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The address of “%s” is not in the keyring"
+msgstr "Adressen for “%s” er ikke i nøgleringen"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: outside the calendar, left alone\n"
+msgstr "%s: uden for kalenderen, ladt urørt\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr "%s: en begivenhed, som denne kalender ikke kan læse, ladt som den var\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” moved to another server (%s)"
+msgstr "“%s” er flyttet til en anden server (%s)"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] "%u begivenhed på serveren kunne ikke læses"
+msgstr[1] "%u begivenheder på serveren kunne ikke læses"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: %s; starting over\n"
+msgstr "%s: %s; begynder forfra\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The password of %s is not in the keyring"
+msgstr "Adgangskoden for %s er ikke i nøgleringen"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” has no address"
+msgstr "“%s” har ingen adresse"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: changes made here and on the server; yours are kept in %s\n"
+msgstr "%s: ændringer foretaget her og på serveren; dine er gemt i %s\n"
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
+msgstr "Kun de kalendere, hvis opdateringsinterval er udløbet"
+
+#: src/cc-sync.c
+msgid "List the calendars of a CalDAV account (password on standard input)"
+msgstr "Vis kalenderne for en CalDAV-konto (adgangskode på standard-input)"
+
+#: src/cc-sync.c
+msgid "ADDRESS"
+msgstr "ADRESSE"
+
+#: src/cc-sync.c
+msgid "The account's user name"
+msgstr "Kontoens brugernavn"
+
+#: src/cc-sync.c
+msgid "NAME"
+msgstr "NAVN"
+
+#: src/cc-sync.c
+msgid "[CALENDAR…]"
+msgstr "[KALENDER…]"
+
+#: src/cc-sync.c
+msgid "Downloads the subscribed calendars and syncs the CalDAV ones."
+msgstr "Henter de abonnerede kalendere og synkroniserer CalDAV-kalenderne."
+
+#: src/cc-sync.c
+#, c-format
+msgid "Could not take the sync lock: %s\n"
+msgstr "Kunne ikke tage synkroniseringslåsen: %s\n"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] "%d mere"
+msgstr[1] "%d mere"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d"
+msgstr "%A %-d. %B"
+
+#: src/cc-window.c
+#, c-format
+msgid "%s, %d event"
+msgid_plural "%s, %d events"
+msgstr[0] "%s, %d begivenhed"
+msgstr[1] "%s, %d begivenheder"
+
+#. TRANSLATORS: a day's heading in the week view (strftime)
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%a %-d"
+msgstr "%a %-d."
+
+#: src/cc-window.c
+#, c-format
+msgid "No events in the next %d day."
+msgid_plural "No events in the next %d days."
+msgstr[0] "Ingen begivenheder den næste %d dag."
+msgstr[1] "Ingen begivenheder de næste %d dage."
+
+#: src/cc-window.c
+msgid "Could not save the list of calendars"
+msgstr "Kunne ikke gemme listen over kalendere"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d, %Y"
+msgstr "%A %-d. %B %Y"
+
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%b %-d"
+msgstr "%-d. %b"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%b %-d, %Y"
+msgstr "%-d. %b %Y"
+
+#. TRANSLATORS: the week view's title: from the first day to the last
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "%s – %s"
+msgstr "%s – %s"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %Y"
+msgstr "%B %Y"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %-d, %Y"
+msgstr "%-d. %B %Y"
+
+#. TRANSLATORS: the agenda's title
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "From %s"
+msgstr "Fra %s"
+
+#: src/cc-window.c
+msgid "Calendars (iCalendar)"
+msgstr "Kalendere (iCalendar)"
+
+#: src/cc-window.c
+msgid "Import Events"
+msgstr "Importér begivenheder"
+
+#: src/cc-window.c
+msgid "_Open"
+msgstr "_Åbn"
+
+#: src/cc-window.c
+msgid "_Import"
+msgstr "_Importér"
+
+#: src/cc-window.c
+msgid "Could not import the events"
+msgstr "Kunne ikke importere begivenhederne"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d event imported."
+msgid_plural "%d events imported."
+msgstr[0] "%d begivenhed importeret."
+msgstr[1] "%d begivenheder importeret."
+
+#: src/cc-window.c
+msgid "Export a Calendar"
+msgstr "Eksportér en kalender"
+
+#: src/cc-window.c
+msgid "_Next"
+msgstr "_Næste"
+
+#: src/cc-window.c
+msgid "Could not export the calendar"
+msgstr "Kunne ikke eksportere kalenderen"
+
+#: src/cc-window.c
+msgid "_Today"
+msgstr "_I dag"
+
+#: src/cc-window.c
+msgid "Previous"
+msgstr "Forrige"
+
+#: src/cc-window.c
+msgid "Next"
+msgstr "Næste"
+
+#: src/cc-window.c
+msgid "_Import Events…"
+msgstr "_Importér begivenheder…"
+
+#: src/cc-window.c
+msgid "_Export a Calendar…"
+msgstr "_Eksportér en kalender…"
+
+#: src/cc-window.c
+msgid "_Calendars and Accounts…"
+msgstr "_Kalendere og konti…"
+
+#: src/cc-window.c
+msgid "Menu"
+msgstr "Menu"
+
+#: src/cc-window.c
+msgid "Day"
+msgstr "Dag"
+
+#: src/cc-window.c
+msgid "Week"
+msgstr "Uge"
+
+#: src/cc-window.c
+msgid "Month"
+msgstr "Måned"
+
+#: src/cc-window.c
+msgid "Year"
+msgstr "År"
+
+#: src/cc-window.c
+msgid "Calendars"
+msgstr "Kalendere"

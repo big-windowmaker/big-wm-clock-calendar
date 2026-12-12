@@ -1,0 +1,959 @@
+# Romanian translations for big-wm-clock-calendar package.
+# Copyright (C) 2026 THE big-wm-clock-calendar'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-wm-clock-calendar package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-clock-calendar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"PO-Revision-Date: 2026-12-11 21:51-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
+#: src/cc-dockapp.c
+msgid "Calendar"
+msgstr "Calendar"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "Events, reminders and CalDAV calendars of the Clock & Calendar dock-app"
+msgstr ""
+"Evenimente, mementouri și calendare CalDAV ale dock-app-ului Ceas și Calendar"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "agenda;event;reminder;caldav;ics;webcal;"
+msgstr "agendă;eveniment;întâlnire;memento;caldav;ics;webcal;"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
+msgid "New Event"
+msgstr "Eveniment nou"
+
+#: src/cc-accounts.c
+msgid "Could not save the calendars"
+msgstr "Calendarele nu au putut fi salvate"
+
+#: src/cc-accounts.c
+msgid "On this computer only"
+msgstr "Doar pe acest calculator"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Not synced: %s"
+msgstr "Nesincronizat: %s"
+
+#. TRANSLATORS: when a calendar last synced (strftime)
+#: src/cc-accounts.c
+msgid "%x at %H:%M"
+msgstr "%x la %H:%M"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Synced on %s"
+msgstr "Sincronizat pe %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "%s. Changes the server replaced are kept in %s"
+msgstr "%s. Modificările înlocuite de server sunt păstrate în %s"
+
+#: src/cc-accounts.c
+msgid "Synced"
+msgstr "Sincronizat"
+
+#: src/cc-accounts.c
+msgid "Not synced yet"
+msgstr "Încă nesincronizat"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Subscription, read-only · %s"
+msgstr "Abonament, doar citire · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV · %s at %s"
+msgstr "CalDAV · %s pe %s"
+
+#: src/cc-accounts.c
+msgid "Local calendar"
+msgstr "Calendar local"
+
+#: src/cc-accounts.c src/cc-editor.c src/cc-window.c
+msgid "_Cancel"
+msgstr "_Renunță"
+
+#: src/cc-accounts.c src/cc-editor.c
+#, c-format
+msgid "Delete “%s”?"
+msgstr "Ștergeți „%s”?"
+
+#: src/cc-accounts.c
+msgid "Its events go to the trash, where they can be restored from."
+msgstr "Evenimentele sale ajung la gunoi, de unde pot fi restaurate."
+
+#: src/cc-accounts.c
+msgid ""
+"The copy on this computer goes to the trash; the server keeps its events."
+msgstr ""
+"Copia de pe acest calculator ajunge la gunoi; serverul își păstrează "
+"evenimentele."
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Delete"
+msgstr "Șter_ge"
+
+#: src/cc-accounts.c
+msgid "Could not move the calendar to the trash"
+msgstr "Calendarul nu a putut fi mutat la gunoi"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Color of “%s”"
+msgstr "Culoarea pentru „%s”"
+
+#: src/cc-accounts.c
+msgid "Calendar name"
+msgstr "Numele calendarului"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Delete “%s”"
+msgstr "Șterge „%s”"
+
+#: src/cc-accounts.c
+msgid "New Calendar"
+msgstr "Calendar nou"
+
+#: src/cc-accounts.c
+msgid "Subscribe to a Calendar"
+msgstr "Abonare la un calendar"
+
+#: src/cc-accounts.c
+msgid "_Subscribe"
+msgstr "_Abonează"
+
+#: src/cc-accounts.c
+msgid "_Address"
+msgstr "A_dresă"
+
+#: src/cc-accounts.c
+msgid "_Name"
+msgstr "_Nume"
+
+#: src/cc-accounts.c
+msgid "The address is kept in the keyring: it may hold a private key."
+msgstr "Adresa este păstrată în inelul de chei: poate conține o cheie privată."
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Calendar subscription “%s”"
+msgstr "Abonament la calendarul „%s”"
+
+#: src/cc-accounts.c
+msgid "Could not keep the address in the keyring"
+msgstr "Adresa nu a putut fi păstrată în inelul de chei"
+
+#: src/cc-accounts.c
+msgid "Choose the calendars to add:"
+msgstr "Alegeți calendarele de adăugat:"
+
+#: src/cc-accounts.c
+msgid "No calendars found"
+msgstr "Nu s-a găsit niciun calendar"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not reach the calendars: %s"
+msgstr "Calendarele nu au putut fi accesate: %s"
+
+#: src/cc-accounts.c
+msgid "Looking for calendars…"
+msgstr "Se caută calendare…"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV password of %s at %s"
+msgstr "Parola CalDAV pentru %s pe %s"
+
+#: src/cc-accounts.c
+msgid "Could not keep the password in the keyring"
+msgstr "Parola nu a putut fi păstrată în inelul de chei"
+
+#: src/cc-accounts.c
+msgid "Add a CalDAV Account"
+msgstr "Adăugare cont CalDAV"
+
+#: src/cc-accounts.c
+msgid "_Add"
+msgstr "_Adaugă"
+
+#: src/cc-accounts.c
+msgid "_Server"
+msgstr "_Server"
+
+#: src/cc-accounts.c
+msgid "_User"
+msgstr "_Utilizator"
+
+#: src/cc-accounts.c
+msgid "_Password"
+msgstr "_Parolă"
+
+#: src/cc-accounts.c
+msgid "_Find Calendars"
+msgstr "_Caută calendare"
+
+#: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "Parola este păstrată în inelul de chei."
+
+#: src/cc-accounts.c
+msgid "Calendars and Accounts"
+msgstr "Calendare și conturi"
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Close"
+msgstr "În_chide"
+
+#: src/cc-accounts.c
+msgid "_New Calendar"
+msgstr "Calendar _nou"
+
+#: src/cc-accounts.c
+msgid "_Subscribe…"
+msgstr "_Abonare…"
+
+#: src/cc-accounts.c
+msgid "Add _CalDAV Account…"
+msgstr "Adaugă cont _CalDAV…"
+
+#: src/cc-accounts.c
+msgid "Sync Now"
+msgstr "Sincronizează acum"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-face.c
+msgctxt "event"
+msgid "all day"
+msgstr "toată ziua"
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "%s nu a putut fi citit; rămâne așa cum este până va putea fi citit"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Time and calendar"
+msgstr "Oră și calendar"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Calendar and agenda"
+msgstr "Calendar și agendă"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-popup.c src/cc-window.c
+msgid "Agenda"
+msgstr "Agendă"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Complete"
+msgstr "Complet"
+
+#: src/cc-app.c
+msgid "Could not save the settings"
+msgstr "Configurările nu au putut fi salvate"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Clock & Calendar"
+msgstr "Ceas și Calendar"
+
+#: src/cc-app.c src/cc-popup.c
+msgid "_Open Calendar"
+msgstr "_Deschide calendarul"
+
+#: src/cc-app.c
+msgid "_New Event…"
+msgstr "Eveniment _nou…"
+
+#: src/cc-app.c
+msgid "_Layout"
+msgstr "_Aranjament"
+
+#: src/cc-app.c
+msgid "_24-hour clock"
+msgstr "Ceas de _24 de ore"
+
+#: src/cc-app.c
+msgid "Show _seconds"
+msgstr "Afișează _secundele"
+
+#: src/cc-app.c
+msgid "_Discreet (hide event titles)"
+msgstr "Dis_cret (ascunde titlurile evenimentelor)"
+
+#: src/cc-app.c
+msgid "_Window Maker Options…"
+msgstr "Opțiuni _Window Maker…"
+
+#: src/cc-app.c
+msgid "A_bout"
+msgstr "D_espre"
+
+#: src/cc-app.c
+msgid "Create an event"
+msgstr "Creează un eveniment"
+
+#: src/cc-calendars.c src/cc-editor.c
+msgid "Personal"
+msgstr "Personal"
+
+#: src/cc-dockapp.c
+msgid "Open Calendar"
+msgstr "Deschide calendarul"
+
+#: src/cc-dockapp.c
+msgid "New Event..."
+msgstr "Eveniment nou..."
+
+#: src/cc-dockapp.c
+msgid "Layout"
+msgstr "Aranjament"
+
+#: src/cc-dockapp.c
+msgid "24-hour clock"
+msgstr "Ceas de 24 de ore"
+
+#: src/cc-dockapp.c
+msgid "Show seconds"
+msgstr "Afișează secundele"
+
+#: src/cc-dockapp.c
+msgid "Discreet (hide event titles)"
+msgstr "Discret (ascunde titlurile evenimentelor)"
+
+#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
+#: src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "Eveniment"
+
+#. TRANSLATORS: a date on the editor's buttons (strftime)
+#: src/cc-editor.c
+msgctxt "editor"
+msgid "%a, %b %-d, %Y"
+msgstr "%a, %-d %b %Y"
+
+#: src/cc-editor.c
+msgid "Type the time as 14:30 (or 2:30 pm)."
+msgstr "Scrieți ora sub forma 14:30 (sau 2:30 pm)."
+
+#: src/cc-editor.c
+msgid "The event ends before it starts."
+msgstr "Evenimentul se termină înainte să înceapă."
+
+#: src/cc-editor.c
+msgid "The repetition ends before the event starts."
+msgstr "Repetarea se termină înainte să înceapă evenimentul."
+
+#: src/cc-editor.c
+msgid ""
+"The event repeats. The change can be only for this day, or for every "
+"repetition."
+msgstr ""
+"Evenimentul se repetă. Modificarea poate fi doar pentru această zi sau pentru"
+" toate repetările."
+
+#: src/cc-editor.c
+msgid "Change this event?"
+msgstr "Modificați acest eveniment?"
+
+#: src/cc-editor.c
+msgid "Only _This Day"
+msgstr "Doar _această zi"
+
+#: src/cc-editor.c
+msgid "_Every Repetition"
+msgstr "_Toate repetările"
+
+#: src/cc-editor.c
+msgid "Could not save the event"
+msgstr "Evenimentul nu a putut fi salvat"
+
+#: src/cc-editor.c
+msgid "Delete this event?"
+msgstr "Ștergeți acest eveniment?"
+
+#: src/cc-editor.c
+msgid "Delete Only _This Day"
+msgstr "Șterge doar _această zi"
+
+#: src/cc-editor.c
+msgid "Delete _Every Repetition"
+msgstr "Șterge _toate repetările"
+
+#: src/cc-editor.c
+msgid "Could not delete the event"
+msgstr "Evenimentul nu a putut fi șters"
+
+#: src/cc-editor.c
+msgid "None"
+msgstr "Niciunul"
+
+#: src/cc-editor.c
+msgid "At the start"
+msgstr "La început"
+
+#: src/cc-editor.c
+msgid "5 minutes before"
+msgstr "Cu 5 minute înainte"
+
+#: src/cc-editor.c
+msgid "10 minutes before"
+msgstr "Cu 10 minute înainte"
+
+#: src/cc-editor.c
+msgid "15 minutes before"
+msgstr "Cu 15 minute înainte"
+
+#: src/cc-editor.c
+msgid "30 minutes before"
+msgstr "Cu 30 de minute înainte"
+
+#: src/cc-editor.c
+msgid "1 hour before"
+msgstr "Cu o oră înainte"
+
+#: src/cc-editor.c
+msgid "1 day before"
+msgstr "Cu o zi înainte"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%u reminder)"
+msgid_plural "As it is (%u reminders)"
+msgstr[0] "Așa cum este (%u memento)"
+msgstr[1] "Așa cum este (%u mementouri)"
+msgstr[2] "Așa cum este (%u de mementouri)"
+
+#: src/cc-editor.c
+msgid "Event"
+msgstr "Eveniment"
+
+#: src/cc-editor.c
+msgid "Edit Event"
+msgstr "Editare eveniment"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Save"
+msgstr "_Salvează"
+
+#: src/cc-editor.c
+msgid "What is it?"
+msgstr "Ce este?"
+
+#: src/cc-editor.c
+msgid "_Title"
+msgstr "T_itlu"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Calendar"
+msgstr "_Calendar"
+
+#: src/cc-editor.c
+msgid "_All day"
+msgstr "Toată _ziua"
+
+#: src/cc-editor.c
+msgid "_Starts"
+msgstr "Î_ncepe"
+
+#: src/cc-editor.c
+msgid "_Ends"
+msgstr "Se _termină"
+
+#: src/cc-editor.c
+msgid "Does not repeat"
+msgstr "Nu se repetă"
+
+#: src/cc-editor.c
+msgid "Every day"
+msgstr "În fiecare zi"
+
+#: src/cc-editor.c
+msgid "Every week"
+msgstr "În fiecare săptămână"
+
+#: src/cc-editor.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "În fiecare zi lucrătoare (de luni până vineri)"
+
+#: src/cc-editor.c
+msgid "Every month"
+msgstr "În fiecare lună"
+
+#: src/cc-editor.c
+msgid "Every year"
+msgstr "În fiecare an"
+
+#: src/cc-editor.c
+msgid "_Repeats"
+msgstr "Se rep_etă"
+
+#: src/cc-editor.c
+msgid "Forever"
+msgstr "Mereu"
+
+#: src/cc-editor.c
+msgid "Until"
+msgstr "Până la"
+
+#: src/cc-editor.c
+msgid "A number of times"
+msgstr "De un număr de ori"
+
+#: src/cc-editor.c
+msgid "Repetition e_nds"
+msgstr "Sfârșitul re_petării"
+
+#: src/cc-editor.c
+msgid "Re_minder"
+msgstr "_Memento"
+
+#: src/cc-editor.c
+msgid "_Place"
+msgstr "_Loc"
+
+#: src/cc-editor.c
+msgid "_Link"
+msgstr "Legăt_ură"
+
+#: src/cc-editor.c
+msgid "_Notes"
+msgstr "N_ote"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%s)"
+msgstr "Așa cum este (%s)"
+
+#: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr ""
+"Acest calendar este un abonament: evenimentele sale sunt doar pentru citire."
+
+#: src/cc-face.c
+msgctxt "countdown"
+msgid "now"
+msgstr "acum"
+
+#. TRANSLATORS: time until an event, on a 56 px face: keep it short
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d min"
+msgstr "în %d min"
+
+#. TRANSLATORS: time until an event in hours and minutes, eg. "in 1 h 05"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d h %02d"
+msgstr "în %d h %02d"
+
+#. TRANSLATORS: an event in progress: the time it ends
+#: src/cc-face.c
+#, c-format
+msgctxt "event"
+msgid "to %s"
+msgstr "până la %s"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "no events"
+msgstr "fără evenimente"
+
+#. TRANSLATORS: more events today after the one shown
+#: src/cc-face.c
+#, c-format
+msgid "+%d event"
+msgid_plural "+%d events"
+msgstr[0] "+%d eveniment"
+msgstr[1] "+%d evenimente"
+msgstr[2] "+%d de evenimente"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "NOW"
+msgstr "ACUM"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "AGENDA"
+msgstr "AGENDĂ"
+
+#: src/cc-popup.c
+#, c-format
+msgid "%d more…"
+msgid_plural "%d more…"
+msgstr[0] "încă %d…"
+msgstr[1] "încă %d…"
+msgstr[2] "încă %d…"
+
+#. TRANSLATORS: the date under the weekday in the popup (strftime)
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "%B %-d, %Y"
+msgstr "%-d %B %Y"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Now"
+msgstr "Acum"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Later today"
+msgstr "Mai târziu astăzi"
+
+#: src/cc-popup.c
+msgid "Nothing more today"
+msgstr "Nimic altceva astăzi"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Tomorrow"
+msgstr "Mâine"
+
+#: src/cc-popup.c
+msgid "No events"
+msgstr "Niciun eveniment"
+
+#: src/cc-popup.c src/cc-window.c
+msgid "_New Event"
+msgstr "Eveniment _nou"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr "%s: nu este un fișier iCalendar"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr "%s: nu este un nume de calendar"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr ""
+"%s: unele linii nu au putut fi citite; calendarul este doar pentru citire"
+
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr ""
+"%s conține linii pe care acest program nu le poate citi; rămâne neschimbat"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr "%s: evenimentul nu mai există"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr "%s: unele linii nu au putut fi citite și au fost omise"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr "%s: calendarul nu există"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the answer is over %d MiB"
+msgstr "%s: răspunsul depășește %d MiB"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: not a web address"
+msgstr "%s: nu este o adresă web"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr "%s: parola este trimisă către alt calculator doar prin https"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the server answered %u %s"
+msgstr "%s: serverul a răspuns %u %s"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
+msgstr "%s: pe alt server, omis\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: no calendar of events there"
+msgstr "%s: acolo nu există niciun calendar de evenimente"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The address of “%s” is not in the keyring"
+msgstr "Adresa pentru „%s” nu este în inelul de chei"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: outside the calendar, left alone\n"
+msgstr "%s: în afara calendarului, lăsat neatins\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr ""
+"%s: un eveniment pe care acest calendar nu îl poate citi, lăsat așa cum era\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” moved to another server (%s)"
+msgstr "„%s” s-a mutat pe alt server (%s)"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] "%u eveniment de pe server nu a putut fi citit"
+msgstr[1] "%u evenimente de pe server nu au putut fi citite"
+msgstr[2] "%u de evenimente de pe server nu au putut fi citite"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: %s; starting over\n"
+msgstr "%s: %s; se reia de la început\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The password of %s is not in the keyring"
+msgstr "Parola pentru %s nu este în inelul de chei"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” has no address"
+msgstr "„%s” nu are adresă"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: changes made here and on the server; yours are kept in %s\n"
+msgstr ""
+"%s: modificări făcute aici și pe server; ale dumneavoastră sunt păstrate în "
+"%s\n"
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
+msgstr "Doar calendarele al căror interval de actualizare a trecut"
+
+#: src/cc-sync.c
+msgid "List the calendars of a CalDAV account (password on standard input)"
+msgstr "Listează calendarele unui cont CalDAV (parola la intrarea standard)"
+
+#: src/cc-sync.c
+msgid "ADDRESS"
+msgstr "ADRESĂ"
+
+#: src/cc-sync.c
+msgid "The account's user name"
+msgstr "Numele de utilizator al contului"
+
+#: src/cc-sync.c
+msgid "NAME"
+msgstr "NUME"
+
+#: src/cc-sync.c
+msgid "[CALENDAR…]"
+msgstr "[CALENDAR…]"
+
+#: src/cc-sync.c
+msgid "Downloads the subscribed calendars and syncs the CalDAV ones."
+msgstr ""
+"Descarcă calendarele la care sunteți abonat și le sincronizează pe cele "
+"CalDAV."
+
+#: src/cc-sync.c
+#, c-format
+msgid "Could not take the sync lock: %s\n"
+msgstr "Blocajul de sincronizare nu a putut fi obținut: %s\n"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] "încă %d"
+msgstr[1] "încă %d"
+msgstr[2] "încă %d"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d"
+msgstr "%A, %-d %B"
+
+#: src/cc-window.c
+#, c-format
+msgid "%s, %d event"
+msgid_plural "%s, %d events"
+msgstr[0] "%s, %d eveniment"
+msgstr[1] "%s, %d evenimente"
+msgstr[2] "%s, %d de evenimente"
+
+#. TRANSLATORS: a day's heading in the week view (strftime)
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%a %-d"
+msgstr "%a %-d"
+
+#: src/cc-window.c
+#, c-format
+msgid "No events in the next %d day."
+msgid_plural "No events in the next %d days."
+msgstr[0] "Niciun eveniment în următoarea %d zi."
+msgstr[1] "Niciun eveniment în următoarele %d zile."
+msgstr[2] "Niciun eveniment în următoarele %d de zile."
+
+#: src/cc-window.c
+msgid "Could not save the list of calendars"
+msgstr "Lista de calendare nu a putut fi salvată"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d, %Y"
+msgstr "%A, %-d %B %Y"
+
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%b %-d"
+msgstr "%-d %b"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%b %-d, %Y"
+msgstr "%-d %b %Y"
+
+#. TRANSLATORS: the week view's title: from the first day to the last
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "%s – %s"
+msgstr "%s – %s"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %Y"
+msgstr "%B %Y"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %-d, %Y"
+msgstr "%-d %B %Y"
+
+#. TRANSLATORS: the agenda's title
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "From %s"
+msgstr "Începând cu %s"
+
+#: src/cc-window.c
+msgid "Calendars (iCalendar)"
+msgstr "Calendare (iCalendar)"
+
+#: src/cc-window.c
+msgid "Import Events"
+msgstr "Importare evenimente"
+
+#: src/cc-window.c
+msgid "_Open"
+msgstr "_Deschide"
+
+#: src/cc-window.c
+msgid "_Import"
+msgstr "_Importă"
+
+#: src/cc-window.c
+msgid "Could not import the events"
+msgstr "Evenimentele nu au putut fi importate"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d event imported."
+msgid_plural "%d events imported."
+msgstr[0] "%d eveniment importat."
+msgstr[1] "%d evenimente importate."
+msgstr[2] "%d de evenimente importate."
+
+#: src/cc-window.c
+msgid "Export a Calendar"
+msgstr "Exportare calendar"
+
+#: src/cc-window.c
+msgid "_Next"
+msgstr "_Următor"
+
+#: src/cc-window.c
+msgid "Could not export the calendar"
+msgstr "Calendarul nu a putut fi exportat"
+
+#: src/cc-window.c
+msgid "_Today"
+msgstr "_Astăzi"
+
+#: src/cc-window.c
+msgid "Previous"
+msgstr "Anterior"
+
+#: src/cc-window.c
+msgid "Next"
+msgstr "Următor"
+
+#: src/cc-window.c
+msgid "_Import Events…"
+msgstr "_Importă evenimente…"
+
+#: src/cc-window.c
+msgid "_Export a Calendar…"
+msgstr "_Exportă un calendar…"
+
+#: src/cc-window.c
+msgid "_Calendars and Accounts…"
+msgstr "_Calendare și conturi…"
+
+#: src/cc-window.c
+msgid "Menu"
+msgstr "Meniu"
+
+#: src/cc-window.c
+msgid "Day"
+msgstr "Zi"
+
+#: src/cc-window.c
+msgid "Week"
+msgstr "Săptămână"
+
+#: src/cc-window.c
+msgid "Month"
+msgstr "Lună"
+
+#: src/cc-window.c
+msgid "Year"
+msgstr "An"
+
+#: src/cc-window.c
+msgid "Calendars"
+msgstr "Calendare"

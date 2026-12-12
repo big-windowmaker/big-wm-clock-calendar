@@ -1,0 +1,962 @@
+# Russian translations for big-wm-clock-calendar package.
+# Copyright (C) 2026 THE big-wm-clock-calendar'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-wm-clock-calendar package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-clock-calendar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"PO-Revision-Date: 2026-12-11 21:51-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
+#: src/cc-dockapp.c
+msgid "Calendar"
+msgstr "Календарь"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "Events, reminders and CalDAV calendars of the Clock & Calendar dock-app"
+msgstr ""
+"События, напоминания и календари CalDAV в док-приложении «Часы и календарь»"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "agenda;event;reminder;caldav;ics;webcal;"
+msgstr "расписание;событие;напоминание;встреча;caldav;ics;webcal;"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
+msgid "New Event"
+msgstr "Новое событие"
+
+#: src/cc-accounts.c
+msgid "Could not save the calendars"
+msgstr "Не удалось сохранить календари"
+
+#: src/cc-accounts.c
+msgid "On this computer only"
+msgstr "Только на этом компьютере"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Not synced: %s"
+msgstr "Не синхронизировано: %s"
+
+#. TRANSLATORS: when a calendar last synced (strftime)
+#: src/cc-accounts.c
+msgid "%x at %H:%M"
+msgstr "%x в %H:%M"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Synced on %s"
+msgstr "Синхронизировано %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "%s. Changes the server replaced are kept in %s"
+msgstr "%s. Изменения, заменённые сервером, сохранены в %s"
+
+#: src/cc-accounts.c
+msgid "Synced"
+msgstr "Синхронизировано"
+
+#: src/cc-accounts.c
+msgid "Not synced yet"
+msgstr "Ещё не синхронизировано"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Subscription, read-only · %s"
+msgstr "Подписка, только чтение · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV · %s at %s"
+msgstr "CalDAV · %s на %s"
+
+#: src/cc-accounts.c
+msgid "Local calendar"
+msgstr "Локальный календарь"
+
+#: src/cc-accounts.c src/cc-editor.c src/cc-window.c
+msgid "_Cancel"
+msgstr "_Отмена"
+
+#: src/cc-accounts.c src/cc-editor.c
+#, c-format
+msgid "Delete “%s”?"
+msgstr "Удалить «%s»?"
+
+#: src/cc-accounts.c
+msgid "Its events go to the trash, where they can be restored from."
+msgstr "Его события будут перемещены в корзину, откуда их можно восстановить."
+
+#: src/cc-accounts.c
+msgid ""
+"The copy on this computer goes to the trash; the server keeps its events."
+msgstr ""
+"Копия на этом компьютере будет перемещена в корзину; события на сервере "
+"сохранятся."
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Delete"
+msgstr "_Удалить"
+
+#: src/cc-accounts.c
+msgid "Could not move the calendar to the trash"
+msgstr "Не удалось переместить календарь в корзину"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Color of “%s”"
+msgstr "Цвет «%s»"
+
+#: src/cc-accounts.c
+msgid "Calendar name"
+msgstr "Название календаря"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Delete “%s”"
+msgstr "Удалить «%s»"
+
+#: src/cc-accounts.c
+msgid "New Calendar"
+msgstr "Новый календарь"
+
+#: src/cc-accounts.c
+msgid "Subscribe to a Calendar"
+msgstr "Подписаться на календарь"
+
+#: src/cc-accounts.c
+msgid "_Subscribe"
+msgstr "_Подписаться"
+
+#: src/cc-accounts.c
+msgid "_Address"
+msgstr "_Адрес"
+
+#: src/cc-accounts.c
+msgid "_Name"
+msgstr "_Название"
+
+#: src/cc-accounts.c
+msgid "The address is kept in the keyring: it may hold a private key."
+msgstr "Адрес хранится в связке ключей: он может содержать закрытый ключ."
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Calendar subscription “%s”"
+msgstr "Подписка на календарь «%s»"
+
+#: src/cc-accounts.c
+msgid "Could not keep the address in the keyring"
+msgstr "Не удалось сохранить адрес в связке ключей"
+
+#: src/cc-accounts.c
+msgid "Choose the calendars to add:"
+msgstr "Выберите календари для добавления:"
+
+#: src/cc-accounts.c
+msgid "No calendars found"
+msgstr "Календари не найдены"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not reach the calendars: %s"
+msgstr "Не удалось получить доступ к календарям: %s"
+
+#: src/cc-accounts.c
+msgid "Looking for calendars…"
+msgstr "Поиск календарей…"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV password of %s at %s"
+msgstr "Пароль CalDAV для %s на %s"
+
+#: src/cc-accounts.c
+msgid "Could not keep the password in the keyring"
+msgstr "Не удалось сохранить пароль в связке ключей"
+
+#: src/cc-accounts.c
+msgid "Add a CalDAV Account"
+msgstr "Добавить учётную запись CalDAV"
+
+#: src/cc-accounts.c
+msgid "_Add"
+msgstr "_Добавить"
+
+#: src/cc-accounts.c
+msgid "_Server"
+msgstr "_Сервер"
+
+#: src/cc-accounts.c
+msgid "_User"
+msgstr "_Пользователь"
+
+#: src/cc-accounts.c
+msgid "_Password"
+msgstr "Па_роль"
+
+#: src/cc-accounts.c
+msgid "_Find Calendars"
+msgstr "_Найти календари"
+
+#: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "Пароль хранится в связке ключей."
+
+#: src/cc-accounts.c
+msgid "Calendars and Accounts"
+msgstr "Календари и учётные записи"
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Close"
+msgstr "_Закрыть"
+
+#: src/cc-accounts.c
+msgid "_New Calendar"
+msgstr "_Новый календарь"
+
+#: src/cc-accounts.c
+msgid "_Subscribe…"
+msgstr "_Подписаться…"
+
+#: src/cc-accounts.c
+msgid "Add _CalDAV Account…"
+msgstr "Добавить учётную запись _CalDAV…"
+
+#: src/cc-accounts.c
+msgid "Sync Now"
+msgstr "Синхронизировать сейчас"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-face.c
+msgctxt "event"
+msgid "all day"
+msgstr "весь день"
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr ""
+"Не удалось прочитать %s; файл останется без изменений, пока его не удастся "
+"прочитать"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Time and calendar"
+msgstr "Время и календарь"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Calendar and agenda"
+msgstr "Календарь и расписание"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-popup.c src/cc-window.c
+msgid "Agenda"
+msgstr "Расписание"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Complete"
+msgstr "Полный"
+
+#: src/cc-app.c
+msgid "Could not save the settings"
+msgstr "Не удалось сохранить настройки"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Clock & Calendar"
+msgstr "Часы и календарь"
+
+#: src/cc-app.c src/cc-popup.c
+msgid "_Open Calendar"
+msgstr "_Открыть календарь"
+
+#: src/cc-app.c
+msgid "_New Event…"
+msgstr "_Новое событие…"
+
+#: src/cc-app.c
+msgid "_Layout"
+msgstr "_Вид"
+
+#: src/cc-app.c
+msgid "_24-hour clock"
+msgstr "_24-часовой формат"
+
+#: src/cc-app.c
+msgid "Show _seconds"
+msgstr "Показывать _секунды"
+
+#: src/cc-app.c
+msgid "_Discreet (hide event titles)"
+msgstr "_Конфиденциально (скрывать названия событий)"
+
+#: src/cc-app.c
+msgid "_Window Maker Options…"
+msgstr "Параметры _Window Maker…"
+
+#: src/cc-app.c
+msgid "A_bout"
+msgstr "О _программе"
+
+#: src/cc-app.c
+msgid "Create an event"
+msgstr "Создать событие"
+
+#: src/cc-calendars.c src/cc-editor.c
+msgid "Personal"
+msgstr "Личный"
+
+#: src/cc-dockapp.c
+msgid "Open Calendar"
+msgstr "Открыть календарь"
+
+#: src/cc-dockapp.c
+msgid "New Event..."
+msgstr "Новое событие..."
+
+#: src/cc-dockapp.c
+msgid "Layout"
+msgstr "Вид"
+
+#: src/cc-dockapp.c
+msgid "24-hour clock"
+msgstr "24-часовой формат"
+
+#: src/cc-dockapp.c
+msgid "Show seconds"
+msgstr "Показывать секунды"
+
+#: src/cc-dockapp.c
+msgid "Discreet (hide event titles)"
+msgstr "Конфиденциально (скрывать названия событий)"
+
+#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
+#: src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "Событие"
+
+#. TRANSLATORS: a date on the editor's buttons (strftime)
+#: src/cc-editor.c
+msgctxt "editor"
+msgid "%a, %b %-d, %Y"
+msgstr "%a, %-d %b %Y г."
+
+#: src/cc-editor.c
+msgid "Type the time as 14:30 (or 2:30 pm)."
+msgstr "Введите время в формате 14:30 (или 2:30 pm)."
+
+#: src/cc-editor.c
+msgid "The event ends before it starts."
+msgstr "Событие заканчивается раньше, чем начинается."
+
+#: src/cc-editor.c
+msgid "The repetition ends before the event starts."
+msgstr "Повторение заканчивается раньше начала события."
+
+#: src/cc-editor.c
+msgid ""
+"The event repeats. The change can be only for this day, or for every "
+"repetition."
+msgstr ""
+"Это повторяющееся событие. Изменение можно применить только к этому дню или "
+"ко всем повторениям."
+
+#: src/cc-editor.c
+msgid "Change this event?"
+msgstr "Изменить это событие?"
+
+#: src/cc-editor.c
+msgid "Only _This Day"
+msgstr "Только _этот день"
+
+#: src/cc-editor.c
+msgid "_Every Repetition"
+msgstr "_Все повторения"
+
+#: src/cc-editor.c
+msgid "Could not save the event"
+msgstr "Не удалось сохранить событие"
+
+#: src/cc-editor.c
+msgid "Delete this event?"
+msgstr "Удалить это событие?"
+
+#: src/cc-editor.c
+msgid "Delete Only _This Day"
+msgstr "Удалить только _этот день"
+
+#: src/cc-editor.c
+msgid "Delete _Every Repetition"
+msgstr "Удалить _все повторения"
+
+#: src/cc-editor.c
+msgid "Could not delete the event"
+msgstr "Не удалось удалить событие"
+
+#: src/cc-editor.c
+msgid "None"
+msgstr "Нет"
+
+#: src/cc-editor.c
+msgid "At the start"
+msgstr "В момент начала"
+
+#: src/cc-editor.c
+msgid "5 minutes before"
+msgstr "За 5 минут"
+
+#: src/cc-editor.c
+msgid "10 minutes before"
+msgstr "За 10 минут"
+
+#: src/cc-editor.c
+msgid "15 minutes before"
+msgstr "За 15 минут"
+
+#: src/cc-editor.c
+msgid "30 minutes before"
+msgstr "За 30 минут"
+
+#: src/cc-editor.c
+msgid "1 hour before"
+msgstr "За 1 час"
+
+#: src/cc-editor.c
+msgid "1 day before"
+msgstr "За 1 день"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%u reminder)"
+msgid_plural "As it is (%u reminders)"
+msgstr[0] "Без изменений (%u напоминание)"
+msgstr[1] "Без изменений (%u напоминания)"
+msgstr[2] "Без изменений (%u напоминаний)"
+
+#: src/cc-editor.c
+msgid "Event"
+msgstr "Событие"
+
+#: src/cc-editor.c
+msgid "Edit Event"
+msgstr "Изменить событие"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Save"
+msgstr "_Сохранить"
+
+#: src/cc-editor.c
+msgid "What is it?"
+msgstr "Что это?"
+
+#: src/cc-editor.c
+msgid "_Title"
+msgstr "_Название"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Calendar"
+msgstr "_Календарь"
+
+#: src/cc-editor.c
+msgid "_All day"
+msgstr "_Весь день"
+
+#: src/cc-editor.c
+msgid "_Starts"
+msgstr "Нача_ло"
+
+#: src/cc-editor.c
+msgid "_Ends"
+msgstr "Окон_чание"
+
+#: src/cc-editor.c
+msgid "Does not repeat"
+msgstr "Не повторяется"
+
+#: src/cc-editor.c
+msgid "Every day"
+msgstr "Каждый день"
+
+#: src/cc-editor.c
+msgid "Every week"
+msgstr "Каждую неделю"
+
+#: src/cc-editor.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "По будням (с понедельника по пятницу)"
+
+#: src/cc-editor.c
+msgid "Every month"
+msgstr "Каждый месяц"
+
+#: src/cc-editor.c
+msgid "Every year"
+msgstr "Каждый год"
+
+#: src/cc-editor.c
+msgid "_Repeats"
+msgstr "_Повтор"
+
+#: src/cc-editor.c
+msgid "Forever"
+msgstr "Бесконечно"
+
+#: src/cc-editor.c
+msgid "Until"
+msgstr "До даты"
+
+#: src/cc-editor.c
+msgid "A number of times"
+msgstr "Заданное число раз"
+
+#: src/cc-editor.c
+msgid "Repetition e_nds"
+msgstr "Конец повто_ра"
+
+#: src/cc-editor.c
+msgid "Re_minder"
+msgstr "Напо_минание"
+
+#: src/cc-editor.c
+msgid "_Place"
+msgstr "Мес_то"
+
+#: src/cc-editor.c
+msgid "_Link"
+msgstr "Сс_ылка"
+
+#: src/cc-editor.c
+msgid "_Notes"
+msgstr "_Заметки"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%s)"
+msgstr "Без изменений (%s)"
+
+#: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr ""
+"Этот календарь является подпиской: его события доступны только для чтения."
+
+#: src/cc-face.c
+msgctxt "countdown"
+msgid "now"
+msgstr "сейчас"
+
+#. TRANSLATORS: time until an event, on a 56 px face: keep it short
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d min"
+msgstr "через %d мин"
+
+#. TRANSLATORS: time until an event in hours and minutes, eg. "in 1 h 05"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d h %02d"
+msgstr "через %d ч %02d"
+
+#. TRANSLATORS: an event in progress: the time it ends
+#: src/cc-face.c
+#, c-format
+msgctxt "event"
+msgid "to %s"
+msgstr "до %s"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "no events"
+msgstr "нет событий"
+
+#. TRANSLATORS: more events today after the one shown
+#: src/cc-face.c
+#, c-format
+msgid "+%d event"
+msgid_plural "+%d events"
+msgstr[0] "+%d событие"
+msgstr[1] "+%d события"
+msgstr[2] "+%d событий"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "NOW"
+msgstr "СЕЙЧАС"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "AGENDA"
+msgstr "ПЛАН"
+
+#: src/cc-popup.c
+#, c-format
+msgid "%d more…"
+msgid_plural "%d more…"
+msgstr[0] "ещё %d…"
+msgstr[1] "ещё %d…"
+msgstr[2] "ещё %d…"
+
+#. TRANSLATORS: the date under the weekday in the popup (strftime)
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "%B %-d, %Y"
+msgstr "%-d %B %Y г."
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Now"
+msgstr "Сейчас"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Later today"
+msgstr "Позже сегодня"
+
+#: src/cc-popup.c
+msgid "Nothing more today"
+msgstr "На сегодня больше ничего"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Tomorrow"
+msgstr "Завтра"
+
+#: src/cc-popup.c
+msgid "No events"
+msgstr "Нет событий"
+
+#: src/cc-popup.c src/cc-window.c
+msgid "_New Event"
+msgstr "_Новое событие"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr "%s: не файл iCalendar"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr "%s: недопустимое имя календаря"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr ""
+"%s: некоторые строки не удалось прочитать; календарь доступен только для "
+"чтения"
+
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr ""
+"%s содержит строки, которые эта программа не может прочитать; файл оставлен "
+"без изменений"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr "%s: событие больше не существует"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr "%s: некоторые строки не удалось прочитать, они пропущены"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr "%s: календарь не найден"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the answer is over %d MiB"
+msgstr "%s: ответ превышает %d МиБ"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: not a web address"
+msgstr "%s: не веб-адрес"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr "%s: пароль передаётся на другой компьютер только по https"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the server answered %u %s"
+msgstr "%s: сервер ответил %u %s"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
+msgstr "%s: на другом сервере, пропущено\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: no calendar of events there"
+msgstr "%s: здесь нет календаря событий"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The address of “%s” is not in the keyring"
+msgstr "Адреса «%s» нет в связке ключей"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: outside the calendar, left alone\n"
+msgstr "%s: вне календаря, оставлено без изменений\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr ""
+"%s: событие, которое этот календарь не может прочитать, оставлено без "
+"изменений\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” moved to another server (%s)"
+msgstr "Календарь «%s» перемещён на другой сервер (%s)"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] "Не удалось прочитать %u событие на сервере"
+msgstr[1] "Не удалось прочитать %u события на сервере"
+msgstr[2] "Не удалось прочитать %u событий на сервере"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: %s; starting over\n"
+msgstr "%s: %s; начинаем заново\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The password of %s is not in the keyring"
+msgstr "Пароля для %s нет в связке ключей"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” has no address"
+msgstr "У календаря «%s» нет адреса"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: changes made here and on the server; yours are kept in %s\n"
+msgstr "%s: изменения внесены и здесь, и на сервере; ваши сохранены в %s\n"
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
+msgstr "Только календари, у которых истёк интервал обновления"
+
+#: src/cc-sync.c
+msgid "List the calendars of a CalDAV account (password on standard input)"
+msgstr ""
+"Вывести список календарей учётной записи CalDAV (пароль со стандартного "
+"ввода)"
+
+#: src/cc-sync.c
+msgid "ADDRESS"
+msgstr "АДРЕС"
+
+#: src/cc-sync.c
+msgid "The account's user name"
+msgstr "Имя пользователя учётной записи"
+
+#: src/cc-sync.c
+msgid "NAME"
+msgstr "ИМЯ"
+
+#: src/cc-sync.c
+msgid "[CALENDAR…]"
+msgstr "[КАЛЕНДАРЬ…]"
+
+#: src/cc-sync.c
+msgid "Downloads the subscribed calendars and syncs the CalDAV ones."
+msgstr "Загружает календари по подписке и синхронизирует календари CalDAV."
+
+#: src/cc-sync.c
+#, c-format
+msgid "Could not take the sync lock: %s\n"
+msgstr "Не удалось получить блокировку синхронизации: %s\n"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] "ещё %d"
+msgstr[1] "ещё %d"
+msgstr[2] "ещё %d"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d"
+msgstr "%A, %-d %B"
+
+#: src/cc-window.c
+#, c-format
+msgid "%s, %d event"
+msgid_plural "%s, %d events"
+msgstr[0] "%s, %d событие"
+msgstr[1] "%s, %d события"
+msgstr[2] "%s, %d событий"
+
+#. TRANSLATORS: a day's heading in the week view (strftime)
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%a %-d"
+msgstr "%a %-d"
+
+#: src/cc-window.c
+#, c-format
+msgid "No events in the next %d day."
+msgid_plural "No events in the next %d days."
+msgstr[0] "Нет событий в ближайший %d день."
+msgstr[1] "Нет событий в ближайшие %d дня."
+msgstr[2] "Нет событий в ближайшие %d дней."
+
+#: src/cc-window.c
+msgid "Could not save the list of calendars"
+msgstr "Не удалось сохранить список календарей"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d, %Y"
+msgstr "%A, %-d %B %Y г."
+
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%b %-d"
+msgstr "%-d %b"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%b %-d, %Y"
+msgstr "%-d %b %Y г."
+
+#. TRANSLATORS: the week view's title: from the first day to the last
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "%s – %s"
+msgstr "%s – %s"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %Y"
+msgstr "%OB %Y"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %-d, %Y"
+msgstr "%-d %B %Y г."
+
+#. TRANSLATORS: the agenda's title
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "From %s"
+msgstr "С %s"
+
+#: src/cc-window.c
+msgid "Calendars (iCalendar)"
+msgstr "Календари (iCalendar)"
+
+#: src/cc-window.c
+msgid "Import Events"
+msgstr "Импорт событий"
+
+#: src/cc-window.c
+msgid "_Open"
+msgstr "_Открыть"
+
+#: src/cc-window.c
+msgid "_Import"
+msgstr "_Импортировать"
+
+#: src/cc-window.c
+msgid "Could not import the events"
+msgstr "Не удалось импортировать события"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d event imported."
+msgid_plural "%d events imported."
+msgstr[0] "Импортировано %d событие."
+msgstr[1] "Импортировано %d события."
+msgstr[2] "Импортировано %d событий."
+
+#: src/cc-window.c
+msgid "Export a Calendar"
+msgstr "Экспорт календаря"
+
+#: src/cc-window.c
+msgid "_Next"
+msgstr "_Далее"
+
+#: src/cc-window.c
+msgid "Could not export the calendar"
+msgstr "Не удалось экспортировать календарь"
+
+#: src/cc-window.c
+msgid "_Today"
+msgstr "_Сегодня"
+
+#: src/cc-window.c
+msgid "Previous"
+msgstr "Назад"
+
+#: src/cc-window.c
+msgid "Next"
+msgstr "Вперёд"
+
+#: src/cc-window.c
+msgid "_Import Events…"
+msgstr "_Импортировать события…"
+
+#: src/cc-window.c
+msgid "_Export a Calendar…"
+msgstr "_Экспортировать календарь…"
+
+#: src/cc-window.c
+msgid "_Calendars and Accounts…"
+msgstr "_Календари и учётные записи…"
+
+#: src/cc-window.c
+msgid "Menu"
+msgstr "Меню"
+
+#: src/cc-window.c
+msgid "Day"
+msgstr "День"
+
+#: src/cc-window.c
+msgid "Week"
+msgstr "Неделя"
+
+#: src/cc-window.c
+msgid "Month"
+msgstr "Месяц"
+
+#: src/cc-window.c
+msgid "Year"
+msgstr "Год"
+
+#: src/cc-window.c
+msgid "Calendars"
+msgstr "Календари"

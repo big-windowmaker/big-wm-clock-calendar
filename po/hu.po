@@ -1,0 +1,948 @@
+# Hungarian translations for big-wm-clock-calendar package.
+# Copyright (C) 2026 THE big-wm-clock-calendar'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-wm-clock-calendar package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-clock-calendar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"PO-Revision-Date: 2026-12-11 21:51-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
+#: src/cc-dockapp.c
+msgid "Calendar"
+msgstr "Naptár"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "Events, reminders and CalDAV calendars of the Clock & Calendar dock-app"
+msgstr ""
+"Az Óra és naptár dokkalkalmazás eseményei, emlékeztetői és CalDAV-naptárai"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in
+msgid "agenda;event;reminder;caldav;ics;webcal;"
+msgstr "napirend;esemény;találkozó;emlékeztető;caldav;ics;webcal;"
+
+#: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
+msgid "New Event"
+msgstr "Új esemény"
+
+#: src/cc-accounts.c
+msgid "Could not save the calendars"
+msgstr "Nem sikerült menteni a naptárakat"
+
+#: src/cc-accounts.c
+msgid "On this computer only"
+msgstr "Csak ezen a számítógépen"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Not synced: %s"
+msgstr "Nincs szinkronizálva: %s"
+
+#. TRANSLATORS: when a calendar last synced (strftime)
+#: src/cc-accounts.c
+msgid "%x at %H:%M"
+msgstr "%x %H:%M"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Synced on %s"
+msgstr "Szinkronizálva: %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "%s. Changes the server replaced are kept in %s"
+msgstr "%s. A kiszolgáló által felülírt módosítások itt vannak megőrizve: %s"
+
+#: src/cc-accounts.c
+msgid "Synced"
+msgstr "Szinkronizálva"
+
+#: src/cc-accounts.c
+msgid "Not synced yet"
+msgstr "Még nincs szinkronizálva"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Subscription, read-only · %s"
+msgstr "Feliratkozás, csak olvasható · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV · %s at %s"
+msgstr "CalDAV · %s, kiszolgáló: %s"
+
+#: src/cc-accounts.c
+msgid "Local calendar"
+msgstr "Helyi naptár"
+
+#: src/cc-accounts.c src/cc-editor.c src/cc-window.c
+msgid "_Cancel"
+msgstr "Mé_gse"
+
+#: src/cc-accounts.c src/cc-editor.c
+#, c-format
+msgid "Delete “%s”?"
+msgstr "Törli ezt: „%s”?"
+
+#: src/cc-accounts.c
+msgid "Its events go to the trash, where they can be restored from."
+msgstr "Az eseményei a kukába kerülnek, ahonnan visszaállíthatók."
+
+#: src/cc-accounts.c
+msgid ""
+"The copy on this computer goes to the trash; the server keeps its events."
+msgstr ""
+"Az ezen a számítógépen lévő másolat a kukába kerül; a kiszolgáló megtartja az"
+" eseményeit."
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Delete"
+msgstr "_Törlés"
+
+#: src/cc-accounts.c
+msgid "Could not move the calendar to the trash"
+msgstr "Nem sikerült a kukába helyezni a naptárat"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Color of “%s”"
+msgstr "„%s” színe"
+
+#: src/cc-accounts.c
+msgid "Calendar name"
+msgstr "Naptár neve"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Delete “%s”"
+msgstr "„%s” törlése"
+
+#: src/cc-accounts.c
+msgid "New Calendar"
+msgstr "Új naptár"
+
+#: src/cc-accounts.c
+msgid "Subscribe to a Calendar"
+msgstr "Feliratkozás naptárra"
+
+#: src/cc-accounts.c
+msgid "_Subscribe"
+msgstr "_Feliratkozás"
+
+#: src/cc-accounts.c
+msgid "_Address"
+msgstr "_Cím"
+
+#: src/cc-accounts.c
+msgid "_Name"
+msgstr "_Név"
+
+#: src/cc-accounts.c
+msgid "The address is kept in the keyring: it may hold a private key."
+msgstr "A cím a kulcstartóban van tárolva, mert privát kulcsot tartalmazhat."
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Calendar subscription “%s”"
+msgstr "Naptár-feliratkozás: „%s”"
+
+#: src/cc-accounts.c
+msgid "Could not keep the address in the keyring"
+msgstr "Nem sikerült a címet a kulcstartóban tárolni"
+
+#: src/cc-accounts.c
+msgid "Choose the calendars to add:"
+msgstr "Válassza ki a hozzáadandó naptárakat:"
+
+#: src/cc-accounts.c
+msgid "No calendars found"
+msgstr "Nem található naptár"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not reach the calendars: %s"
+msgstr "A naptárak nem érhetők el: %s"
+
+#: src/cc-accounts.c
+msgid "Looking for calendars…"
+msgstr "Naptárak keresése…"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "CalDAV password of %s at %s"
+msgstr "%s CalDAV-jelszava, kiszolgáló: %s"
+
+#: src/cc-accounts.c
+msgid "Could not keep the password in the keyring"
+msgstr "Nem sikerült a jelszót a kulcstartóban tárolni"
+
+#: src/cc-accounts.c
+msgid "Add a CalDAV Account"
+msgstr "CalDAV-fiók hozzáadása"
+
+#: src/cc-accounts.c
+msgid "_Add"
+msgstr "Hozzá_adás"
+
+#: src/cc-accounts.c
+msgid "_Server"
+msgstr "_Kiszolgáló"
+
+#: src/cc-accounts.c
+msgid "_User"
+msgstr "_Felhasználó"
+
+#: src/cc-accounts.c
+msgid "_Password"
+msgstr "_Jelszó"
+
+#: src/cc-accounts.c
+msgid "_Find Calendars"
+msgstr "_Naptárak keresése"
+
+#: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "A jelszó a kulcstartóban van tárolva."
+
+#: src/cc-accounts.c
+msgid "Calendars and Accounts"
+msgstr "Naptárak és fiókok"
+
+#: src/cc-accounts.c src/cc-editor.c
+msgid "_Close"
+msgstr "_Bezárás"
+
+#: src/cc-accounts.c
+msgid "_New Calendar"
+msgstr "Új _naptár"
+
+#: src/cc-accounts.c
+msgid "_Subscribe…"
+msgstr "_Feliratkozás…"
+
+#: src/cc-accounts.c
+msgid "Add _CalDAV Account…"
+msgstr "_CalDAV-fiók hozzáadása…"
+
+#: src/cc-accounts.c
+msgid "Sync Now"
+msgstr "Szinkronizálás most"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-face.c
+msgctxt "event"
+msgid "all day"
+msgstr "egész nap"
+
+#: src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "%s nem olvasható; változatlan marad, amíg olvashatóvá nem válik"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Time and calendar"
+msgstr "Idő és naptár"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Calendar and agenda"
+msgstr "Naptár és napirend"
+
+#: src/cc-app.c src/cc-dockapp.c src/cc-popup.c src/cc-window.c
+msgid "Agenda"
+msgstr "Napirend"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Complete"
+msgstr "Teljes"
+
+#: src/cc-app.c
+msgid "Could not save the settings"
+msgstr "Nem sikerült menteni a beállításokat"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Clock & Calendar"
+msgstr "Óra és naptár"
+
+#: src/cc-app.c src/cc-popup.c
+msgid "_Open Calendar"
+msgstr "Naptár _megnyitása"
+
+#: src/cc-app.c
+msgid "_New Event…"
+msgstr "Új _esemény…"
+
+#: src/cc-app.c
+msgid "_Layout"
+msgstr "E_lrendezés"
+
+#: src/cc-app.c
+msgid "_24-hour clock"
+msgstr "_24 órás formátum"
+
+#: src/cc-app.c
+msgid "Show _seconds"
+msgstr "Má_sodpercek megjelenítése"
+
+#: src/cc-app.c
+msgid "_Discreet (hide event titles)"
+msgstr "_Diszkrét (eseménycímek elrejtése)"
+
+#: src/cc-app.c
+msgid "_Window Maker Options…"
+msgstr "_Window Maker beállításai…"
+
+#: src/cc-app.c
+msgid "A_bout"
+msgstr "_Névjegy"
+
+#: src/cc-app.c
+msgid "Create an event"
+msgstr "Esemény létrehozása"
+
+#: src/cc-calendars.c src/cc-editor.c
+msgid "Personal"
+msgstr "Személyes"
+
+#: src/cc-dockapp.c
+msgid "Open Calendar"
+msgstr "Naptár megnyitása"
+
+#: src/cc-dockapp.c
+msgid "New Event..."
+msgstr "Új esemény..."
+
+#: src/cc-dockapp.c
+msgid "Layout"
+msgstr "Elrendezés"
+
+#: src/cc-dockapp.c
+msgid "24-hour clock"
+msgstr "24 órás formátum"
+
+#: src/cc-dockapp.c
+msgid "Show seconds"
+msgstr "Másodpercek megjelenítése"
+
+#: src/cc-dockapp.c
+msgid "Discreet (hide event titles)"
+msgstr "Diszkrét (eseménycímek elrejtése)"
+
+#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
+#: src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "Esemény"
+
+#. TRANSLATORS: a date on the editor's buttons (strftime)
+#: src/cc-editor.c
+msgctxt "editor"
+msgid "%a, %b %-d, %Y"
+msgstr "%Y. %b. %-d., %A"
+
+#: src/cc-editor.c
+msgid "Type the time as 14:30 (or 2:30 pm)."
+msgstr "Az időt 14:30 (vagy 2:30 pm) formában írja be."
+
+#: src/cc-editor.c
+msgid "The event ends before it starts."
+msgstr "Az esemény a kezdete előtt ér véget."
+
+#: src/cc-editor.c
+msgid "The repetition ends before the event starts."
+msgstr "Az ismétlődés az esemény kezdete előtt ér véget."
+
+#: src/cc-editor.c
+msgid ""
+"The event repeats. The change can be only for this day, or for every "
+"repetition."
+msgstr ""
+"Az esemény ismétlődik. A módosítás vonatkozhat csak erre a napra vagy minden "
+"ismétlődésre."
+
+#: src/cc-editor.c
+msgid "Change this event?"
+msgstr "Módosítja ezt az eseményt?"
+
+#: src/cc-editor.c
+msgid "Only _This Day"
+msgstr "Csak _ezt a napot"
+
+#: src/cc-editor.c
+msgid "_Every Repetition"
+msgstr "_Minden ismétlődést"
+
+#: src/cc-editor.c
+msgid "Could not save the event"
+msgstr "Nem sikerült menteni az eseményt"
+
+#: src/cc-editor.c
+msgid "Delete this event?"
+msgstr "Törli ezt az eseményt?"
+
+#: src/cc-editor.c
+msgid "Delete Only _This Day"
+msgstr "Csak _ennek a napnak a törlése"
+
+#: src/cc-editor.c
+msgid "Delete _Every Repetition"
+msgstr "_Minden ismétlődés törlése"
+
+#: src/cc-editor.c
+msgid "Could not delete the event"
+msgstr "Nem sikerült törölni az eseményt"
+
+#: src/cc-editor.c
+msgid "None"
+msgstr "Nincs"
+
+#: src/cc-editor.c
+msgid "At the start"
+msgstr "Kezdéskor"
+
+#: src/cc-editor.c
+msgid "5 minutes before"
+msgstr "5 perccel előtte"
+
+#: src/cc-editor.c
+msgid "10 minutes before"
+msgstr "10 perccel előtte"
+
+#: src/cc-editor.c
+msgid "15 minutes before"
+msgstr "15 perccel előtte"
+
+#: src/cc-editor.c
+msgid "30 minutes before"
+msgstr "30 perccel előtte"
+
+#: src/cc-editor.c
+msgid "1 hour before"
+msgstr "1 órával előtte"
+
+#: src/cc-editor.c
+msgid "1 day before"
+msgstr "1 nappal előtte"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%u reminder)"
+msgid_plural "As it is (%u reminders)"
+msgstr[0] "Változatlan (%u emlékeztető)"
+msgstr[1] "Változatlan (%u emlékeztető)"
+
+#: src/cc-editor.c
+msgid "Event"
+msgstr "Esemény"
+
+#: src/cc-editor.c
+msgid "Edit Event"
+msgstr "Esemény szerkesztése"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Save"
+msgstr "M_entés"
+
+#: src/cc-editor.c
+msgid "What is it?"
+msgstr "Miről van szó?"
+
+#: src/cc-editor.c
+msgid "_Title"
+msgstr "_Cím"
+
+#: src/cc-editor.c src/cc-window.c
+msgid "_Calendar"
+msgstr "_Naptár"
+
+#: src/cc-editor.c
+msgid "_All day"
+msgstr "Egé_sz nap"
+
+#: src/cc-editor.c
+msgid "_Starts"
+msgstr "_Kezdete"
+
+#: src/cc-editor.c
+msgid "_Ends"
+msgstr "_Vége"
+
+#: src/cc-editor.c
+msgid "Does not repeat"
+msgstr "Nem ismétlődik"
+
+#: src/cc-editor.c
+msgid "Every day"
+msgstr "Minden nap"
+
+#: src/cc-editor.c
+msgid "Every week"
+msgstr "Minden héten"
+
+#: src/cc-editor.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "Minden munkanapon (hétfőtől péntekig)"
+
+#: src/cc-editor.c
+msgid "Every month"
+msgstr "Minden hónapban"
+
+#: src/cc-editor.c
+msgid "Every year"
+msgstr "Minden évben"
+
+#: src/cc-editor.c
+msgid "_Repeats"
+msgstr "_Ismétlődés"
+
+#: src/cc-editor.c
+msgid "Forever"
+msgstr "Örökké"
+
+#: src/cc-editor.c
+msgid "Until"
+msgstr "Adott napig"
+
+#: src/cc-editor.c
+msgid "A number of times"
+msgstr "Adott számú alkalommal"
+
+#: src/cc-editor.c
+msgid "Repetition e_nds"
+msgstr "_Az ismétlődés vége"
+
+#: src/cc-editor.c
+msgid "Re_minder"
+msgstr "E_mlékeztető"
+
+#: src/cc-editor.c
+msgid "_Place"
+msgstr "He_lyszín"
+
+#: src/cc-editor.c
+msgid "_Link"
+msgstr "_Hivatkozás"
+
+#: src/cc-editor.c
+msgid "_Notes"
+msgstr "_Jegyzetek"
+
+#: src/cc-editor.c
+#, c-format
+msgid "As it is (%s)"
+msgstr "Változatlan (%s)"
+
+#: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Ez a naptár feliratkozás: az eseményei csak olvashatók."
+
+#: src/cc-face.c
+msgctxt "countdown"
+msgid "now"
+msgstr "most"
+
+#. TRANSLATORS: time until an event, on a 56 px face: keep it short
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d min"
+msgstr "%d perc múlva"
+
+#. TRANSLATORS: time until an event in hours and minutes, eg. "in 1 h 05"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "in %d h %02d"
+msgstr "%d ó %02d múlva"
+
+#. TRANSLATORS: an event in progress: the time it ends
+#: src/cc-face.c
+#, c-format
+msgctxt "event"
+msgid "to %s"
+msgstr "%s-ig"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "no events"
+msgstr "nincs esemény"
+
+#. TRANSLATORS: more events today after the one shown
+#: src/cc-face.c
+#, c-format
+msgid "+%d event"
+msgid_plural "+%d events"
+msgstr[0] "+%d esemény"
+msgstr[1] "+%d esemény"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "NOW"
+msgstr "MOST"
+
+#: src/cc-face.c
+msgctxt "face"
+msgid "AGENDA"
+msgstr "NAPIREND"
+
+#: src/cc-popup.c
+#, c-format
+msgid "%d more…"
+msgid_plural "%d more…"
+msgstr[0] "még %d…"
+msgstr[1] "még %d…"
+
+#. TRANSLATORS: the date under the weekday in the popup (strftime)
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "%B %-d, %Y"
+msgstr "%Y. %B %-d."
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Now"
+msgstr "Most"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Later today"
+msgstr "Ma később"
+
+#: src/cc-popup.c
+msgid "Nothing more today"
+msgstr "Ma már nincs több"
+
+#: src/cc-popup.c
+msgctxt "popup"
+msgid "Tomorrow"
+msgstr "Holnap"
+
+#: src/cc-popup.c
+msgid "No events"
+msgstr "Nincs esemény"
+
+#: src/cc-popup.c src/cc-window.c
+msgid "_New Event"
+msgstr "Új _esemény"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not an iCalendar file"
+msgstr "%s: nem iCalendar-fájl"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: not a calendar name"
+msgstr "%s: nem naptárnév"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read; the calendar is read-only"
+msgstr "%s: néhány sor nem olvasható; a naptár csak olvasható"
+
+#: src/cc-store.c src/cc-sync.c
+#, c-format
+msgid "%s has lines this program cannot read; it is left unchanged"
+msgstr ""
+"%s olyan sorokat tartalmaz, amelyeket ez a program nem tud olvasni; "
+"változatlan marad"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: the event is gone"
+msgstr "%s: az esemény már nem létezik"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: some lines could not be read and were left out"
+msgstr "%s: néhány sor nem olvasható, ezek kimaradtak"
+
+#: src/cc-store.c
+#, c-format
+msgid "%s: no such calendar"
+msgstr "%s: nincs ilyen naptár"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the answer is over %d MiB"
+msgstr "%s: a válasz nagyobb, mint %d MiB"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: not a web address"
+msgstr "%s: nem webcím"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the password goes to another computer only over https"
+msgstr "%s: a jelszó csak https-en keresztül kerül másik számítógépre"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: the server answered %u %s"
+msgstr "%s: a kiszolgáló válasza: %u %s"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: on another server, left out\n"
+msgstr "%s: másik kiszolgálón van, kimarad\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: no calendar of events there"
+msgstr "%s: ott nincs eseménynaptár"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The address of “%s” is not in the keyring"
+msgstr "„%s” címe nincs a kulcstartóban"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: outside the calendar, left alone\n"
+msgstr "%s: a naptáron kívül, érintetlen marad\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: an event this calendar cannot read, left as it was\n"
+msgstr "%s: ez a naptár nem tudja olvasni ezt az eseményt, változatlan marad\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” moved to another server (%s)"
+msgstr "„%s” másik kiszolgálóra költözött (%s)"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%u event on the server could not be read"
+msgid_plural "%u events on the server could not be read"
+msgstr[0] "A kiszolgálón %u esemény nem olvasható"
+msgstr[1] "A kiszolgálón %u esemény nem olvasható"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: %s; starting over\n"
+msgstr "%s: %s; újrakezdés\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The password of %s is not in the keyring"
+msgstr "%s jelszava nincs a kulcstartóban"
+
+#: src/cc-sync.c
+#, c-format
+msgid "“%s” has no address"
+msgstr "„%s” nem rendelkezik címmel"
+
+#: src/cc-sync.c
+#, c-format
+msgid "%s: changes made here and on the server; yours are kept in %s\n"
+msgstr ""
+"%s: itt és a kiszolgálón is módosult; az Ön módosításai itt vannak megőrizve:"
+" %s\n"
+
+#: src/cc-sync.c
+msgid "Only the calendars whose refresh interval has passed"
+msgstr "Csak azok a naptárak, amelyek frissítési időköze letelt"
+
+#: src/cc-sync.c
+msgid "List the calendars of a CalDAV account (password on standard input)"
+msgstr "Egy CalDAV-fiók naptárainak listázása (jelszó a szabványos bemeneten)"
+
+#: src/cc-sync.c
+msgid "ADDRESS"
+msgstr "CÍM"
+
+#: src/cc-sync.c
+msgid "The account's user name"
+msgstr "A fiók felhasználóneve"
+
+#: src/cc-sync.c
+msgid "NAME"
+msgstr "NÉV"
+
+#: src/cc-sync.c
+msgid "[CALENDAR…]"
+msgstr "[NAPTÁR…]"
+
+#: src/cc-sync.c
+msgid "Downloads the subscribed calendars and syncs the CalDAV ones."
+msgstr ""
+"Letölti a feliratkozott naptárakat, és szinkronizálja a CalDAV-naptárakat."
+
+#: src/cc-sync.c
+#, c-format
+msgid "Could not take the sync lock: %s\n"
+msgstr "Nem sikerült megszerezni a szinkronizálási zárolást: %s\n"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] "még %d"
+msgstr[1] "még %d"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d"
+msgstr "%B %-d., %A"
+
+#: src/cc-window.c
+#, c-format
+msgid "%s, %d event"
+msgid_plural "%s, %d events"
+msgstr[0] "%s, %d esemény"
+msgstr[1] "%s, %d esemény"
+
+#. TRANSLATORS: a day's heading in the week view (strftime)
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%a %-d"
+msgstr "%-d. %a"
+
+#: src/cc-window.c
+#, c-format
+msgid "No events in the next %d day."
+msgid_plural "No events in the next %d days."
+msgstr[0] "Nincs esemény a következő %d napban."
+msgstr[1] "Nincs esemény a következő %d napban."
+
+#: src/cc-window.c
+msgid "Could not save the list of calendars"
+msgstr "Nem sikerült menteni a naptárak listáját"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%A, %B %-d, %Y"
+msgstr "%Y. %B %-d., %A"
+
+#: src/cc-window.c
+#, no-c-format
+msgctxt "window"
+msgid "%b %-d"
+msgstr "%b. %-d."
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%b %-d, %Y"
+msgstr "%Y. %b. %-d."
+
+#. TRANSLATORS: the week view's title: from the first day to the last
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "%s – %s"
+msgstr "%s – %s"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %Y"
+msgstr "%Y. %B"
+
+#: src/cc-window.c
+msgctxt "window"
+msgid "%B %-d, %Y"
+msgstr "%Y. %B %-d."
+
+#. TRANSLATORS: the agenda's title
+#: src/cc-window.c
+#, c-format
+msgctxt "window"
+msgid "From %s"
+msgstr "Ettől: %s"
+
+#: src/cc-window.c
+msgid "Calendars (iCalendar)"
+msgstr "Naptárak (iCalendar)"
+
+#: src/cc-window.c
+msgid "Import Events"
+msgstr "Események importálása"
+
+#: src/cc-window.c
+msgid "_Open"
+msgstr "_Megnyitás"
+
+#: src/cc-window.c
+msgid "_Import"
+msgstr "_Importálás"
+
+#: src/cc-window.c
+msgid "Could not import the events"
+msgstr "Nem sikerült importálni az eseményeket"
+
+#: src/cc-window.c
+#, c-format
+msgid "%d event imported."
+msgid_plural "%d events imported."
+msgstr[0] "%d esemény importálva."
+msgstr[1] "%d esemény importálva."
+
+#: src/cc-window.c
+msgid "Export a Calendar"
+msgstr "Naptár exportálása"
+
+#: src/cc-window.c
+msgid "_Next"
+msgstr "_Következő"
+
+#: src/cc-window.c
+msgid "Could not export the calendar"
+msgstr "Nem sikerült exportálni a naptárat"
+
+#: src/cc-window.c
+msgid "_Today"
+msgstr "_Ma"
+
+#: src/cc-window.c
+msgid "Previous"
+msgstr "Előző"
+
+#: src/cc-window.c
+msgid "Next"
+msgstr "Következő"
+
+#: src/cc-window.c
+msgid "_Import Events…"
+msgstr "Események _importálása…"
+
+#: src/cc-window.c
+msgid "_Export a Calendar…"
+msgstr "Naptár _exportálása…"
+
+#: src/cc-window.c
+msgid "_Calendars and Accounts…"
+msgstr "_Naptárak és fiókok…"
+
+#: src/cc-window.c
+msgid "Menu"
+msgstr "Menü"
+
+#: src/cc-window.c
+msgid "Day"
+msgstr "Nap"
+
+#: src/cc-window.c
+msgid "Week"
+msgstr "Hét"
+
+#: src/cc-window.c
+msgid "Month"
+msgstr "Hónap"
+
+#: src/cc-window.c
+msgid "Year"
+msgstr "Év"
+
+#: src/cc-window.c
+msgid "Calendars"
+msgstr "Naptárak"

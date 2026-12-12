@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 21:51-0300\n"
+"POT-Creation-Date: 2026-12-11 23:50-0300\n"
 "PO-Revision-Date: 2026-12-11 19:11-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -30,7 +30,7 @@ msgstr ""
 
 #: data/io.github.big_windowmaker.ClockCalendar.desktop.in
 msgid "agenda;event;reminder;caldav;ics;webcal;"
-msgstr "agenda;evento;compromisso;lembrete;calendário;caldav;ics;webcal;"
+msgstr "agenda;evento;compromisso;lembrete;caldav;ics;webcal;"
 
 #: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-editor.c
 msgid "New Event"
@@ -803,7 +803,7 @@ msgstr[1] "%s, %d eventos"
 
 #. TRANSLATORS: a day's heading in the week view (strftime)
 #: src/cc-window.c
-#, c-format
+#, no-c-format
 msgctxt "window"
 msgid "%a %-d"
 msgstr "%a %-d"
