@@ -138,6 +138,13 @@ rid_of(icaltimetype t)
     return s;
 }
 
+/* An empty RECURRENCE-ID (a broken feed writes one) counts as none. */
+static gboolean
+is_override(icalcomponent *ev)
+{
+    return !icaltime_is_null_time(icalcomponent_get_recurrenceid(ev));
+}
+
 /* ---- reading ------------------------------------------------------------- */
 
 static const char *
@@ -263,28 +270,58 @@ cancelled(icalcomponent *ev)
 static icaltimetype
 end_of(icalcomponent *ev, icaltimetype start)
 {
-    if (icalcomponent_get_first_property(ev, ICAL_DTEND_PROPERTY) ||
-        icalcomponent_get_first_property(ev, ICAL_DURATION_PROPERTY))
-        return icalcomponent_get_dtend(ev);
-    icaltimetype e = start;
+    icaltimetype e = icalcomponent_get_dtend(ev);
+    if (!icaltime_is_null_time(e))
+        return e;
+    e = start;
     if (start.is_date)
         icaltime_adjust(&e, 1, 0, 0, 0);
     return e;
 }
 
-/* libical's set_start restarts a rule by the hour or the minute every few
- * of them out of phase with DTSTART; such a rule walks from DTSTART. */
+/* A rule by the hour or the minute every few of them: libical counts it in
+ * elapsed time, and its set_start restarts it out of phase with DTSTART. */
 static gboolean
 sub_daily_interval(const struct icalrecurrencetype *rule)
 {
     return rule->interval > 1 && (rule->freq == ICAL_HOURLY_RECURRENCE || rule->freq == ICAL_MINUTELY_RECURRENCE);
 }
 
+static gboolean
+has_by_parts(const struct icalrecurrencetype *rule)
+{
+    for (int i = 0; i < ICAL_BY_NUM_PARTS; i++)
+        if (rule->by[i].size > 0)
+            return TRUE;
+    return FALSE;
+}
+
+/* The first occurrence of a sub-daily interval rule at or before `target`:
+ * `start` plus whole intervals of wall-clock time, which is elapsed time
+ * for a UTC or floating `start`. */
+static icaltimetype
+aligned_start(const struct icalrecurrencetype *rule, icaltimetype start, icaltimetype target)
+{
+    gint64 step = (gint64)rule->interval * (rule->freq == ICAL_HOURLY_RECURRENCE ? 60 : 1);
+    GDate a, b;
+    g_date_clear(&a, 1), g_date_clear(&b, 1);
+    g_date_set_dmy(&a, start.day, start.month, start.year);
+    g_date_set_dmy(&b, target.day, target.month, target.year);
+    gint64 minutes = (gint64)g_date_days_between(&a, &b) * 1440 + (target.hour - start.hour) * 60 +
+                     (target.minute - start.minute);
+    gint64 skip = minutes / step * step;
+    icaltimetype at = start;
+    icaltime_adjust(&at, (int)(skip / 1440), 0, (int)(skip % 1440), 0);
+    return at;
+}
+
 static void
 cut_short(Walk *w)
 {
-    if (g_hash_table_add(w->cut, g_strdup(w->calendar)))
-        g_message("%s: too many occurrences to show them all; some are left out", w->calendar);
+    if (g_hash_table_contains(w->cut, w->calendar))
+        return;
+    g_hash_table_add(w->cut, g_strdup(w->calendar));
+    g_message("%s: too many occurrences to show them all; some are left out", w->calendar);
 }
 
 /* One occurrence starting at `occ` (in the zone of the series), lasting as
@@ -357,19 +394,25 @@ walk_series(Walk *w, icalcomponent *ev, icaltimetype dtstart, icaltimetype dtend
     }
     GPtrArray *starts = g_ptr_array_new_with_free_func(g_free);
     if (rule) {
-        /* jump near the window (not with COUNT, which counts from DTSTART),
-         * back by the series' length so a running occurrence is found */
+        /* A sub-daily interval rule without BY parts runs in UTC, where its
+         * elapsed time is wall-clock time, so it can start aligned near the
+         * window; with BY parts (local hours) it walks from DTSTART. */
+        gboolean sub_daily = sub_daily_interval(rule), in_utc = sub_daily && !has_by_parts(rule);
+        icaltimetype base = dtstart;
+        if (in_utc && dtstart.zone)
+            base = icaltime_convert_to_zone(dtstart, icaltimezone_get_utc_timezone());
+        /* occurrences ending before `back` are not wanted; the jump near
+         * the window is not for COUNT, which counts from DTSTART */
+        GDateTime *ms = to_local(dtstart), *me = to_local(dtend);
+        GDateTime *back = g_date_time_add(w->from, -g_date_time_difference(me, ms) - G_TIME_SPAN_DAY);
         icaltimetype jump = icaltime_null_time();
-        if (rule->count == 0 && !sub_daily_interval(rule)) {
-            GDateTime *ms = to_local(dtstart), *me = to_local(dtend);
-            GDateTime *back = g_date_time_add(w->from, -g_date_time_difference(me, ms) - G_TIME_SPAN_DAY);
-            if (g_date_time_compare(back, ms) > 0)
-                jump = from_local(back, dtstart);
-            g_date_time_unref(ms), g_date_time_unref(me), g_date_time_unref(back);
-        }
-        icalrecur_iterator *it = icalrecur_iterator_new(rule, dtstart);
+        if (rule->count == 0 && (!sub_daily || in_utc) && g_date_time_compare(back, ms) > 0)
+            jump = from_local(back, base);
+        g_date_time_unref(ms), g_date_time_unref(me);
+        gboolean aligned = in_utc && !icaltime_is_null_time(jump);
+        icalrecur_iterator *it = icalrecur_iterator_new(rule, aligned ? aligned_start(rule, base, jump) : base);
         if (it) {
-            if (!icaltime_is_null_time(jump))
+            if (!aligned && !icaltime_is_null_time(jump))
                 icalrecur_iterator_set_start(it, jump);
             gboolean ended = FALSE;
             for (int n = 0; n < MAX_STEPS && w->steps > 0; n++, w->steps--) {
@@ -378,12 +421,17 @@ walk_series(Walk *w, icalcomponent *ev, icaltimetype dtstart, icaltimetype dtend
                 if (ended)
                     break;
                 if (!occ.is_date)
-                    occ.zone = dtstart.zone;
+                    occ.zone = base.zone;
+                if (!occ.is_date && base.zone != dtstart.zone)
+                    occ = icaltime_convert_to_zone(occ, (icaltimezone *)dtstart.zone);
                 GDateTime *s = to_local(occ);
                 ended = g_date_time_compare(s, w->to) >= 0;
+                gboolean wanted = g_date_time_compare(s, back) >= 0;
                 g_date_time_unref(s);
                 if (ended)
                     break;
+                if (!wanted)
+                    continue;
                 icaltimetype *copy = g_new(icaltimetype, 1);
                 *copy = occ;
                 g_ptr_array_add(starts, copy);
@@ -392,6 +440,7 @@ walk_series(Walk *w, icalcomponent *ev, icaltimetype dtstart, icaltimetype dtend
             if (!ended)
                 cut_short(w);
         }
+        g_date_time_unref(back);
     } else {
         icaltimetype *copy = g_new(icaltimetype, 1);
         *copy = dtstart;
@@ -437,7 +486,7 @@ walk_calendar(Walk *w, icalcomponent *cal)
     w->overridden = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
     for (icalcomponent *ev = icalcomponent_get_first_component(cal, ICAL_VEVENT_COMPONENT); ev;
          ev = icalcomponent_get_next_component(cal, ICAL_VEVENT_COMPONENT)) {
-        if (!icalcomponent_get_first_property(ev, ICAL_RECURRENCEID_PROPERTY) || !icalcomponent_get_uid(ev))
+        if (!is_override(ev) || !icalcomponent_get_uid(ev))
             continue;
         char *rid = rid_of(icalcomponent_get_recurrenceid(ev));
         g_hash_table_add(w->overridden, g_strdup_printf("%s@%s", icalcomponent_get_uid(ev), rid));
@@ -451,7 +500,7 @@ walk_calendar(Walk *w, icalcomponent *cal)
         if (icaltime_is_null_time(start))
             continue;
         icaltimetype end = end_of(ev, start);
-        if (icalcomponent_get_first_property(ev, ICAL_RECURRENCEID_PROPERTY))
+        if (is_override(ev))
             emit(w, ev, start, start, end, rid_of(icalcomponent_get_recurrenceid(ev)));
         else
             walk_series(w, ev, start, end);
@@ -500,7 +549,7 @@ find_master(icalcomponent *cal, const char *uid)
     for (icalcomponent *ev = icalcomponent_get_first_component(cal, ICAL_VEVENT_COMPONENT); ev;
          ev = icalcomponent_get_next_component(cal, ICAL_VEVENT_COMPONENT))
         if (g_strcmp0(icalcomponent_get_uid(ev), uid) == 0 &&
-            !icalcomponent_get_first_property(ev, ICAL_RECURRENCEID_PROPERTY))
+            !is_override(ev))
             return ev;
     return NULL;
 }
@@ -510,10 +559,6 @@ find_master(icalcomponent *cal, const char *uid)
 CcStore *
 cc_store_new(const char *dir)
 {
-    /* other clients write empty values (LOCATION:, X-…:), and an untitled
-     * event's reminder an empty DESCRIPTION: without this libical flags
-     * them as errors, which makes the whole file read-only */
-    icalproperty_set_allow_empty_properties(true);
     CcStore *s = g_new0(CcStore, 1);
     s->dir = g_strdup(dir);
     s->calendars = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, (GDestroyNotify)icalcomponent_free);
@@ -566,6 +611,11 @@ cc_store_id_valid(const char *id)
 static icalcomponent *
 parse(const char *text, const char *what, gboolean *damaged, GError **error)
 {
+    /* other clients write empty values (LOCATION:, X-…:), and an untitled
+     * event's reminder an empty DESCRIPTION: without this libical flags
+     * them as errors, which makes the whole file read-only (a setting of
+     * the thread) */
+    icalproperty_set_allow_empty_properties(true);
     icalcomponent *c = icalparser_parse_string(text);
     if (c && icalcomponent_isa(c) == ICAL_XROOT_COMPONENT) {
         icalcomponent *first = icalcomponent_get_first_component(c, ICAL_VCALENDAR_COMPONENT), *more;
@@ -974,8 +1024,7 @@ find_override(icalcomponent *cal, const char *uid, const char *rid)
 {
     for (icalcomponent *ev = icalcomponent_get_first_component(cal, ICAL_VEVENT_COMPONENT); ev;
          ev = icalcomponent_get_next_component(cal, ICAL_VEVENT_COMPONENT)) {
-        if (g_strcmp0(icalcomponent_get_uid(ev), uid) != 0 ||
-            !icalcomponent_get_first_property(ev, ICAL_RECURRENCEID_PROPERTY))
+        if (g_strcmp0(icalcomponent_get_uid(ev), uid) != 0 || !is_override(ev))
             continue;
         char *r = rid_of(icalcomponent_get_recurrenceid(ev));
         gboolean same = g_strcmp0(r, rid) == 0;
@@ -1053,7 +1102,8 @@ series_draft(icalcomponent *cal, icalcomponent *master, const CcEvent *old, cons
         if (icaltime_is_null_time(rid))
             continue;
         shift_time(&rid, days, seconds);
-        icalcomponent_set_recurrenceid(ev, rid);
+        /* in place, as the EXDATEs below: a TZID libical cannot resolve stays */
+        icalproperty_set_recurrenceid(icalcomponent_get_first_property(ev, ICAL_RECURRENCEID_PROPERTY), rid);
     }
     for (icalproperty *p = icalcomponent_get_first_property(master, ICAL_EXDATE_PROPERTY); p;
          p = icalcomponent_get_next_property(master, ICAL_EXDATE_PROPERTY)) {

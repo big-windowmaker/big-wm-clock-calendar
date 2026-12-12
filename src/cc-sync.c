@@ -470,6 +470,7 @@ document(GPtrArray *items, GHashTable *zones)
 static icalcomponent *
 parse_calendar(const char *text)
 {
+    icalproperty_set_allow_empty_properties(true); /* as the store reads */
     icalcomponent *c = icalparser_parse_string(text);
     if (c && (icalcomponent_isa(c) != ICAL_VCALENDAR_COMPONENT || icalcomponent_count_errors(c) > 0)) {
         icalcomponent_free(c);

@@ -448,7 +448,12 @@ test_empty_values(void)
     char *dir = tmpdir();
     CcStore *s = store_with(dir, "e",
                             HEAD "BEGIN:VEVENT\r\nUID:x\r\nDTSTART:20261215T100000Z\r\nLOCATION:\r\n"
-                                 "X-OTHER:\r\nSUMMARY:X\r\nEND:VEVENT\r\n" TAIL);
+                                 "X-OTHER:\r\nSUMMARY:X\r\nEND:VEVENT\r\n"
+                                 "BEGIN:VEVENT\r\nUID:y\r\nDTSTART:20261215T110000Z\r\nDTEND:\r\n"
+                                 "RECURRENCE-ID:\r\nSUMMARY:Y\r\nEND:VEVENT\r\n" TAIL);
+    GPtrArray *a = events(s, 2026, 12, 15, 2026, 12, 16);
+    assert_starts(a, (const char *[]){ "2026-12-15 07:00", "2026-12-15 08:00", NULL });
+    g_ptr_array_unref(a);
     for (int i = 0; i < 2; i++) {
         CcEvent *d = cc_event_new();
         d->summary = g_strdup("");
@@ -748,6 +753,11 @@ test_interval_phase(void)
           { 2026, 3, 20 }, 5 * G_TIME_SPAN_HOUR },
         { "DTSTART;TZID=America/New_York:20260301T013000", "FREQ=HOURLY;INTERVAL=2", { 2026, 3, 1, 6, 30 },
           { 2026, 3, 20 }, 2 * G_TIME_SPAN_HOUR },
+        /* far from DTSTART: more intervals than one series may walk */
+        { "DTSTART:20251201T000000Z", "FREQ=MINUTELY;INTERVAL=5", { 2025, 12, 1, 0, 0 }, { 2026, 12, 14 },
+          5 * G_TIME_SPAN_MINUTE },
+        { "DTSTART;TZID=America/New_York:20160101T013000", "FREQ=HOURLY;INTERVAL=2", { 2016, 1, 1, 6, 30 },
+          { 2026, 12, 14 }, 2 * G_TIME_SPAN_HOUR },
     };
     for (guint i = 0; i < G_N_ELEMENTS(rows); i++) {
         char *dir = tmpdir();
@@ -928,6 +938,18 @@ test_unknown_zone(void)
     text = file_text(dir, "z");
     g_assert_nonnull(strstr(text, "RECURRENCE-ID;TZID=Customized Time Zone:20261221T100000"));
     g_assert_nonnull(strstr(text, "DTSTART;TZID=Customized Time Zone:20261221T100000"));
+    g_free(text);
+    cc_event_free(m);
+    g_ptr_array_unref(a);
+
+    /* the whole series an hour later: the override's moves with it */
+    a = events(s, 2026, 12, 14, 2026, 12, 15);
+    e = a->pdata[0];
+    m = moved_copy(e, g_date_time_add_hours(e->start, 1), g_date_time_add_hours(e->end, 1));
+    g_assert_true(cc_store_update(s, e, m, CC_SCOPE_ALL, &err));
+    g_assert_no_error(err);
+    text = file_text(dir, "z");
+    g_assert_nonnull(strstr(text, "RECURRENCE-ID;TZID=Customized Time Zone:20261221T110000"));
     g_free(text);
     cc_event_free(m);
     g_ptr_array_unref(a);
