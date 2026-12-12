@@ -1001,7 +1001,9 @@ pick_calendar(CcWindow *w, const char *title, const char *action, gboolean writa
     gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     g_object_set(box, "margin", 12, NULL);
-    gtk_container_add(GTK_CONTAINER(box), gtk_label_new_with_mnemonic(_("_Calendar")));
+    GtkWidget *label = gtk_label_new_with_mnemonic(_("Ca_lendar"));
+    gtk_label_set_mnemonic_widget(GTK_LABEL(label), combo);
+    gtk_container_add(GTK_CONTAINER(box), label);
     gtk_container_add(GTK_CONTAINER(box), combo);
     gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))), box);
     gtk_widget_show_all(box);

@@ -230,7 +230,7 @@ msgid "_Subscribe…"
 msgstr "_Abone Ol…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "_CalDAV Hesabı Ekle…"
 
 #: src/cc-accounts.c
@@ -454,11 +454,11 @@ msgid "What is it?"
 msgstr "Nedir?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Başlık"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "Tak_vim"
 
 #: src/cc-editor.c
@@ -466,7 +466,7 @@ msgid "_All day"
 msgstr "_Tüm gün"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "Başlan_gıç"
 
 #: src/cc-editor.c
@@ -526,11 +526,11 @@ msgid "_Place"
 msgstr "Ye_r"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "Bağ_lantı"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "_Notlar"
 
 #: src/cc-editor.c

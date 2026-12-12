@@ -224,7 +224,7 @@ msgstr "Calendriers et comptes"
 
 #: src/cc-accounts.c src/cc-editor.c
 msgid "_Close"
-msgstr "_Fermer"
+msgstr "F_ermer"
 
 #: src/cc-accounts.c
 msgid "_New Calendar"
@@ -235,7 +235,7 @@ msgid "_Subscribe…"
 msgstr "_S’abonner…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "Ajouter un compte _CalDAV…"
 
 #: src/cc-accounts.c
@@ -461,11 +461,11 @@ msgid "What is it?"
 msgstr "De quoi s’agit-il ?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Titre"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_Calendrier"
 
 #: src/cc-editor.c
@@ -473,7 +473,7 @@ msgid "_All day"
 msgstr "Toute la _journée"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "_Début"
 
 #: src/cc-editor.c
@@ -533,11 +533,11 @@ msgid "_Place"
 msgstr "Lie_u"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "_Lien"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "N_otes"
 
 #: src/cc-editor.c

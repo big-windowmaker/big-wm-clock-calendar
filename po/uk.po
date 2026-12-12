@@ -220,7 +220,7 @@ msgstr "Календарі та облікові записи"
 
 #: src/cc-accounts.c src/cc-editor.c
 msgid "_Close"
-msgstr "_Закрити"
+msgstr "Закр_ити"
 
 #: src/cc-accounts.c
 msgid "_New Calendar"
@@ -231,7 +231,7 @@ msgid "_Subscribe…"
 msgstr "_Підписатися…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "Додати обліковий запис _CalDAV…"
 
 #: src/cc-accounts.c
@@ -459,11 +459,11 @@ msgid "What is it?"
 msgstr "Що це?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Назва"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_Календар"
 
 #: src/cc-editor.c
@@ -471,7 +471,7 @@ msgid "_All day"
 msgstr "_Весь день"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "_Початок"
 
 #: src/cc-editor.c
@@ -531,11 +531,11 @@ msgid "_Place"
 msgstr "_Місце"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "Посил_ання"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "Но_татки"
 
 #: src/cc-editor.c

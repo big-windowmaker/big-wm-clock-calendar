@@ -231,7 +231,7 @@ msgid "_Subscribe…"
 msgstr "_Pretplati se…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "Dodaj _CalDAV račun…"
 
 #: src/cc-accounts.c
@@ -459,11 +459,11 @@ msgid "What is it?"
 msgstr "Što je to?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Naslov"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_Kalendar"
 
 #: src/cc-editor.c
@@ -471,12 +471,12 @@ msgid "_All day"
 msgstr "_Cijeli dan"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "_Početak"
 
 #: src/cc-editor.c
 msgid "_Ends"
-msgstr "_Završetak"
+msgstr "Z_avršetak"
 
 #: src/cc-editor.c
 msgid "Does not repeat"
@@ -531,11 +531,11 @@ msgid "_Place"
 msgstr "_Mjesto"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "Pov_eznica"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "Bi_lješke"
 
 #: src/cc-editor.c
@@ -882,7 +882,7 @@ msgstr "_Otvori"
 
 #: src/cc-window.c
 msgid "_Import"
-msgstr "_Uvezi"
+msgstr "Uv_ezi"
 
 #: src/cc-window.c
 msgid "Could not import the events"

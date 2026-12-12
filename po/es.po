@@ -232,8 +232,8 @@ msgid "_Subscribe…"
 msgstr "_Suscribirse…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
-msgstr "Añadir cuenta _CalDAV…"
+msgid "Add CalDAV _Account…"
+msgstr "_Añadir cuenta CalDAV…"
 
 #: src/cc-accounts.c
 msgid "Sync Now"
@@ -457,19 +457,19 @@ msgid "What is it?"
 msgstr "¿Qué es?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Título"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
-msgstr "_Calendario"
+msgid "Ca_lendar"
+msgstr "Cale_ndario"
 
 #: src/cc-editor.c
 msgid "_All day"
 msgstr "Todo el _día"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "Em_pieza"
 
 #: src/cc-editor.c
@@ -518,7 +518,7 @@ msgstr "Un número de veces"
 
 #: src/cc-editor.c
 msgid "Repetition e_nds"
-msgstr "Fi_n de la repetición"
+msgstr "_Fin de la repetición"
 
 #: src/cc-editor.c
 msgid "Re_minder"
@@ -529,11 +529,11 @@ msgid "_Place"
 msgstr "_Lugar"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "Enl_ace"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "N_otas"
 
 #: src/cc-editor.c

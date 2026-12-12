@@ -230,7 +230,7 @@ msgid "_Subscribe…"
 msgstr "_Odebírat…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "Přidat účet _CalDAV…"
 
 #: src/cc-accounts.c
@@ -456,11 +456,11 @@ msgid "What is it?"
 msgstr "Co to je?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Název"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_Kalendář"
 
 #: src/cc-editor.c
@@ -468,7 +468,7 @@ msgid "_All day"
 msgstr "_Celý den"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "Za_čátek"
 
 #: src/cc-editor.c
@@ -528,11 +528,11 @@ msgid "_Place"
 msgstr "Mís_to"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "O_dkaz"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "_Poznámky"
 
 #: src/cc-editor.c

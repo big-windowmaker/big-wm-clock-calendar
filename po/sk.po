@@ -220,7 +220,7 @@ msgstr "Kalendáre a účty"
 
 #: src/cc-accounts.c src/cc-editor.c
 msgid "_Close"
-msgstr "Za_vrieť"
+msgstr "_Zavrieť"
 
 #: src/cc-accounts.c
 msgid "_New Calendar"
@@ -231,7 +231,7 @@ msgid "_Subscribe…"
 msgstr "_Odoberať…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "Pridať účet _CalDAV…"
 
 #: src/cc-accounts.c
@@ -458,11 +458,11 @@ msgid "What is it?"
 msgstr "Čo to je?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Názov"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_Kalendár"
 
 #: src/cc-editor.c
@@ -470,7 +470,7 @@ msgid "_All day"
 msgstr "_Celý deň"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "Za_čiatok"
 
 #: src/cc-editor.c
@@ -530,11 +530,11 @@ msgid "_Place"
 msgstr "Mies_to"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "Odk_az"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "_Poznámky"
 
 #: src/cc-editor.c

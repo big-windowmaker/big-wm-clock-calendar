@@ -229,8 +229,8 @@ msgid "_Subscribe…"
 msgstr "訂閱(_S)…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
-msgstr "加入 CalDAV 帳號(_C)…"
+msgid "Add CalDAV _Account…"
+msgstr "加入 CalDAV 帳號(_A)…"
 
 #: src/cc-accounts.c
 msgid "Sync Now"
@@ -451,20 +451,20 @@ msgid "What is it?"
 msgstr "這是什麼活動？"
 
 #: src/cc-editor.c
-msgid "_Title"
-msgstr "標題(_T)"
+msgid "T_itle"
+msgstr "標題(_I)"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
-msgstr "行事曆(_C)"
+msgid "Ca_lendar"
+msgstr "行事曆(_L)"
 
 #: src/cc-editor.c
 msgid "_All day"
 msgstr "全天(_A)"
 
 #: src/cc-editor.c
-msgid "_Starts"
-msgstr "開始(_S)"
+msgid "S_tarts"
+msgstr "開始(_T)"
 
 #: src/cc-editor.c
 msgid "_Ends"
@@ -523,12 +523,12 @@ msgid "_Place"
 msgstr "地點(_P)"
 
 #: src/cc-editor.c
-msgid "_Link"
-msgstr "連結(_L)"
+msgid "Lin_k"
+msgstr "連結(_K)"
 
 #: src/cc-editor.c
-msgid "_Notes"
-msgstr "備註(_N)"
+msgid "N_otes"
+msgstr "備註(_O)"
 
 #: src/cc-editor.c
 #, c-format

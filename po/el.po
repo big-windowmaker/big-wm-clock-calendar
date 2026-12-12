@@ -235,7 +235,7 @@ msgid "_Subscribe…"
 msgstr "_Συνδρομή…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "Προσθήκη λογαριασμού _CalDAV…"
 
 #: src/cc-accounts.c
@@ -461,11 +461,11 @@ msgid "What is it?"
 msgstr "Τι είναι;"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Τίτλος"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_Ημερολόγιο"
 
 #: src/cc-editor.c
@@ -473,7 +473,7 @@ msgid "_All day"
 msgstr "_Ολοήμερο"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "Έ_ναρξη"
 
 #: src/cc-editor.c
@@ -533,11 +533,11 @@ msgid "_Place"
 msgstr "Τοποθε_σία"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "Σ_ύνδεσμος"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "Ση_μειώσεις"
 
 #: src/cc-editor.c

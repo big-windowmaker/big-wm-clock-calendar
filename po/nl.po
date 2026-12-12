@@ -87,7 +87,7 @@ msgstr "Lokale agenda"
 
 #: src/cc-accounts.c src/cc-editor.c src/cc-window.c
 msgid "_Cancel"
-msgstr "_Annuleren"
+msgstr "Ann_uleren"
 
 #: src/cc-accounts.c src/cc-editor.c
 #, c-format
@@ -233,7 +233,7 @@ msgid "_Subscribe…"
 msgstr "_Abonneren…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "_CalDAV-account toevoegen…"
 
 #: src/cc-accounts.c
@@ -458,11 +458,11 @@ msgid "What is it?"
 msgstr "Wat is het?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Titel"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_Agenda"
 
 #: src/cc-editor.c
@@ -470,7 +470,7 @@ msgid "_All day"
 msgstr "Hele _dag"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "_Begint"
 
 #: src/cc-editor.c
@@ -530,11 +530,11 @@ msgid "_Place"
 msgstr "_Locatie"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "L_ink"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "_Notities"
 
 #: src/cc-editor.c

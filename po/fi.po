@@ -233,7 +233,7 @@ msgid "_Subscribe…"
 msgstr "_Tilaa…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "Lisää _CalDAV-tili…"
 
 #: src/cc-accounts.c
@@ -451,18 +451,18 @@ msgstr "Muokkaa tapahtumaa"
 
 #: src/cc-editor.c src/cc-window.c
 msgid "_Save"
-msgstr "T_allenna"
+msgstr "Tall_enna"
 
 #: src/cc-editor.c
 msgid "What is it?"
 msgstr "Mikä se on?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Otsikko"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_Kalenteri"
 
 #: src/cc-editor.c
@@ -470,7 +470,7 @@ msgid "_All day"
 msgstr "Koko p_äivän"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "_Alkaa"
 
 #: src/cc-editor.c
@@ -530,11 +530,11 @@ msgid "_Place"
 msgstr "Pa_ikka"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "_Linkki"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "M_uistiinpanot"
 
 #: src/cc-editor.c

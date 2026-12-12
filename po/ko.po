@@ -228,8 +228,8 @@ msgid "_Subscribe…"
 msgstr "구독(_S)…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
-msgstr "CalDAV 계정 추가(_C)…"
+msgid "Add CalDAV _Account…"
+msgstr "CalDAV 계정 추가(_A)…"
 
 #: src/cc-accounts.c
 msgid "Sync Now"
@@ -450,20 +450,20 @@ msgid "What is it?"
 msgstr "어떤 일정인가요?"
 
 #: src/cc-editor.c
-msgid "_Title"
-msgstr "제목(_T)"
+msgid "T_itle"
+msgstr "제목(_I)"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
-msgstr "캘린더(_C)"
+msgid "Ca_lendar"
+msgstr "캘린더(_L)"
 
 #: src/cc-editor.c
 msgid "_All day"
 msgstr "종일(_A)"
 
 #: src/cc-editor.c
-msgid "_Starts"
-msgstr "시작(_S)"
+msgid "S_tarts"
+msgstr "시작(_T)"
 
 #: src/cc-editor.c
 msgid "_Ends"
@@ -522,12 +522,12 @@ msgid "_Place"
 msgstr "장소(_P)"
 
 #: src/cc-editor.c
-msgid "_Link"
-msgstr "링크(_L)"
+msgid "Lin_k"
+msgstr "링크(_K)"
 
 #: src/cc-editor.c
-msgid "_Notes"
-msgstr "메모(_N)"
+msgid "N_otes"
+msgstr "메모(_O)"
 
 #: src/cc-editor.c
 #, c-format

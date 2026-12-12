@@ -230,7 +230,7 @@ msgid "_Subscribe…"
 msgstr "_Gerast áskrifandi…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "Bæta við _CalDAV-aðgangi…"
 
 #: src/cc-accounts.c
@@ -455,11 +455,11 @@ msgid "What is it?"
 msgstr "Hvað er þetta?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Titill"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_Dagatal"
 
 #: src/cc-editor.c
@@ -467,7 +467,7 @@ msgid "_All day"
 msgstr "_Allan daginn"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "He_fst"
 
 #: src/cc-editor.c
@@ -527,11 +527,11 @@ msgid "_Place"
 msgstr "_Staður"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "Ten_gill"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "Athugasemd_ir"
 
 #: src/cc-editor.c

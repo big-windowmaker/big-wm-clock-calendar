@@ -220,7 +220,7 @@ msgstr "Calendare și conturi"
 
 #: src/cc-accounts.c src/cc-editor.c
 msgid "_Close"
-msgstr "În_chide"
+msgstr "_Închide"
 
 #: src/cc-accounts.c
 msgid "_New Calendar"
@@ -231,7 +231,7 @@ msgid "_Subscribe…"
 msgstr "_Abonare…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "Adaugă cont _CalDAV…"
 
 #: src/cc-accounts.c
@@ -457,11 +457,11 @@ msgid "What is it?"
 msgstr "Ce este?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "T_itlu"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_Calendar"
 
 #: src/cc-editor.c
@@ -469,7 +469,7 @@ msgid "_All day"
 msgstr "Toată _ziua"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "Î_ncepe"
 
 #: src/cc-editor.c
@@ -529,11 +529,11 @@ msgid "_Place"
 msgstr "_Loc"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "Legăt_ură"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "N_ote"
 
 #: src/cc-editor.c

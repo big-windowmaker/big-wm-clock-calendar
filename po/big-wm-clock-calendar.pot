@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"POT-Creation-Date: 2026-12-12 00:34-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -229,7 +229,7 @@ msgid "_Subscribe…"
 msgstr ""
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr ""
 
 #: src/cc-accounts.c
@@ -452,11 +452,11 @@ msgid "What is it?"
 msgstr ""
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr ""
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr ""
 
 #: src/cc-editor.c
@@ -464,7 +464,7 @@ msgid "_All day"
 msgstr ""
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr ""
 
 #: src/cc-editor.c
@@ -524,11 +524,11 @@ msgid "_Place"
 msgstr ""
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr ""
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr ""
 
 #: src/cc-editor.c

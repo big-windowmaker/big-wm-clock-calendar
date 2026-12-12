@@ -231,7 +231,7 @@ msgid "_Subscribe…"
 msgstr "_Feliratkozás…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "_CalDAV-fiók hozzáadása…"
 
 #: src/cc-accounts.c
@@ -456,11 +456,11 @@ msgid "What is it?"
 msgstr "Miről van szó?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Cím"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_Naptár"
 
 #: src/cc-editor.c
@@ -468,7 +468,7 @@ msgid "_All day"
 msgstr "Egé_sz nap"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "_Kezdete"
 
 #: src/cc-editor.c
@@ -528,11 +528,11 @@ msgid "_Place"
 msgstr "He_lyszín"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "_Hivatkozás"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "_Jegyzetek"
 
 #: src/cc-editor.c

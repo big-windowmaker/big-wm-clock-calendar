@@ -231,7 +231,7 @@ msgid "_Subscribe…"
 msgstr "_Telli…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "Lisa _CalDAV-konto…"
 
 #: src/cc-accounts.c
@@ -450,18 +450,18 @@ msgstr "Sündmuse muutmine"
 
 #: src/cc-editor.c src/cc-window.c
 msgid "_Save"
-msgstr "S_alvesta"
+msgstr "Salves_ta"
 
 #: src/cc-editor.c
 msgid "What is it?"
 msgstr "Mis see on?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "_Pealkiri"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "Kal_ender"
 
 #: src/cc-editor.c
@@ -469,7 +469,7 @@ msgid "_All day"
 msgstr "_Kogu päev"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "_Algus"
 
 #: src/cc-editor.c
@@ -529,11 +529,11 @@ msgid "_Place"
 msgstr "K_oht"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "L_ink"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "M_ärkmed"
 
 #: src/cc-editor.c

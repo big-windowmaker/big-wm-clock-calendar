@@ -228,7 +228,7 @@ msgid "_Subscribe…"
 msgstr "_מינוי…"
 
 #: src/cc-accounts.c
-msgid "Add _CalDAV Account…"
+msgid "Add CalDAV _Account…"
 msgstr "הוספת חשבון _CalDAV…"
 
 #: src/cc-accounts.c
@@ -453,11 +453,11 @@ msgid "What is it?"
 msgstr "מה זה?"
 
 #: src/cc-editor.c
-msgid "_Title"
+msgid "T_itle"
 msgstr "כ_ותרת"
 
 #: src/cc-editor.c src/cc-window.c
-msgid "_Calendar"
+msgid "Ca_lendar"
 msgstr "_לוח שנה"
 
 #: src/cc-editor.c
@@ -465,12 +465,12 @@ msgid "_All day"
 msgstr "_כל היום"
 
 #: src/cc-editor.c
-msgid "_Starts"
+msgid "S_tarts"
 msgstr "_התחלה"
 
 #: src/cc-editor.c
 msgid "_Ends"
-msgstr "_סיום"
+msgstr "סיו_ם"
 
 #: src/cc-editor.c
 msgid "Does not repeat"
@@ -525,11 +525,11 @@ msgid "_Place"
 msgstr "_מקום"
 
 #: src/cc-editor.c
-msgid "_Link"
+msgid "Lin_k"
 msgstr "_קישור"
 
 #: src/cc-editor.c
-msgid "_Notes"
+msgid "N_otes"
 msgstr "ה_ערות"
 
 #: src/cc-editor.c
