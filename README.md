@@ -45,7 +45,8 @@ hora, a data e o próximo compromisso num ladrilho de 64 px e abre um calendári
 - Organize o dia nas vistas Dia, Semana, Mês, Ano e Agenda; eventos com repetição e lembrete.
 - Use calendários locais, assine calendários ICS/WebCal e sincronize contas CalDAV (RFC 4791) nos dois
   sentidos.
-- Senhas e endereços de assinatura ficam no chaveiro (Secret Service), nunca em arquivo de texto.
+- Senhas e endereços completos das assinaturas ficam no chaveiro (Secret Service); o `calendars.conf`
+  guarda só o servidor (esquema, host e porta).
 - Leve: o ladrilho é um processo pequeno (Xlib e cairo) que acorda uma vez por minuto (por segundo só
   com os segundos à mostra) e quando um compromisso começa, termina ou tem lembrete; o calendário, a
   agenda e o menu são outro programa, iniciado pelo D-Bus no primeiro uso.
@@ -178,8 +179,8 @@ mesma sessão sai sem abrir outro ladrilho.
 
 Os layouts, na ordem do clique: *Calendário*, *Hora e calendário* (o padrão), *Calendário e agenda*,
 *Agenda* e *Completo*. Os segundos aparecem em *Hora e calendário* e em *Completo*. O padrão do relógio
-de 24 horas vem do idioma. *Discreto* esconde os títulos dos compromissos, para quem
-compartilha a tela.
+de 24 horas vem do idioma. *Discreto* esconde os títulos dos compromissos no ladrilho,
+para quem compartilha a tela; a agenda do ponteiro parado e os lembretes continuam mostrando os títulos.
 
 Os lembretes chegam pelas notificações da sessão; clicar na notificação abre o calendário no dia do
 compromisso. O ladrilho guarda os lembretes já mostrados, e reiniciar a sessão não os repete.
@@ -211,7 +212,8 @@ No menu do calendário, **Calendários e contas…**:
 
 - **Novo calendário**: fica só neste computador.
 - **Assinar…**: um endereço `https://`, `http://`, `webcal://` ou `webcals://`; somente leitura, baixado de
-  novo a cada hora (de 5 minutos a uma semana, chave `Refresh` em `calendars.conf`).
+  novo a cada hora (de 5 minutos a uma semana, chave `Refresh` em `calendars.conf`). Os endereços
+  `webcal://` e `webcals://` são baixados por https: um calendário que só existe em http usa o `http://`.
 - **Adicionar conta CalDAV…**: servidor, usuário e senha; o programa procura os calendários da conta e
   você escolhe quais adicionar. Mudanças feitas aqui e no servidor vão para os dois lados. A senha só
   segue por https (ou para o próprio computador).
@@ -222,13 +224,20 @@ Quando o mesmo evento muda aqui e no servidor, vale a versão do servidor e a su
 calendário manda o arquivo dele para a lixeira (de uma conta CalDAV, só a cópia deste computador; o
 servidor mantém os eventos).
 
-A sincronização roda pelo ladrilho (um minuto depois de entrar na sessão, depois no intervalo de cada
-assinatura ou conta, e uma vez cinco minutos depois de uma falha) e ao abrir o calendário. À mão:
+A sincronização roda pelo ladrilho (um minuto depois de entrar na sessão, depois a cada menor intervalo
+entre as assinaturas e contas, baixando as que já passaram do seu, e uma vez cinco minutos depois de
+uma falha) e ao abrir o calendário. À mão:
 
 ```sh
 big-wm-calendar-sync                  # todos os calendários remotos
 big-wm-calendar-sync --due            # só os que já passaram do intervalo
 big-wm-calendar-sync --discover=https://cloud.example.com --user=NOME   # lista os calendários; senha na entrada padrão
+```
+
+A senha digitada direto no terminal aparece na tela; para não mostrá-la:
+
+```sh
+read -rs SENHA && printf '%s\n' "$SENHA" | big-wm-calendar-sync --discover=https://cloud.example.com --user=NOME; unset SENHA
 ```
 
 ### Arquivos
