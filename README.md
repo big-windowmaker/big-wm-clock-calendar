@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/big-windowmaker/big-wm-clock-calendar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/big-windowmaker/big-wm-clock-calendar/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Versão 0.1.0" src="https://img.shields.io/badge/vers%C3%A3o-0.1.0-4a5a8a">
+  <img alt="Versão 0.1.1" src="https://img.shields.io/badge/vers%C3%A3o-0.1.1-4a5a8a">
   <img alt="Licença GPL-2.0-or-later" src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-4a5a8a">
   <img alt="X11 e Wayland" src="https://img.shields.io/badge/sess%C3%B5es-X11%20%C2%B7%20Wayland-4a5a8a">
 </p>
@@ -175,7 +175,7 @@ mesma sessão sai sem abrir outro ladrilho.
 | Arrastar com o botão esquerdo | move o ladrilho, como nos outros dock-apps |
 | Botão do meio | abre o calendário |
 | Botão direito | o menu: *Abrir calendário*, *Novo evento…*, *Layout*, *Relógio de 24 horas*, *Mostrar segundos*, *Discreto (ocultar títulos dos eventos)*, *Opções do Window Maker…* e *Sobre* |
-| Ponteiro parado (0,6 s) | a agenda: o mês, *Agora*, *Mais tarde hoje* (ou *Nada mais hoje*), *Amanhã* quando há compromissos, *Novo evento* e *Abrir calendário*; depois de um clique nela, Esc ou um clique fora a fecham |
+| Ponteiro parado (0,6 s) | a agenda: o mês, *Agora*, *Mais tarde hoje* (ou *Nada mais hoje*), *Amanhã* quando há compromissos, *Novo evento* e *Abrir calendário*; depois de um clique nela, Esc ou um clique fora a fecham (no Wayland, ela fecha quando o ponteiro sai) |
 
 Os layouts, na ordem do clique: *Calendário*, *Hora e calendário* (o padrão), *Calendário e agenda*,
 *Agenda* e *Completo*. Os segundos aparecem em *Hora e calendário* e em *Completo*. O padrão do relógio
@@ -212,7 +212,7 @@ No menu do calendário, **Calendários e contas…**:
 
 - **Novo calendário**: fica só neste computador.
 - **Assinar…**: um endereço `https://`, `http://`, `webcal://` ou `webcals://`; somente leitura, baixado de
-  novo a cada hora (de 5 minutos a uma semana, chave `Refresh` em `calendars.conf`). Os endereços
+  novo a cada hora (de 5 minutos a uma semana, chave `Refresh` em `calendars.conf`, em minutos). Os endereços
   `webcal://` e `webcals://` são baixados por https: um calendário que só existe em http usa o `http://`.
 - **Adicionar conta CalDAV…**: servidor, usuário e senha; o programa procura os calendários da conta e
   você escolhe quais adicionar. Mudanças feitas aqui e no servidor vão para os dois lados. A senha só
