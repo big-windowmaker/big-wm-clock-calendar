@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"POT-Creation-Date: 2026-12-13 11:26-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
-#: src/cc-dockapp.c
+#: src/cc-dockapp.c src/cc-sync.c
 msgid "Calendar"
 msgstr "日历"
 
@@ -59,17 +59,18 @@ msgid "Synced on %s"
 msgstr "已于 %s 同步"
 
 #: src/cc-accounts.c
-#, c-format
-msgid "%s. Changes the server replaced are kept in %s"
+#, fuzzy, c-format
+msgid "%s. The server replaced changes made here"
 msgstr "%s。被服务器替换的更改已保存在 %s 中"
-
-#: src/cc-accounts.c
-msgid "Synced"
-msgstr "已同步"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
 msgstr "尚未同步"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Google · %s"
+msgstr ""
 
 #: src/cc-accounts.c
 #, c-format
@@ -119,6 +120,10 @@ msgstr "“%s”的颜色"
 #: src/cc-accounts.c
 msgid "Calendar name"
 msgstr "日历名称"
+
+#: src/cc-accounts.c
+msgid "Review Changes…"
+msgstr ""
 
 #: src/cc-accounts.c
 #, c-format
@@ -172,6 +177,23 @@ msgid "Could not reach the calendars: %s"
 msgstr "无法访问日历：%s"
 
 #: src/cc-accounts.c
+msgid "the sign-in stopped"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Sign in to Google in the browser, then come back here."
+msgstr ""
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not open the browser (%s). Open the sign-in page with the link."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Opening Google’s sign-in page…"
+msgstr ""
+
+#: src/cc-accounts.c
 msgid "Looking for calendars…"
 msgstr "正在查找日历…"
 
@@ -185,12 +207,49 @@ msgid "Could not keep the password in the keyring"
 msgstr "无法将密码保存到密钥环"
 
 #: src/cc-accounts.c
+msgid "Connect Google"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Connect Nextcloud"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Connect iCloud"
+msgstr ""
+
+#: src/cc-accounts.c
 msgid "Add a CalDAV Account"
 msgstr "添加 CalDAV 账户"
 
 #: src/cc-accounts.c
 msgid "_Add"
 msgstr "添加(_A)"
+
+#: src/cc-accounts.c
+msgid ""
+"Google’s sign-in page opens in the browser. Your Google password stays "
+"there: the keyring keeps only the permission to reach your calendars, which "
+"you can take back in your Google Account."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Apple Acco_unt"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "App-Specific _Password"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid ""
+"Not your Apple Account password: create one at account.apple.com, under Sign-"
+"In and Security › App-Specific Passwords. It needs two-factor authentication."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "How to create an app-specific password"
+msgstr ""
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -201,8 +260,23 @@ msgid "_User"
 msgstr "用户(_U)"
 
 #: src/cc-accounts.c
+#, fuzzy
+msgid "App _Password"
+msgstr "密码(_P)"
+
+#: src/cc-accounts.c
 msgid "_Password"
 msgstr "密码(_P)"
+
+#: src/cc-accounts.c
+msgid ""
+"Create an app password in Nextcloud under Settings › Security › Devices & "
+"sessions."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_Sign In with Google"
+msgstr ""
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -213,10 +287,35 @@ msgid "The password is kept in the keyring."
 msgstr "密码保存在密钥环中。"
 
 #: src/cc-accounts.c
+msgid "Open the sign-in page again"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_Google…"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_Nextcloud…"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_iCloud…"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Other _CalDAV Server…"
+msgstr ""
+
+#: src/cc-accounts.c
+#, fuzzy
+msgid "Add _Account"
+msgstr "添加 CalDAV 账户(_A)…"
+
+#: src/cc-accounts.c
 msgid "Calendars and Accounts"
 msgstr "日历和账户"
 
-#: src/cc-accounts.c src/cc-editor.c
+#: src/cc-accounts.c src/cc-conflicts.c src/cc-editor.c
 msgid "_Close"
 msgstr "关闭(_C)"
 
@@ -227,10 +326,6 @@ msgstr "新建日历(_N)"
 #: src/cc-accounts.c
 msgid "_Subscribe…"
 msgstr "订阅(_S)…"
-
-#: src/cc-accounts.c
-msgid "Add CalDAV _Account…"
-msgstr "添加 CalDAV 账户(_A)…"
 
 #: src/cc-accounts.c
 msgid "Sync Now"
@@ -262,6 +357,18 @@ msgstr "日程列表"
 msgid "Complete"
 msgstr "完整"
 
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Cyan LCD"
+msgstr ""
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Red LED"
+msgstr ""
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Monochrome"
+msgstr ""
+
 #: src/cc-app.c
 msgid "Could not save the settings"
 msgstr "无法保存设置"
@@ -283,12 +390,17 @@ msgid "_Layout"
 msgstr "布局(_L)"
 
 #: src/cc-app.c
+msgid "S_tyle"
+msgstr ""
+
+#: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "24 小时制(_2)"
 
 #: src/cc-app.c
-msgid "Show _seconds"
-msgstr "显示秒(_S)"
+#, fuzzy
+msgid "Blin_k seconds"
+msgstr "显示秒"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -310,6 +422,86 @@ msgstr "创建日程"
 msgid "Personal"
 msgstr "个人"
 
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Could not drop the change"
+msgstr "无法导出日历"
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Could not restore the change"
+msgstr "无法导出日历"
+
+#: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
+#: src/cc-popup.c src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "日程"
+
+#: src/cc-conflicts.c
+msgid "Made here"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Now, from the server"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Now: deleted"
+msgstr ""
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Title"
+msgstr "标题(_I)"
+
+#: src/cc-conflicts.c
+msgid "When"
+msgstr ""
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Repeats"
+msgstr "重复(_R)"
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Place"
+msgstr "地点(_P)"
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Notes"
+msgstr "备注(_O)"
+
+#: src/cc-conflicts.c
+msgid "Keep the Server’s"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Keep It Deleted"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Use Mine"
+msgstr ""
+
+#: src/cc-conflicts.c
+#, c-format
+msgid "Changes Replaced in “%s”"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid ""
+"These changes were made here while the server changed the same events. The "
+"server’s version is in the calendar now; choose which one stays."
+msgstr ""
+
+#: src/cc-conflicts.c
+#, fuzzy, c-format
+msgid "Could not read %s: %s"
+msgstr "无法访问日历：%s"
+
 #: src/cc-dockapp.c
 msgid "Open Calendar"
 msgstr "打开日历"
@@ -323,22 +515,21 @@ msgid "Layout"
 msgstr "布局"
 
 #: src/cc-dockapp.c
+msgid "Style"
+msgstr ""
+
+#: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "24 小时制"
 
 #: src/cc-dockapp.c
-msgid "Show seconds"
+#, fuzzy
+msgid "Blink seconds"
 msgstr "显示秒"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
 msgstr "隐私模式（隐藏日程标题）"
-
-#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
-#: src/cc-window.c
-msgctxt "face"
-msgid "Event"
-msgstr "日程"
 
 #. TRANSLATORS: a date on the editor's buttons (strftime)
 #: src/cc-editor.c
@@ -471,30 +662,6 @@ msgid "_Ends"
 msgstr "结束(_E)"
 
 #: src/cc-editor.c
-msgid "Does not repeat"
-msgstr "不重复"
-
-#: src/cc-editor.c
-msgid "Every day"
-msgstr "每天"
-
-#: src/cc-editor.c
-msgid "Every week"
-msgstr "每周"
-
-#: src/cc-editor.c
-msgid "Every weekday (Monday to Friday)"
-msgstr "每个工作日（周一至周五）"
-
-#: src/cc-editor.c
-msgid "Every month"
-msgstr "每月"
-
-#: src/cc-editor.c
-msgid "Every year"
-msgstr "每年"
-
-#: src/cc-editor.c
 msgid "_Repeats"
 msgstr "重复(_R)"
 
@@ -577,6 +744,42 @@ msgid "+%d event"
 msgid_plural "+%d events"
 msgstr[0] "+%d 项"
 
+#. TRANSLATORS: how many events there are today
+#: src/cc-face.c
+#, c-format
+msgctxt "face"
+msgid "Total: %d"
+msgstr ""
+
+#. TRANSLATORS: time to go in days, hours and minutes on the 56 px
+#. * face, eg. "28d 03h 17m": one letter per unit
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dd %02dh %02dm"
+msgstr "%d小时%02d分后"
+
+#. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dd %02dh"
+msgstr "%d小时%02d分后"
+
+#. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dh %02dm"
+msgstr "%d小时%02d分后"
+
+#. TRANSLATORS: time to go in minutes, eg. "17m"
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dm"
+msgstr "还有 %d 项"
+
 #: src/cc-face.c
 msgctxt "face"
 msgid "NOW"
@@ -586,6 +789,70 @@ msgstr "进行中"
 msgctxt "face"
 msgid "AGENDA"
 msgstr "日程"
+
+#: src/cc-google.c
+msgid "This page does not belong to the sign-in under way."
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Too many returns from another sign-in; try again"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "The sign-in was canceled in the browser"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google refused the sign-in: %s"
+msgstr ""
+
+#: src/cc-google.c
+msgid "no code"
+msgstr ""
+
+#: src/cc-google.c
+msgid "Signed in. You can close this page and go back to the calendar."
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "The sign-in did not finish in %d minutes"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply does not name the account"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google no longer accepts this sign-in (%s); sign in again"
+msgstr ""
+
+#: src/cc-google.c
+#, fuzzy, c-format
+#| msgid "%s: the server answered %u %s"
+msgid "Google answered %u %s"
+msgstr "%s：服务器返回 %u %s"
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply holds no access token"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid ""
+"The sign-in did not allow access to the calendars; sign in again and allow it"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply holds no refresh token"
+msgstr ""
 
 #: src/cc-popup.c
 #, c-format
@@ -622,9 +889,38 @@ msgstr "明天"
 msgid "No events"
 msgstr "没有日程"
 
+#: src/cc-popup.c
+#, fuzzy
+msgid "Close"
+msgstr "关闭(_C)"
+
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
 msgstr "新建日程(_N)"
+
+#: src/cc-rule.c
+msgid "Does not repeat"
+msgstr "不重复"
+
+#: src/cc-rule.c
+msgid "Every day"
+msgstr "每天"
+
+#: src/cc-rule.c
+msgid "Every week"
+msgstr "每周"
+
+#: src/cc-rule.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "每个工作日（周一至周五）"
+
+#: src/cc-rule.c
+msgid "Every month"
+msgstr "每月"
+
+#: src/cc-rule.c
+msgid "Every year"
+msgstr "每年"
 
 #: src/cc-store.c
 #, c-format
@@ -719,8 +1015,24 @@ msgstr[0] "服务器上有 %u 个日程无法读取"
 
 #: src/cc-sync.c
 #, c-format
+msgid "This build cannot sign in to Google: it has no client ID"
+msgstr ""
+
+#: src/cc-sync.c
+#, c-format
+msgid "Google sign-in of %s"
+msgstr ""
+
+#: src/cc-sync.c
+#, c-format
 msgid "%s: %s; starting over\n"
 msgstr "%s：%s；正在重新开始\n"
+
+#: src/cc-sync.c
+#, fuzzy, c-format
+#| msgid "The password of %s is not in the keyring"
+msgid "The Google sign-in of %s is not in the keyring; sign in again"
+msgstr "%s 的密码不在密钥环中"
 
 #: src/cc-sync.c
 #, c-format
@@ -756,6 +1068,10 @@ msgstr "账户的用户名"
 #: src/cc-sync.c
 msgid "NAME"
 msgstr "名称"
+
+#: src/cc-sync.c
+msgid "Sign in to a Google account in the browser and list its calendars"
+msgstr ""
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

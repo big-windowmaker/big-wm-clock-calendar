@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"POT-Creation-Date: 2026-12-13 11:26-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
-#: src/cc-dockapp.c
+#: src/cc-dockapp.c src/cc-sync.c
 msgid "Calendar"
 msgstr "캘린더"
 
@@ -58,17 +58,18 @@ msgid "Synced on %s"
 msgstr "%s에 동기화됨"
 
 #: src/cc-accounts.c
-#, c-format
-msgid "%s. Changes the server replaced are kept in %s"
+#, fuzzy, c-format
+msgid "%s. The server replaced changes made here"
 msgstr "%s. 서버가 대체한 변경 사항은 %s에 보관되어 있습니다"
-
-#: src/cc-accounts.c
-msgid "Synced"
-msgstr "동기화됨"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
 msgstr "아직 동기화되지 않음"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Google · %s"
+msgstr ""
 
 #: src/cc-accounts.c
 #, c-format
@@ -100,7 +101,8 @@ msgstr "이 캘린더의 일정은 휴지통으로 이동하며, 휴지통에서
 #: src/cc-accounts.c
 msgid ""
 "The copy on this computer goes to the trash; the server keeps its events."
-msgstr "이 컴퓨터에 있는 사본은 휴지통으로 이동하며, 일정은 서버에 그대로 남습니다."
+msgstr ""
+"이 컴퓨터에 있는 사본은 휴지통으로 이동하며, 일정은 서버에 그대로 남습니다."
 
 #: src/cc-accounts.c src/cc-editor.c
 msgid "_Delete"
@@ -118,6 +120,10 @@ msgstr "“%s”의 색상"
 #: src/cc-accounts.c
 msgid "Calendar name"
 msgstr "캘린더 이름"
+
+#: src/cc-accounts.c
+msgid "Review Changes…"
+msgstr ""
 
 #: src/cc-accounts.c
 #, c-format
@@ -171,6 +177,23 @@ msgid "Could not reach the calendars: %s"
 msgstr "캘린더에 접근할 수 없습니다: %s"
 
 #: src/cc-accounts.c
+msgid "the sign-in stopped"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Sign in to Google in the browser, then come back here."
+msgstr ""
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not open the browser (%s). Open the sign-in page with the link."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Opening Google’s sign-in page…"
+msgstr ""
+
+#: src/cc-accounts.c
 msgid "Looking for calendars…"
 msgstr "캘린더를 찾는 중…"
 
@@ -184,12 +207,49 @@ msgid "Could not keep the password in the keyring"
 msgstr "암호를 키링에 보관할 수 없습니다"
 
 #: src/cc-accounts.c
+msgid "Connect Google"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Connect Nextcloud"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Connect iCloud"
+msgstr ""
+
+#: src/cc-accounts.c
 msgid "Add a CalDAV Account"
 msgstr "CalDAV 계정 추가"
 
 #: src/cc-accounts.c
 msgid "_Add"
 msgstr "추가(_A)"
+
+#: src/cc-accounts.c
+msgid ""
+"Google’s sign-in page opens in the browser. Your Google password stays "
+"there: the keyring keeps only the permission to reach your calendars, which "
+"you can take back in your Google Account."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Apple Acco_unt"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "App-Specific _Password"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid ""
+"Not your Apple Account password: create one at account.apple.com, under Sign-"
+"In and Security › App-Specific Passwords. It needs two-factor authentication."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "How to create an app-specific password"
+msgstr ""
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -200,8 +260,23 @@ msgid "_User"
 msgstr "사용자(_U)"
 
 #: src/cc-accounts.c
+#, fuzzy
+msgid "App _Password"
+msgstr "암호(_P)"
+
+#: src/cc-accounts.c
 msgid "_Password"
 msgstr "암호(_P)"
+
+#: src/cc-accounts.c
+msgid ""
+"Create an app password in Nextcloud under Settings › Security › Devices & "
+"sessions."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_Sign In with Google"
+msgstr ""
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -212,10 +287,35 @@ msgid "The password is kept in the keyring."
 msgstr "암호는 키링에 보관됩니다."
 
 #: src/cc-accounts.c
+msgid "Open the sign-in page again"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_Google…"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_Nextcloud…"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_iCloud…"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Other _CalDAV Server…"
+msgstr ""
+
+#: src/cc-accounts.c
+#, fuzzy
+msgid "Add _Account"
+msgstr "CalDAV 계정 추가(_A)…"
+
+#: src/cc-accounts.c
 msgid "Calendars and Accounts"
 msgstr "캘린더 및 계정"
 
-#: src/cc-accounts.c src/cc-editor.c
+#: src/cc-accounts.c src/cc-conflicts.c src/cc-editor.c
 msgid "_Close"
 msgstr "닫기(_C)"
 
@@ -226,10 +326,6 @@ msgstr "새 캘린더(_N)"
 #: src/cc-accounts.c
 msgid "_Subscribe…"
 msgstr "구독(_S)…"
-
-#: src/cc-accounts.c
-msgid "Add CalDAV _Account…"
-msgstr "CalDAV 계정 추가(_A)…"
 
 #: src/cc-accounts.c
 msgid "Sync Now"
@@ -261,6 +357,18 @@ msgstr "일정 목록"
 msgid "Complete"
 msgstr "전체"
 
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Cyan LCD"
+msgstr ""
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Red LED"
+msgstr ""
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Monochrome"
+msgstr ""
+
 #: src/cc-app.c
 msgid "Could not save the settings"
 msgstr "설정을 저장할 수 없습니다"
@@ -282,12 +390,17 @@ msgid "_Layout"
 msgstr "레이아웃(_L)"
 
 #: src/cc-app.c
+msgid "S_tyle"
+msgstr ""
+
+#: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "24시간제(_2)"
 
 #: src/cc-app.c
-msgid "Show _seconds"
-msgstr "초 표시(_S)"
+#, fuzzy
+msgid "Blin_k seconds"
+msgstr "초 표시"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -309,6 +422,86 @@ msgstr "일정 만들기"
 msgid "Personal"
 msgstr "개인"
 
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Could not drop the change"
+msgstr "캘린더를 내보낼 수 없습니다"
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Could not restore the change"
+msgstr "캘린더를 내보낼 수 없습니다"
+
+#: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
+#: src/cc-popup.c src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "일정"
+
+#: src/cc-conflicts.c
+msgid "Made here"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Now, from the server"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Now: deleted"
+msgstr ""
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Title"
+msgstr "제목(_I)"
+
+#: src/cc-conflicts.c
+msgid "When"
+msgstr ""
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Repeats"
+msgstr "반복(_R)"
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Place"
+msgstr "장소(_P)"
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Notes"
+msgstr "메모(_O)"
+
+#: src/cc-conflicts.c
+msgid "Keep the Server’s"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Keep It Deleted"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Use Mine"
+msgstr ""
+
+#: src/cc-conflicts.c
+#, c-format
+msgid "Changes Replaced in “%s”"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid ""
+"These changes were made here while the server changed the same events. The "
+"server’s version is in the calendar now; choose which one stays."
+msgstr ""
+
+#: src/cc-conflicts.c
+#, fuzzy, c-format
+msgid "Could not read %s: %s"
+msgstr "캘린더에 접근할 수 없습니다: %s"
+
 #: src/cc-dockapp.c
 msgid "Open Calendar"
 msgstr "캘린더 열기"
@@ -322,22 +515,21 @@ msgid "Layout"
 msgstr "레이아웃"
 
 #: src/cc-dockapp.c
+msgid "Style"
+msgstr ""
+
+#: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "24시간제"
 
 #: src/cc-dockapp.c
-msgid "Show seconds"
+#, fuzzy
+msgid "Blink seconds"
 msgstr "초 표시"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
 msgstr "숨김 모드(일정 제목 숨기기)"
-
-#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
-#: src/cc-window.c
-msgctxt "face"
-msgid "Event"
-msgstr "일정"
 
 #. TRANSLATORS: a date on the editor's buttons (strftime)
 #: src/cc-editor.c
@@ -361,7 +553,9 @@ msgstr "반복 종료가 일정 시작보다 앞섭니다."
 msgid ""
 "The event repeats. The change can be only for this day, or for every "
 "repetition."
-msgstr "반복 일정입니다. 변경 사항을 이날에만 적용하거나 모든 반복에 적용할 수 있습니다."
+msgstr ""
+"반복 일정입니다. 변경 사항을 이날에만 적용하거나 모든 반복에 적용할 수 있습니"
+"다."
 
 #: src/cc-editor.c
 msgid "Change this event?"
@@ -470,30 +664,6 @@ msgid "_Ends"
 msgstr "종료(_E)"
 
 #: src/cc-editor.c
-msgid "Does not repeat"
-msgstr "반복 안 함"
-
-#: src/cc-editor.c
-msgid "Every day"
-msgstr "매일"
-
-#: src/cc-editor.c
-msgid "Every week"
-msgstr "매주"
-
-#: src/cc-editor.c
-msgid "Every weekday (Monday to Friday)"
-msgstr "평일마다(월요일~금요일)"
-
-#: src/cc-editor.c
-msgid "Every month"
-msgstr "매월"
-
-#: src/cc-editor.c
-msgid "Every year"
-msgstr "매년"
-
-#: src/cc-editor.c
 msgid "_Repeats"
 msgstr "반복(_R)"
 
@@ -576,6 +746,42 @@ msgid "+%d event"
 msgid_plural "+%d events"
 msgstr[0] "+%d개"
 
+#. TRANSLATORS: how many events there are today
+#: src/cc-face.c
+#, c-format
+msgctxt "face"
+msgid "Total: %d"
+msgstr ""
+
+#. TRANSLATORS: time to go in days, hours and minutes on the 56 px
+#. * face, eg. "28d 03h 17m": one letter per unit
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dd %02dh %02dm"
+msgstr "%d시간 %02d분 후"
+
+#. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dd %02dh"
+msgstr "%d시간 %02d분 후"
+
+#. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dh %02dm"
+msgstr "%d시간 %02d분 후"
+
+#. TRANSLATORS: time to go in minutes, eg. "17m"
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dm"
+msgstr "%d개 더"
+
 #: src/cc-face.c
 msgctxt "face"
 msgid "NOW"
@@ -585,6 +791,70 @@ msgstr "진행 중"
 msgctxt "face"
 msgid "AGENDA"
 msgstr "일정"
+
+#: src/cc-google.c
+msgid "This page does not belong to the sign-in under way."
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Too many returns from another sign-in; try again"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "The sign-in was canceled in the browser"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google refused the sign-in: %s"
+msgstr ""
+
+#: src/cc-google.c
+msgid "no code"
+msgstr ""
+
+#: src/cc-google.c
+msgid "Signed in. You can close this page and go back to the calendar."
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "The sign-in did not finish in %d minutes"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply does not name the account"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google no longer accepts this sign-in (%s); sign in again"
+msgstr ""
+
+#: src/cc-google.c
+#, fuzzy, c-format
+#| msgid "%s: the server answered %u %s"
+msgid "Google answered %u %s"
+msgstr "%s: 서버 응답 %u %s"
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply holds no access token"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid ""
+"The sign-in did not allow access to the calendars; sign in again and allow it"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply holds no refresh token"
+msgstr ""
 
 #: src/cc-popup.c
 #, c-format
@@ -621,9 +891,38 @@ msgstr "내일"
 msgid "No events"
 msgstr "일정 없음"
 
+#: src/cc-popup.c
+#, fuzzy
+msgid "Close"
+msgstr "닫기(_C)"
+
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
 msgstr "새 일정(_N)"
+
+#: src/cc-rule.c
+msgid "Does not repeat"
+msgstr "반복 안 함"
+
+#: src/cc-rule.c
+msgid "Every day"
+msgstr "매일"
+
+#: src/cc-rule.c
+msgid "Every week"
+msgstr "매주"
+
+#: src/cc-rule.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "평일마다(월요일~금요일)"
+
+#: src/cc-rule.c
+msgid "Every month"
+msgstr "매월"
+
+#: src/cc-rule.c
+msgid "Every year"
+msgstr "매년"
 
 #: src/cc-store.c
 #, c-format
@@ -718,8 +1017,24 @@ msgstr[0] "서버의 일정 %u개를 읽을 수 없습니다"
 
 #: src/cc-sync.c
 #, c-format
+msgid "This build cannot sign in to Google: it has no client ID"
+msgstr ""
+
+#: src/cc-sync.c
+#, c-format
+msgid "Google sign-in of %s"
+msgstr ""
+
+#: src/cc-sync.c
+#, c-format
 msgid "%s: %s; starting over\n"
 msgstr "%s: %s. 처음부터 다시 시작합니다\n"
+
+#: src/cc-sync.c
+#, fuzzy, c-format
+#| msgid "The password of %s is not in the keyring"
+msgid "The Google sign-in of %s is not in the keyring; sign in again"
+msgstr "%s의 암호가 키링에 없습니다"
 
 #: src/cc-sync.c
 #, c-format
@@ -734,7 +1049,9 @@ msgstr "“%s”에 주소가 없습니다"
 #: src/cc-sync.c
 #, c-format
 msgid "%s: changes made here and on the server; yours are kept in %s\n"
-msgstr "%s: 이곳과 서버 양쪽에서 변경되었습니다. 이곳의 변경 사항은 %s에 보관되어 있습니다\n"
+msgstr ""
+"%s: 이곳과 서버 양쪽에서 변경되었습니다. 이곳의 변경 사항은 %s에 보관되어 있"
+"습니다\n"
 
 #: src/cc-sync.c
 msgid "Only the calendars whose refresh interval has passed"
@@ -755,6 +1072,10 @@ msgstr "계정의 사용자 이름"
 #: src/cc-sync.c
 msgid "NAME"
 msgstr "이름"
+
+#: src/cc-sync.c
+msgid "Sign in to a Google account in the browser and list its calendars"
+msgstr ""
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

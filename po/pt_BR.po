@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"POT-Creation-Date: 2026-12-13 11:26-0300\n"
 "PO-Revision-Date: 2026-12-11 19:11-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
-#: src/cc-dockapp.c
+#: src/cc-dockapp.c src/cc-sync.c
 msgid "Calendar"
 msgstr "Calendário"
 
@@ -61,16 +61,17 @@ msgstr "Sincronizado em %s"
 
 #: src/cc-accounts.c
 #, c-format
-msgid "%s. Changes the server replaced are kept in %s"
-msgstr "%s. As alterações que o servidor substituiu estão guardadas em %s"
-
-#: src/cc-accounts.c
-msgid "Synced"
-msgstr "Sincronizado"
+msgid "%s. The server replaced changes made here"
+msgstr "%s. O servidor substituiu alterações feitas aqui"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
 msgstr "Ainda não sincronizado"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Google · %s"
+msgstr "Google · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -121,6 +122,10 @@ msgstr "Cor de “%s”"
 #: src/cc-accounts.c
 msgid "Calendar name"
 msgstr "Nome do calendário"
+
+#: src/cc-accounts.c
+msgid "Review Changes…"
+msgstr "Revisar alterações…"
 
 #: src/cc-accounts.c
 #, c-format
@@ -175,6 +180,24 @@ msgid "Could not reach the calendars: %s"
 msgstr "Não foi possível acessar os calendários: %s"
 
 #: src/cc-accounts.c
+msgid "the sign-in stopped"
+msgstr "o login parou"
+
+#: src/cc-accounts.c
+msgid "Sign in to Google in the browser, then come back here."
+msgstr "Entre no Google pelo navegador e depois volte aqui."
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not open the browser (%s). Open the sign-in page with the link."
+msgstr ""
+"Não foi possível abrir o navegador (%s). Abra a página de login pelo link."
+
+#: src/cc-accounts.c
+msgid "Opening Google’s sign-in page…"
+msgstr "Abrindo a página de login do Google…"
+
+#: src/cc-accounts.c
 msgid "Looking for calendars…"
 msgstr "Procurando calendários…"
 
@@ -188,12 +211,55 @@ msgid "Could not keep the password in the keyring"
 msgstr "Não foi possível guardar a senha no chaveiro"
 
 #: src/cc-accounts.c
+msgid "Connect Google"
+msgstr "Conectar Google"
+
+#: src/cc-accounts.c
+msgid "Connect Nextcloud"
+msgstr "Conectar Nextcloud"
+
+#: src/cc-accounts.c
+msgid "Connect iCloud"
+msgstr "Conectar iCloud"
+
+#: src/cc-accounts.c
 msgid "Add a CalDAV Account"
 msgstr "Adicionar uma conta CalDAV"
 
 #: src/cc-accounts.c
 msgid "_Add"
 msgstr "_Adicionar"
+
+#: src/cc-accounts.c
+msgid ""
+"Google’s sign-in page opens in the browser. Your Google password stays "
+"there: the keyring keeps only the permission to reach your calendars, which "
+"you can take back in your Google Account."
+msgstr ""
+"A página de login do Google abre no navegador. A sua senha do Google fica "
+"lá: o chaveiro guarda só a permissão de acessar os seus calendários, que "
+"você pode retirar na sua Conta do Google."
+
+#: src/cc-accounts.c
+msgid "Apple Acco_unt"
+msgstr "C_onta Apple"
+
+#: src/cc-accounts.c
+msgid "App-Specific _Password"
+msgstr "Se_nha específica do app"
+
+#: src/cc-accounts.c
+msgid ""
+"Not your Apple Account password: create one at account.apple.com, under Sign-"
+"In and Security › App-Specific Passwords. It needs two-factor authentication."
+msgstr ""
+"Não é a senha da Conta Apple: crie uma em account.apple.com, em Início de "
+"sessão e segurança › Senhas específicas de apps. Exige a autenticação de "
+"dois fatores."
+
+#: src/cc-accounts.c
+msgid "How to create an app-specific password"
+msgstr "Como criar uma senha específica do app"
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -204,8 +270,24 @@ msgid "_User"
 msgstr "_Usuário"
 
 #: src/cc-accounts.c
+msgid "App _Password"
+msgstr "Se_nha de app"
+
+#: src/cc-accounts.c
 msgid "_Password"
 msgstr "Se_nha"
+
+#: src/cc-accounts.c
+msgid ""
+"Create an app password in Nextcloud under Settings › Security › Devices & "
+"sessions."
+msgstr ""
+"Crie uma senha de app no Nextcloud em Configurações › Segurança › "
+"Dispositivos e sessões."
+
+#: src/cc-accounts.c
+msgid "_Sign In with Google"
+msgstr "_Entrar com o Google"
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -216,10 +298,34 @@ msgid "The password is kept in the keyring."
 msgstr "A senha fica guardada no chaveiro."
 
 #: src/cc-accounts.c
+msgid "Open the sign-in page again"
+msgstr "Abrir a página de login de novo"
+
+#: src/cc-accounts.c
+msgid "_Google…"
+msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Nextcloud…"
+msgstr "_Nextcloud…"
+
+#: src/cc-accounts.c
+msgid "_iCloud…"
+msgstr "_iCloud…"
+
+#: src/cc-accounts.c
+msgid "Other _CalDAV Server…"
+msgstr "Outro servidor _CalDAV…"
+
+#: src/cc-accounts.c
+msgid "Add _Account"
+msgstr "Adicionar _conta"
+
+#: src/cc-accounts.c
 msgid "Calendars and Accounts"
 msgstr "Calendários e contas"
 
-#: src/cc-accounts.c src/cc-editor.c
+#: src/cc-accounts.c src/cc-conflicts.c src/cc-editor.c
 msgid "_Close"
 msgstr "_Fechar"
 
@@ -230,10 +336,6 @@ msgstr "_Novo calendário"
 #: src/cc-accounts.c
 msgid "_Subscribe…"
 msgstr "_Assinar…"
-
-#: src/cc-accounts.c
-msgid "Add CalDAV _Account…"
-msgstr "Adicionar conta _CalDAV…"
 
 #: src/cc-accounts.c
 msgid "Sync Now"
@@ -265,6 +367,18 @@ msgstr "Agenda"
 msgid "Complete"
 msgstr "Completo"
 
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Cyan LCD"
+msgstr "LCD ciano"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Red LED"
+msgstr "LED vermelho"
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Monochrome"
+msgstr "Monocromático"
+
 #: src/cc-app.c
 msgid "Could not save the settings"
 msgstr "Não foi possível salvar as configurações"
@@ -286,12 +400,16 @@ msgid "_Layout"
 msgstr "_Layout"
 
 #: src/cc-app.c
+msgid "S_tyle"
+msgstr "_Estilo"
+
+#: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "Relógio de _24 horas"
 
 #: src/cc-app.c
-msgid "Show _seconds"
-msgstr "Mostrar _segundos"
+msgid "Blin_k seconds"
+msgstr "_Piscar os segundos"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -313,6 +431,83 @@ msgstr "Criar um evento"
 msgid "Personal"
 msgstr "Pessoal"
 
+#: src/cc-conflicts.c
+msgid "Could not drop the change"
+msgstr "Não foi possível descartar a alteração"
+
+#: src/cc-conflicts.c
+msgid "Could not restore the change"
+msgstr "Não foi possível restaurar a alteração"
+
+#: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
+#: src/cc-popup.c src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "Evento"
+
+#: src/cc-conflicts.c
+msgid "Made here"
+msgstr "Feita aqui"
+
+#: src/cc-conflicts.c
+msgid "Now, from the server"
+msgstr "Agora, do servidor"
+
+#: src/cc-conflicts.c
+msgid "Now: deleted"
+msgstr "Agora: excluído"
+
+#: src/cc-conflicts.c
+msgid "Title"
+msgstr "Título"
+
+#: src/cc-conflicts.c
+msgid "When"
+msgstr "Quando"
+
+#: src/cc-conflicts.c
+msgid "Repeats"
+msgstr "Repete"
+
+#: src/cc-conflicts.c
+msgid "Place"
+msgstr "Local"
+
+#: src/cc-conflicts.c
+msgid "Notes"
+msgstr "Notas"
+
+#: src/cc-conflicts.c
+msgid "Keep the Server’s"
+msgstr "Manter a do servidor"
+
+#: src/cc-conflicts.c
+msgid "Keep It Deleted"
+msgstr "Manter excluído"
+
+#: src/cc-conflicts.c
+msgid "Use Mine"
+msgstr "Usar a minha"
+
+#: src/cc-conflicts.c
+#, c-format
+msgid "Changes Replaced in “%s”"
+msgstr "Alterações substituídas em “%s”"
+
+#: src/cc-conflicts.c
+msgid ""
+"These changes were made here while the server changed the same events. The "
+"server’s version is in the calendar now; choose which one stays."
+msgstr ""
+"Estas alterações foram feitas aqui enquanto o servidor mudava os mesmos "
+"eventos. A versão do servidor é a que está no calendário agora; escolha qual "
+"fica."
+
+#: src/cc-conflicts.c
+#, c-format
+msgid "Could not read %s: %s"
+msgstr "Não foi possível ler %s: %s"
+
 #: src/cc-dockapp.c
 msgid "Open Calendar"
 msgstr "Abrir calendário"
@@ -326,22 +521,20 @@ msgid "Layout"
 msgstr "Layout"
 
 #: src/cc-dockapp.c
+msgid "Style"
+msgstr "Estilo"
+
+#: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "Relógio de 24 horas"
 
 #: src/cc-dockapp.c
-msgid "Show seconds"
-msgstr "Mostrar segundos"
+msgid "Blink seconds"
+msgstr "Piscar os segundos"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
 msgstr "Discreto (ocultar títulos dos eventos)"
-
-#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
-#: src/cc-window.c
-msgctxt "face"
-msgid "Event"
-msgstr "Evento"
 
 #. TRANSLATORS: a date on the editor's buttons (strftime)
 #: src/cc-editor.c
@@ -477,30 +670,6 @@ msgid "_Ends"
 msgstr "Term_ina"
 
 #: src/cc-editor.c
-msgid "Does not repeat"
-msgstr "Não se repete"
-
-#: src/cc-editor.c
-msgid "Every day"
-msgstr "Todos os dias"
-
-#: src/cc-editor.c
-msgid "Every week"
-msgstr "Toda semana"
-
-#: src/cc-editor.c
-msgid "Every weekday (Monday to Friday)"
-msgstr "Todo dia útil (segunda a sexta)"
-
-#: src/cc-editor.c
-msgid "Every month"
-msgstr "Todo mês"
-
-#: src/cc-editor.c
-msgid "Every year"
-msgstr "Todo ano"
-
-#: src/cc-editor.c
 msgid "_Repeats"
 msgstr "_Repete"
 
@@ -584,6 +753,42 @@ msgid_plural "+%d events"
 msgstr[0] "+%d evento"
 msgstr[1] "+%d eventos"
 
+#. TRANSLATORS: how many events there are today
+#: src/cc-face.c
+#, c-format
+msgctxt "face"
+msgid "Total: %d"
+msgstr "Total: %d"
+
+#. TRANSLATORS: time to go in days, hours and minutes on the 56 px
+#. * face, eg. "28d 03h 17m": one letter per unit
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "%dd %02dh %02dm"
+msgstr "%dd %02dh %02dm"
+
+#. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "%dd %02dh"
+msgstr "%dd %02dh"
+
+#. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "%dh %02dm"
+msgstr "%dh %02dm"
+
+#. TRANSLATORS: time to go in minutes, eg. "17m"
+#: src/cc-face.c
+#, c-format
+msgctxt "countdown"
+msgid "%dm"
+msgstr "%dm"
+
 #: src/cc-face.c
 msgctxt "face"
 msgid "NOW"
@@ -593,6 +798,69 @@ msgstr "AGORA"
 msgctxt "face"
 msgid "AGENDA"
 msgstr "AGENDA"
+
+#: src/cc-google.c
+msgid "This page does not belong to the sign-in under way."
+msgstr "Esta página não é do login em andamento."
+
+#: src/cc-google.c
+#, c-format
+msgid "Too many returns from another sign-in; try again"
+msgstr "Retornos demais de outro login; tente de novo"
+
+#: src/cc-google.c
+#, c-format
+msgid "The sign-in was canceled in the browser"
+msgstr "O login foi cancelado no navegador"
+
+#: src/cc-google.c
+#, c-format
+msgid "Google refused the sign-in: %s"
+msgstr "O Google recusou o login: %s"
+
+#: src/cc-google.c
+msgid "no code"
+msgstr "sem código"
+
+#: src/cc-google.c
+msgid "Signed in. You can close this page and go back to the calendar."
+msgstr "Login feito. Você pode fechar esta página e voltar ao calendário."
+
+#: src/cc-google.c
+#, c-format
+msgid "The sign-in did not finish in %d minutes"
+msgstr "O login não terminou em %d minutos"
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply does not name the account"
+msgstr "A resposta do Google não diz qual é a conta"
+
+#: src/cc-google.c
+#, c-format
+msgid "Google no longer accepts this sign-in (%s); sign in again"
+msgstr "O Google não aceita mais este login (%s); entre de novo"
+
+#: src/cc-google.c
+#, c-format
+msgid "Google answered %u %s"
+msgstr "O Google respondeu %u %s"
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply holds no access token"
+msgstr "A resposta do Google não traz token de acesso"
+
+#: src/cc-google.c
+#, c-format
+msgid ""
+"The sign-in did not allow access to the calendars; sign in again and allow it"
+msgstr "O login não permitiu o acesso aos calendários; entre de novo e permita"
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply holds no refresh token"
+msgstr "A resposta do Google não traz token de renovação"
 
 #: src/cc-popup.c
 #, c-format
@@ -630,9 +898,37 @@ msgstr "Amanhã"
 msgid "No events"
 msgstr "Nenhum evento"
 
+#: src/cc-popup.c
+msgid "Close"
+msgstr "Fechar"
+
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
 msgstr "_Novo evento"
+
+#: src/cc-rule.c
+msgid "Does not repeat"
+msgstr "Não se repete"
+
+#: src/cc-rule.c
+msgid "Every day"
+msgstr "Todos os dias"
+
+#: src/cc-rule.c
+msgid "Every week"
+msgstr "Toda semana"
+
+#: src/cc-rule.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "Todo dia útil (segunda a sexta)"
+
+#: src/cc-rule.c
+msgid "Every month"
+msgstr "Todo mês"
+
+#: src/cc-rule.c
+msgid "Every year"
+msgstr "Todo ano"
 
 #: src/cc-store.c
 #, c-format
@@ -730,8 +1026,23 @@ msgstr[1] "%u eventos no servidor não puderam ser lidos"
 
 #: src/cc-sync.c
 #, c-format
+msgid "This build cannot sign in to Google: it has no client ID"
+msgstr "Esta compilação não entra no Google: falta o ID do cliente"
+
+#: src/cc-sync.c
+#, c-format
+msgid "Google sign-in of %s"
+msgstr "Login do Google de %s"
+
+#: src/cc-sync.c
+#, c-format
 msgid "%s: %s; starting over\n"
 msgstr "%s: %s; começando de novo\n"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The Google sign-in of %s is not in the keyring; sign in again"
+msgstr "O login do Google de %s não está no chaveiro; entre de novo"
 
 #: src/cc-sync.c
 #, c-format
@@ -768,6 +1079,10 @@ msgstr "O nome de usuário da conta"
 #: src/cc-sync.c
 msgid "NAME"
 msgstr "NOME"
+
+#: src/cc-sync.c
+msgid "Sign in to a Google account in the browser and list its calendars"
+msgstr "Entra numa conta do Google pelo navegador e lista os calendários dela"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"
@@ -945,11 +1260,3 @@ msgstr "Ano"
 #: src/cc-window.c
 msgid "Calendars"
 msgstr "Calendários"
-
-#, c-format
-#~ msgid "%s: some lines could not be read and were left out\n"
-#~ msgstr "%s: algumas linhas não puderam ser lidas e ficaram de fora\n"
-
-#, c-format
-#~ msgid "Another sync is running\n"
-#~ msgstr "Outra sincronização está em andamento\n"
