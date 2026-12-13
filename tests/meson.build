@@ -12,7 +12,10 @@ test('dav', executable('test-dav', 'test-dav.c', '../src/cc-dav.c', dependencies
 test('secret', executable('test-secret', 'test-secret.c', '../src/cc-secret.c', dependencies: [core_dep, libsecret]),
      env: test_env)
 python = find_program('python3')
-test('sync', python, args: [files('test-sync.py'), sync_exe], timeout: 120)
+# the sync with Google's servers replaced by the test's
+sync_google_exe = executable('big-wm-calendar-sync-google', sync_sources, c_args: [sync_args, '-DCC_GOOGLE_FROM_ENV'],
+                             dependencies: [core_dep, libsoup, libsecret, json_glib])
+test('sync', python, args: [files('test-sync.py'), sync_exe, sync_google_exe], timeout: 120)
 desktop_validate = find_program('desktop-file-validate', required: false)
 if desktop_validate.found()
   test('desktop', desktop_validate, args: [desktop])

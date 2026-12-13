@@ -2,7 +2,8 @@
 /*
  * big-wm-calendar-sync: downloads the subscribed calendars again and keeps
  * the CalDAV ones (RFC 4791) in sync both ways; with --discover, lists the
- * calendars of a CalDAV account. The dock-app starts it on the calendars'
+ * calendars of a CalDAV account, and with --google, signs in to a Google
+ * account and lists its calendars. The dock-app starts it on the calendars'
  * refresh interval and the calendar after a change; one runs at a time.
  *
  * A CalDAV calendar is one local .ics file. Its state file records each
@@ -33,6 +34,7 @@
 
 #include "cc-calendars.h"
 #include "cc-dav.h"
+#include "cc-google.h"
 #include "cc-secret.h"
 #include "cc-settings.h"
 #include "cc-store.h"
@@ -53,6 +55,7 @@ typedef struct {
     SoupSession *session;
     char *server; /* where the credentials may go: "scheme://host[:port]" */
     char *user, *password;
+    char *bearer, *bearer_user; /* "Bearer <access token>" of a Google account */
     const char *shown; /* names the server in messages when the address is secret */
     gboolean plain_refused; /* the password was asked for over plain http */
 } Http;
@@ -196,6 +199,9 @@ request(Http *h, const char *method, const char *url, const char *depth, const c
             soup_message_headers_replace(head, "If-Match", if_match);
         if (if_none_match)
             soup_message_headers_replace(head, "If-None-Match", if_none_match);
+        gboolean ours;
+        if (h->bearer && credentials_go(h, msg, &ours))
+            soup_message_headers_replace(head, "Authorization", h->bearer);
         Body b = { type, body ? g_bytes_new_static(body, strlen(body)) : NULL };
         if (b.body) {
             soup_message_set_request_body_from_bytes(msg, type, b.body);
@@ -1171,6 +1177,114 @@ sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, char 
     return ok;
 }
 
+/* ---- Google ---------------------------------------------------------------- */
+
+static gboolean
+google_server(const char *url)
+{
+    char *server = url ? cc_secret_server(url) : NULL;
+    gboolean yes = g_strcmp0(server, cc_google_caldav()) == 0;
+    g_free(server);
+    return yes;
+}
+
+static void
+forget_bearer(Http *h)
+{
+    if (h->bearer)
+        explicit_bzero(h->bearer, strlen(h->bearer));
+    g_clear_pointer(&h->bearer, g_free);
+    g_clear_pointer(&h->bearer_user, g_free);
+}
+
+static gboolean
+google_built_in(GError **error)
+{
+    if (*cc_google_client_id())
+        return TRUE;
+    g_set_error(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, _("This build cannot sign in to Google: it has no client ID"));
+    return FALSE;
+}
+
+/* A token request (its form wiped after). The account's credentials stay
+ * off the token endpoint. */
+static gboolean
+google_tokens(Http *h, char *form, gboolean sign_in, CcGoogleTokens *tokens, GError **error)
+{
+    *tokens = (CcGoogleTokens){ 0 };
+    if (!google_built_in(error)) {
+        cc_google_wipe(form);
+        return FALSE;
+    }
+    Http plain = { .session = h->session };
+    Reply r;
+    gboolean ok = request(&plain, "POST", cc_google_token_url(), NULL, "application/x-www-form-urlencoded", form, NULL,
+                          NULL, &r, error);
+    cc_google_wipe(form);
+    if (ok) {
+        ok = cc_google_tokens_read(r.status, r.body, sign_in, tokens, error);
+        gsize n;
+        guint8 *reply = g_bytes_unref_to_data(g_steal_pointer(&r.body), &n);
+        explicit_bzero(reply, n);
+        g_free(reply);
+        reply_clear(&r);
+    }
+    return ok;
+}
+
+/* The account's refresh token (h->password) for an access token, which
+ * goes to its server as a bearer; the refresh token never does. */
+static gboolean
+google_access(Http *h, const char *user, GError **error)
+{
+    CcGoogleTokens t;
+    gboolean ok = google_tokens(h, cc_google_refresh_form(h->password), FALSE, &t, error);
+    g_clear_pointer(&h->password, secret_password_free);
+    if (ok) {
+        h->bearer = g_strconcat("Bearer ", t.access, NULL);
+        h->bearer_user = g_strdup(user);
+    }
+    cc_google_tokens_clear(&t);
+    return ok;
+}
+
+/* The address of the consent page on the first line, once the listener for
+ * the browser's return is up; after the sign-in, the account (its keyring
+ * item's server and user) and its calendars, as --discover lists them. The
+ * refresh token goes to the keyring. */
+static gboolean
+google_sign_in(Http *h, GError **error)
+{
+    if (!google_built_in(error)) {
+        return FALSE;
+    }
+    CcGoogleSignIn *s = cc_google_sign_in_new(error);
+    if (!s)
+        return FALSE;
+    printf("%s\n", cc_google_sign_in_url(s));
+    fflush(stdout);
+    char *form = cc_google_sign_in_wait(s, error);
+    cc_google_sign_in_free(s);
+    CcGoogleTokens t = { 0 };
+    gboolean ok = form && google_tokens(h, form, TRUE, &t, error);
+    if (ok) {
+        h->server = g_strdup(cc_google_caldav());
+        char *label = g_strdup_printf(_("Google sign-in of %s"), t.email);
+        ok = secret_password_store_sync(cc_secret_schema(), SECRET_COLLECTION_DEFAULT, label, t.refresh, NULL, error,
+                                        "kind", CC_SECRET_CALDAV, "server", h->server, "user", t.email, NULL);
+        g_free(label);
+    }
+    if (ok) {
+        h->bearer = g_strconcat("Bearer ", t.access, NULL);
+        printf("%s\t%s\n", h->server, t.email);
+        char *principal = cc_google_principal(t.email);
+        ok = discover(h, principal, error);
+        g_free(principal);
+    }
+    cc_google_tokens_clear(&t);
+    return ok;
+}
+
 /* ---- the program ----------------------------------------------------------- */
 
 static gboolean
@@ -1192,16 +1306,27 @@ sync_calendar(Http *h, CcStore *store, const CcCalendar *c)
     soup_auth_manager_clear_cached_credentials(
         SOUP_AUTH_MANAGER(soup_session_get_feature(h->session, SOUP_TYPE_AUTH_MANAGER)));
     h->shown = c->kind == CC_KIND_SUBSCRIPTION ? c->url : NULL;
+    gboolean google = c->kind == CC_KIND_CALDAV && google_server(c->url);
+    /* an access token serves the account's other calendars of this run */
+    if (!google || g_strcmp0(h->bearer_user, c->user) != 0)
+        forget_bearer(h);
     gboolean ok = TRUE;
     char *conflicts = NULL;
     if (c->kind == CC_KIND_CALDAV && c->user && *c->user) {
         h->server = cc_secret_server(c->url);
         h->user = g_strdup(c->user);
+    }
+    if (h->user && !h->bearer) {
         h->password = secret_password_lookup_sync(cc_secret_schema(), NULL, &e, "kind", CC_SECRET_CALDAV, "server",
                                                   h->server ? h->server : "", "user", c->user, NULL);
-        if (!h->password && !e)
+        if (!h->password && !e && google)
+            g_set_error(&e, G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
+                        _("The Google sign-in of %s is not in the keyring; sign in again"), c->user);
+        else if (!h->password && !e)
             g_set_error(&e, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("The password of %s is not in the keyring"), c->user);
         ok = h->password != NULL;
+        if (ok && google)
+            ok = google_access(h, c->user, &e);
     }
     if (ok && !(c->url && *c->url) && c->kind == CC_KIND_CALDAV) {
         g_set_error(&e, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("“%s” has no address"), c->name);
@@ -1283,14 +1408,17 @@ main(int argc, char **argv)
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
     textdomain(GETTEXT_PACKAGE);
+    g_set_application_name(_("Calendar")); /* the title of the sign-in's page in the browser */
     char *discover_url = NULL, *user = NULL;
-    gboolean only_due = FALSE;
+    gboolean only_due = FALSE, google = FALSE;
     const GOptionEntry options[] = {
         { "due", 0, 0, G_OPTION_ARG_NONE, &only_due, N_("Only the calendars whose refresh interval has passed"),
           NULL },
         { "discover", 0, 0, G_OPTION_ARG_STRING, &discover_url,
           N_("List the calendars of a CalDAV account (password on standard input)"), N_("ADDRESS") },
         { "user", 0, 0, G_OPTION_ARG_STRING, &user, N_("The account's user name"), N_("NAME") },
+        { "google", 0, 0, G_OPTION_ARG_NONE, &google,
+          N_("Sign in to a Google account in the browser and list its calendars"), NULL },
         { NULL },
     };
     GOptionContext *ctx = g_option_context_new(N_("[CALENDAR…]"));
@@ -1308,7 +1436,13 @@ main(int argc, char **argv)
     soup_session_set_timeout(h.session, 30);
     soup_session_set_user_agent(h.session, "big-wm-calendar/" CC_VERSION);
     int status = 0;
-    if (discover_url) {
+    if (google) {
+        if (!google_sign_in(&h, &e)) {
+            g_printerr("%s\n", e->message);
+            g_clear_error(&e);
+            status = 1;
+        }
+    } else if (discover_url) {
         if (user && *user) {
             GString *pw = g_string_new(NULL);
             int ch;
@@ -1358,6 +1492,7 @@ main(int argc, char **argv)
     if (h.password)
         explicit_bzero(h.password, strlen(h.password));
     g_free(h.password);
+    forget_bearer(&h);
     g_object_unref(h.session);
     g_free(discover_url);
     g_free(user);

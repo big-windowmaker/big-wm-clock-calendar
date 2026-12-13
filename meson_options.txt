@@ -1,0 +1,4 @@
+# The OAuth client of the Google Cloud project that signs in to Google
+# Calendar (type "Desktop app"); empty: no Google accounts.
+option('google_client_id', type: 'string', value: '', description: 'Google OAuth client ID (Desktop app)')
+option('google_client_secret', type: 'string', value: '', description: 'Google OAuth client secret (not confidential for a Desktop app)')

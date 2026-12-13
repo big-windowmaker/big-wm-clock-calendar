@@ -11,6 +11,7 @@ add_project_arguments(
   '-DGETTEXT_PACKAGE="big-wm-clock-calendar"',
   '-DLOCALEDIR="@0@"'.format(get_option('prefix') / get_option('localedir')),
   '-DCC_VERSION="@0@"'.format(meson.project_version()),
+  '-DCC_GOOGLE_CLIENT_ID="@0@"'.format(get_option('google_client_id')),
   '-DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_76',
   cc.get_supported_arguments('-Wno-unused-parameter', '-Wno-missing-field-initializers',
                              '-Wshadow', '-Wformat=2', '-Werror=implicit-function-declaration'),
@@ -45,8 +46,11 @@ executable('big-wm-calendar',
   dependencies: [core_dep, gtk, gtk_x11, x11, libsecret], install: true)
 
 libsoup = dependency('libsoup-3.0')
-sync_exe = executable('big-wm-calendar-sync', files('src/cc-sync.c', 'src/cc-dav.c', 'src/cc-secret.c'),
-           dependencies: [core_dep, libsoup, libsecret], install: true)
+json_glib = dependency('json-glib-1.0', version: '>= 1.6')
+sync_sources = files('src/cc-sync.c', 'src/cc-dav.c', 'src/cc-secret.c', 'src/cc-google.c')
+sync_args = '-DCC_GOOGLE_CLIENT_SECRET="@0@"'.format(get_option('google_client_secret'))
+sync_exe = executable('big-wm-calendar-sync', sync_sources, c_args: sync_args,
+           dependencies: [core_dep, libsoup, libsecret, json_glib], install: true)
 
 i18n = import('i18n')
 subdir('po')

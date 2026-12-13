@@ -3,26 +3,29 @@
 # Big WindowMaker: https://github.com/big-windowmaker
 #
 # Relógio e Calendário: o dock-app de 64 px (cinco layouts, agenda, lembretes)
-# e o calendário completo (calendários locais, assinaturas ICS/WebCal e CalDAV).
+# e o calendário completo (calendários locais, assinaturas ICS/WebCal e contas
+# Google, Nextcloud, iCloud e CalDAV).
 #
 # Para compilar a cópia local do repositório:
 #   CLOCK_CALENDAR_SOURCE="git+file://$PWD/.." makepkg
+# Contas Google: o cliente OAuth do projeto (docs/google-oauth.md) em
+# GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET; sem eles, o menu não oferece Google.
 pkgname=big-wm-clock-calendar
 pkgver=0.1.1
 pkgrel=1
-pkgdesc="Big WindowMaker: dock-app Relógio e Calendário, com agenda, lembretes e calendários CalDAV e ICS"
+pkgdesc="Big WindowMaker: dock-app Relógio e Calendário, com agenda, lembretes e calendários Google, CalDAV e ICS"
 arch=('x86_64')
 url="https://github.com/big-windowmaker/big-wm-clock-calendar"
 license=('GPL-2.0-or-later')
 # libsoup3 traz o glib-networking (TLS das contas CalDAV e assinaturas https)
-depends=('glibc' 'glib2' 'gtk3' 'cairo' 'pango' 'libical>=4' 'libsoup3' 'libsecret'
+depends=('glibc' 'glib2' 'gtk3' 'cairo' 'pango' 'libical>=4' 'libsoup3' 'libsecret' 'json-glib'
 	'libx11' 'libxext' 'ttf-dejavu' 'hicolor-icon-theme')
 makedepends=('git' 'meson' 'gettext')
 # sync: servidor CalDAV de teste em Python; o chaveiro do teste roda num
 # barramento próprio (dbus-daemon + gnome-keyring, lido pelo python-gobject)
 checkdepends=('python' 'python-gobject' 'dbus' 'gnome-keyring' 'desktop-file-utils')
 optdepends=(
-	'gnome-keyring: guardar as senhas CalDAV e os endereços de assinatura (ou outro Secret Service)'
+	'gnome-keyring: guardar as senhas, os tokens do Google e os endereços de assinatura (ou outro Secret Service)'
 	'big-wm-session: sessão Window Maker (X11), com o dock-app no Dock'
 	'wlmaker: menu do dock-app pelo botão direito no wlmaker (Dockapps.d)'
 )
@@ -30,7 +33,8 @@ source=("big-wm-clock-calendar::${CLOCK_CALENDAR_SOURCE:-git+$url.git#tag=v$pkgv
 sha256sums=('SKIP')
 
 build() {
-	arch-meson big-wm-clock-calendar build
+	arch-meson big-wm-clock-calendar build \
+		-Dgoogle_client_id="${GOOGLE_CLIENT_ID:-}" -Dgoogle_client_secret="${GOOGLE_CLIENT_SECRET:-}"
 	meson compile -C build
 }
 

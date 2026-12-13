@@ -5,6 +5,21 @@ As contas ficam em **Calendários e contas…**, no menu do calendário, botão
 você escolhe quais adicionar; depois disso, uma mudança feita aqui ou no
 servidor chega aos dois lados.
 
+## Google
+
+1. No calendário, **Adicionar conta › Google…** e **Entrar com o Google**.
+2. A página de login do Google abre no navegador. Entre na conta e permita o
+   acesso aos calendários; a página diz quando o login terminou.
+3. De volta ao calendário, marque os calendários que quer e **Adicionar**.
+
+A senha do Google fica só no navegador: o chaveiro guarda a permissão que o
+Google dá ao programa (um token de renovação), e as mudanças vão pelo CalDAV
+do Google. A opção só aparece quando o pacote foi compilado com o cliente
+OAuth do projeto ([docs/google-oauth.md](google-oauth.md)).
+
+Para cortar o acesso, remova o programa em
+[Conta do Google › Apps e serviços de terceiros](https://myaccount.google.com/connections).
+
 ## Nextcloud
 
 1. No Nextcloud, abra **Configurações › Segurança › Dispositivos e sessões**
@@ -51,7 +66,8 @@ Para cortar o acesso, revogue a senha em
 ## Senhas e privacidade
 
 - A senha fica no chaveiro da sessão (o serviço Secret Service, como o
-  GNOME Keyring), nunca num arquivo de configuração.
+  GNOME Keyring), nunca num arquivo de configuração; de uma conta Google,
+  fica ali o token de renovação.
 - A senha vai só para o servidor da conta, e em `http` sem criptografia só
   para este computador (`localhost`); fora dele, use `https`.
 - Remover um calendário daqui manda a cópia local para a lixeira; os eventos
@@ -67,5 +83,9 @@ motivo:
   usuário e gere uma senha de app nova.
 - **a senha só vai para outro computador por https**: o endereço começa com
   `http://`; troque por `https://`.
+- **o Google não aceita mais este login; entre de novo**: o acesso foi
+  retirado na Conta do Google ou expirou. Entre de novo em
+  **Adicionar conta › Google…** com a mesma conta: o acesso dos calendários
+  já adicionados se renova, e a janela pode ser fechada em seguida.
 - **nenhum calendário de eventos ali**: a conta não tem calendários de
   eventos, ou o endereço aponta para outro serviço.
