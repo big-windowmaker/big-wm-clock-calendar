@@ -30,7 +30,8 @@
   **Revisar alterações…**: cada evento aparece com a versão feita aqui ao
   lado da atual, para manter a do servidor ou usar a sua, que volta ao
   servidor na sincronização seguinte. As alterações ficam em
-  `~/.local/state/big-wm-clock-calendar/conflicts/<calendário>/`.
+  `~/.local/state/big-wm-clock-calendar/conflicts/<calendário>/`; as
+  guardadas pela 0.1 passam para lá na primeira sincronização.
 - No wlmaker, as janelas Novo evento e Calendários e contas abrem com
   moldura e título e aceitam o teclado; um calendário novo recebe o nome
   digitado logo depois de criado.

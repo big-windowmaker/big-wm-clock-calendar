@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:26-0300\n"
+"POT-Creation-Date: 2026-12-13 12:07-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -995,6 +995,11 @@ msgstr "%s: på en annan server, utelämnas\n"
 #, c-format
 msgid "%s: no calendar of events there"
 msgstr "%s: där finns ingen händelsekalender"
+
+#: src/cc-sync.c
+#, fuzzy, c-format
+msgid "Could not move %s to %s: %s\n"
+msgstr "Det gick inte att nå kalendrarna: %s"
 
 #: src/cc-sync.c
 #, c-format

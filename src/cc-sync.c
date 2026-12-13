@@ -575,6 +575,37 @@ state_dir(void)
     return g_build_filename(g_get_user_state_dir(), "big-wm-clock-calendar", NULL);
 }
 
+/* 0.1 kept a calendar's replaced changes as conflicts/<id>-<stamp>.ics;
+ * they move into the calendar's own directory, where the review finds them.
+ * Call with the run's lock. */
+static void
+move_old_conflicts(GPtrArray *calendars)
+{
+    static const char tail[] = "-YYYYmmdd-HHMMSS.ics";
+    char *top = g_build_filename(g_get_user_state_dir(), "big-wm-clock-calendar", "conflicts", NULL);
+    GDir *d = g_dir_open(top, 0, NULL);
+    for (const char *name; d && (name = g_dir_read_name(d));) {
+        const size_t n = strlen(name), stamp_at = n - (sizeof tail - 2);
+        if (n < sizeof tail || !g_str_has_suffix(name, ".ics") || name[stamp_at - 1] != '-' ||
+            name[stamp_at + 8] != '-')
+            continue;
+        char *id = g_strndup(name, stamp_at - 1);
+        if (cc_calendars_find(calendars, id)) {
+            char *dir = cc_calendars_conflicts_dir(id);
+            char *from = g_build_filename(top, name, NULL), *to = g_build_filename(dir, name + stamp_at, NULL);
+            if (g_mkdir_with_parents(dir, 0700) != 0 || g_rename(from, to) != 0)
+                g_printerr(_("Could not move %s to %s: %s\n"), from, to, g_strerror(errno));
+            g_free(to);
+            g_free(from);
+            g_free(dir);
+        }
+        g_free(id);
+    }
+    if (d)
+        g_dir_close(d);
+    g_free(top);
+}
+
 typedef struct {
     char *href, *etag, *uid, *hash;
 } Resource;
@@ -1471,6 +1502,8 @@ main(int argc, char **argv)
             g_clear_error(&e);
             status = 1;
         }
+        if (calendars)
+            move_old_conflicts(calendars);
         CcStore *store = cc_store_new(dir);
         for (guint i = 0; calendars && i < calendars->len; i++) {
             CcCalendar *c = calendars->pdata[i];

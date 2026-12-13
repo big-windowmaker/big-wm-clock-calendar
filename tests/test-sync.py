@@ -367,6 +367,20 @@ class Base(unittest.TestCase):
 
 
 class SyncTest(Base):
+    def test_old_conflicts_moved(self):
+        """Guards: persisted format: changes 0.1 kept beside the calendars' directories reach the review."""
+        top = self.conflicts.parent
+        top.mkdir(parents=True)
+        kept = calendar(event("d", "D-local")).encode()
+        (top / "work-20261201-101010.ics").write_bytes(kept)
+        (top / "gone-20261201-101010.ics").write_bytes(kept)
+        self.caldav()
+        self.sync()
+        self.assertEqual((self.conflicts / "20261201-101010.ics").read_bytes(), kept)
+        self.assertEqual(
+            sorted(p.name for p in top.iterdir()), ["gone-20261201-101010.ics", "work"]
+        )
+
     def test_two_way(self):
         s = self.server
         for uid, summary in (("a", "A1"), ("b", "B1"), ("d", "D1")):
