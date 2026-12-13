@@ -2,9 +2,10 @@
 /*
  * Calendars and Accounts: each calendar with its color, name and how it last
  * synced; new local calendars, subscriptions to an .ics address (kept in the
- * keyring: such addresses often carry a private token) and CalDAV accounts,
- * whose calendars big-wm-calendar-sync --discover finds (the password goes
- * to the keyring). A deleted calendar's file goes to the trash.
+ * keyring: such addresses often carry a private token) and CalDAV accounts
+ * (Nextcloud, iCloud or any other server), whose calendars
+ * big-wm-calendar-sync --discover finds (the password goes to the keyring).
+ * A deleted calendar's file goes to the trash.
  */
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
@@ -444,6 +445,17 @@ form_grid(GtkWidget *dialog)
     return grid;
 }
 
+static void
+note(GtkWidget *grid, int row, const char *text)
+{
+    GtkWidget *l = gtk_label_new(text);
+    gtk_style_context_add_class(gtk_widget_get_style_context(l), "dim-label");
+    gtk_label_set_line_wrap(GTK_LABEL(l), TRUE);
+    gtk_label_set_max_width_chars(GTK_LABEL(l), 48);
+    gtk_label_set_xalign(GTK_LABEL(l), 0);
+    gtk_grid_attach(GTK_GRID(grid), l, 1, row, 1, 1);
+}
+
 /* An http(s) or webcal(s) address with a host. */
 static gboolean
 web_address(const char *text)
@@ -472,11 +484,7 @@ on_subscribe(GtkButton *b, CcAccounts *a)
     gtk_entry_set_placeholder_text(GTK_ENTRY(address), "webcal://… / https://….ics");
     gtk_entry_set_input_purpose(GTK_ENTRY(address), GTK_INPUT_PURPOSE_URL);
     GtkWidget *name = field(grid, 1, _("_Name"), gtk_entry_new());
-    GtkWidget *note = gtk_label_new(_("The address is kept in the keyring: it may hold a private key."));
-    gtk_style_context_add_class(gtk_widget_get_style_context(note), "dim-label");
-    gtk_label_set_line_wrap(GTK_LABEL(note), TRUE);
-    gtk_label_set_xalign(GTK_LABEL(note), 0);
-    gtk_grid_attach(GTK_GRID(grid), note, 1, 2, 1, 1);
+    note(grid, 2, _("The address is kept in the keyring: it may hold a private key."));
     gtk_dialog_set_response_sensitive(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT, FALSE);
     g_signal_connect(address, "changed", G_CALLBACK(on_address_changed), d);
     gtk_widget_show_all(d);
@@ -511,12 +519,29 @@ on_subscribe(GtkButton *b, CcAccounts *a)
 
 /* ---- CalDAV accounts -------------------------------------------------------- */
 
+typedef enum {
+    PROVIDER_NEXTCLOUD,
+    PROVIDER_ICLOUD,
+    PROVIDER_CALDAV,
+} Provider;
+
+/* iCloud's CalDAV entry; the account's calendars live on another server it names. */
+#define ICLOUD_SERVER "https://caldav.icloud.com"
+
 typedef struct {
     CcAccounts *accounts;
+    Provider provider;
+    /* NULL address: the server is ICLOUD_SERVER */
     GtkWidget *dialog, *address, *user, *password, *find, *status, *found;
     GSubprocess *discovery;
     GCancellable *cancel;
 } Account;
+
+static const char *
+account_server(const Account *ac)
+{
+    return ac->address ? gtk_entry_get_text(GTK_ENTRY(ac->address)) : ICLOUD_SERVER;
+}
 
 static void
 account_check(Account *ac)
@@ -527,8 +552,8 @@ account_check(Account *ac)
         any = any || gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(gtk_bin_get_child(GTK_BIN(r->data))));
     g_list_free(rows);
     gtk_dialog_set_response_sensitive(GTK_DIALOG(ac->dialog), GTK_RESPONSE_ACCEPT, any);
-    gtk_widget_set_sensitive(ac->find, !ac->discovery && web_address(gtk_entry_get_text(GTK_ENTRY(ac->address))) &&
-                                           *gtk_entry_get_text(GTK_ENTRY(ac->user)));
+    gboolean filled = web_address(account_server(ac)) && *gtk_entry_get_text(GTK_ENTRY(ac->user));
+    gtk_widget_set_sensitive(ac->find, !ac->discovery && filled);
 }
 
 static void
@@ -546,6 +571,46 @@ added(CcAccounts *a, const char *url)
     return FALSE;
 }
 
+/* The calendars found: one line each, address, name and color. */
+static void
+show_found(Account *ac, char **lines)
+{
+    cc_clear(ac->found);
+    int n = 0;
+    for (char **l = lines; *l; l++) {
+        char **f = g_strsplit(*l, "\t", 3);
+        if (g_strv_length(f) == 3) {
+            GtkWidget *check = gtk_check_button_new_with_label(f[1]);
+            gtk_widget_set_tooltip_text(check, f[0]);
+            g_object_set_data_full(G_OBJECT(check), "url", g_strdup(f[0]), g_free);
+            g_object_set_data_full(G_OBJECT(check), "name", g_strdup(f[1]), g_free);
+            g_object_set_data_full(G_OBJECT(check), "color", g_strdup(f[2]), g_free);
+            gboolean have = added(ac->accounts, f[0]);
+            gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(check), !have);
+            gtk_widget_set_sensitive(check, !have);
+            g_signal_connect(check, "toggled", G_CALLBACK(on_account_changed), ac);
+            gtk_container_add(GTK_CONTAINER(ac->found), check);
+            n++;
+        }
+        g_strfreev(f);
+    }
+    gtk_label_set_text(GTK_LABEL(ac->status), n ? _("Choose the calendars to add:") : _("No calendars found"));
+    if (n)
+        gtk_widget_show_all(ac->found);
+    else
+        gtk_widget_hide(ac->found);
+}
+
+static void
+show_failure(Account *ac, const char *why)
+{
+    cc_clear(ac->found);
+    gtk_widget_hide(ac->found);
+    char *text = g_strdup_printf(_("Could not reach the calendars: %s"), why);
+    gtk_label_set_text(GTK_LABEL(ac->status), text);
+    g_free(text);
+}
+
 static void
 on_discovered(GObject *source, GAsyncResult *res, gpointer data)
 {
@@ -558,37 +623,15 @@ on_discovered(GObject *source, GAsyncResult *res, gpointer data)
         return; /* the dialog is gone */
     }
     g_clear_object(&ac->discovery);
-    cc_clear(ac->found);
-    int n = 0;
     if (ok && g_subprocess_get_successful(G_SUBPROCESS(source))) {
         char **lines = g_strsplit(out, "\n", -1);
-        for (char **l = lines; *l; l++) {
-            char **f = g_strsplit(*l, "\t", 3);
-            if (g_strv_length(f) == 3) {
-                GtkWidget *check = gtk_check_button_new_with_label(f[1]);
-                gtk_widget_set_tooltip_text(check, f[0]);
-                g_object_set_data_full(G_OBJECT(check), "url", g_strdup(f[0]), g_free);
-                g_object_set_data_full(G_OBJECT(check), "name", g_strdup(f[1]), g_free);
-                g_object_set_data_full(G_OBJECT(check), "color", g_strdup(f[2]), g_free);
-                gboolean have = added(ac->accounts, f[0]);
-                gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(check), !have);
-                gtk_widget_set_sensitive(check, !have);
-                g_signal_connect(check, "toggled", G_CALLBACK(on_account_changed), ac);
-                gtk_container_add(GTK_CONTAINER(ac->found), check);
-                n++;
-            }
-            g_strfreev(f);
-        }
+        show_found(ac, lines);
         g_strfreev(lines);
-        gtk_label_set_text(GTK_LABEL(ac->status), n ? _("Choose the calendars to add:") : _("No calendars found"));
     } else {
         char *msg = err ? g_strdup(err->message) : g_strstrip(g_strdup(err_text ? err_text : ""));
-        char *text = g_strdup_printf(_("Could not reach the calendars: %s"), msg);
-        gtk_label_set_text(GTK_LABEL(ac->status), text);
-        g_free(text);
+        show_failure(ac, msg);
         g_free(msg);
     }
-    gtk_widget_show_all(ac->found);
     g_clear_error(&err);
     g_free(out);
     g_free(err_text);
@@ -601,8 +644,7 @@ on_find(GtkButton *b, Account *ac)
     GError *err = NULL;
     ac->discovery = g_subprocess_new(G_SUBPROCESS_FLAGS_STDIN_PIPE | G_SUBPROCESS_FLAGS_STDOUT_PIPE |
                                          G_SUBPROCESS_FLAGS_STDERR_PIPE,
-                                     &err, "big-wm-calendar-sync", "--discover",
-                                     gtk_entry_get_text(GTK_ENTRY(ac->address)), "--user",
+                                     &err, "big-wm-calendar-sync", "--discover", account_server(ac), "--user",
                                      gtk_entry_get_text(GTK_ENTRY(ac->user)), NULL);
     if (!ac->discovery) {
         gtk_label_set_text(GTK_LABEL(ac->status), err->message);
@@ -662,34 +704,59 @@ add_found(Account *ac)
 }
 
 static void
-on_add_account(GtkButton *b, CcAccounts *a)
+add_account(CcAccounts *a, Provider provider)
 {
-    Account ac = { .accounts = a, .cancel = g_cancellable_new() };
-    ac.dialog = form_dialog(a, _("Add a CalDAV Account"), _("_Add"));
+    static const char *const titles[] = {
+        [PROVIDER_NEXTCLOUD] = N_("Connect Nextcloud"),
+        [PROVIDER_ICLOUD] = N_("Connect iCloud"),
+        [PROVIDER_CALDAV] = N_("Add a CalDAV Account"),
+    };
+    Account ac = { .accounts = a, .provider = provider, .cancel = g_cancellable_new() };
+    ac.dialog = form_dialog(a, _(titles[provider]), _("_Add"));
     GtkWidget *grid = form_grid(ac.dialog);
-    ac.address = field(grid, 0, _("_Server"), gtk_entry_new());
-    gtk_entry_set_placeholder_text(GTK_ENTRY(ac.address), "https://cloud.example.com");
-    gtk_entry_set_input_purpose(GTK_ENTRY(ac.address), GTK_INPUT_PURPOSE_URL);
-    ac.user = field(grid, 1, _("_User"), gtk_entry_new());
-    ac.password = field(grid, 2, _("_Password"), gtk_entry_new());
+    int row = 0;
+    if (provider == PROVIDER_ICLOUD) {
+        ac.user = field(grid, row++, _("Apple Acco_unt"), gtk_entry_new());
+        gtk_entry_set_placeholder_text(GTK_ENTRY(ac.user), "name@icloud.com");
+        gtk_entry_set_input_purpose(GTK_ENTRY(ac.user), GTK_INPUT_PURPOSE_EMAIL);
+        ac.password = field(grid, row++, _("App-Specific _Password"), gtk_entry_new());
+        note(grid, row++,
+             _("Not your Apple Account password: create one at account.apple.com, under Sign-In and Security › "
+               "App-Specific Passwords. It needs two-factor authentication."));
+        GtkWidget *how = gtk_link_button_new_with_label("https://support.apple.com/102654",
+                                                        _("How to create an app-specific password"));
+        gtk_widget_set_halign(how, GTK_ALIGN_START);
+        gtk_grid_attach(GTK_GRID(grid), how, 1, row++, 1, 1);
+    } else {
+        ac.address = field(grid, row++, _("_Server"), gtk_entry_new());
+        gtk_entry_set_placeholder_text(GTK_ENTRY(ac.address), "https://cloud.example.com");
+        gtk_entry_set_input_purpose(GTK_ENTRY(ac.address), GTK_INPUT_PURPOSE_URL);
+        g_signal_connect(ac.address, "changed", G_CALLBACK(on_account_changed), &ac);
+        ac.user = field(grid, row++, _("_User"), gtk_entry_new());
+        ac.password = field(grid, row++, provider == PROVIDER_NEXTCLOUD ? _("App _Password") : _("_Password"),
+                            gtk_entry_new());
+        if (provider == PROVIDER_NEXTCLOUD)
+            note(grid, row++,
+                 _("Create an app password in Nextcloud under Settings › Security › Devices & sessions."));
+    }
     gtk_entry_set_visibility(GTK_ENTRY(ac.password), FALSE);
     gtk_entry_set_input_purpose(GTK_ENTRY(ac.password), GTK_INPUT_PURPOSE_PASSWORD);
+    g_signal_connect(ac.user, "changed", G_CALLBACK(on_account_changed), &ac);
     ac.find = gtk_button_new_with_mnemonic(_("_Find Calendars"));
     gtk_widget_set_halign(ac.find, GTK_ALIGN_START);
-    gtk_grid_attach(GTK_GRID(grid), ac.find, 1, 3, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), ac.find, 1, row++, 1, 1);
     ac.status = gtk_label_new(_("The password is kept in the keyring."));
     gtk_label_set_xalign(GTK_LABEL(ac.status), 0);
     gtk_label_set_line_wrap(GTK_LABEL(ac.status), TRUE);
     gtk_label_set_selectable(GTK_LABEL(ac.status), TRUE);
-    gtk_grid_attach(GTK_GRID(grid), ac.status, 1, 4, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), ac.status, 1, row++, 1, 1);
     ac.found = gtk_list_box_new();
     gtk_list_box_set_selection_mode(GTK_LIST_BOX(ac.found), GTK_SELECTION_NONE);
-    gtk_grid_attach(GTK_GRID(grid), ac.found, 1, 5, 1, 1);
-    g_signal_connect(ac.address, "changed", G_CALLBACK(on_account_changed), &ac);
-    g_signal_connect(ac.user, "changed", G_CALLBACK(on_account_changed), &ac);
+    gtk_grid_attach(GTK_GRID(grid), ac.found, 1, row++, 1, 1);
     g_signal_connect(ac.find, "clicked", G_CALLBACK(on_find), &ac);
     account_check(&ac);
     gtk_widget_show_all(ac.dialog);
+    gtk_widget_hide(ac.found); /* until calendars are found */
     if (gtk_dialog_run(GTK_DIALOG(ac.dialog)) == GTK_RESPONSE_ACCEPT)
         add_found(&ac);
     g_cancellable_cancel(ac.cancel);
@@ -700,6 +767,24 @@ on_add_account(GtkButton *b, CcAccounts *a)
     g_object_unref(ac.cancel);
     gtk_widget_destroy(ac.dialog);
     cc_app_refresh(a->app);
+}
+
+static void
+on_add_nextcloud(GtkMenuItem *item, CcAccounts *a)
+{
+    add_account(a, PROVIDER_NEXTCLOUD);
+}
+
+static void
+on_add_icloud(GtkMenuItem *item, CcAccounts *a)
+{
+    add_account(a, PROVIDER_ICLOUD);
+}
+
+static void
+on_add_caldav(GtkMenuItem *item, CcAccounts *a)
+{
+    add_account(a, PROVIDER_CALDAV);
 }
 
 /* ---- the dialog ------------------------------------------------------------- */
@@ -725,6 +810,32 @@ button(GtkWidget *box, const char *label, GCallback cb, CcAccounts *a)
     g_signal_connect(b, "clicked", cb, a);
     gtk_container_add(GTK_CONTAINER(box), b);
     return b;
+}
+
+static void
+menu_item(GtkWidget *menu, const char *label, GCallback cb, CcAccounts *a)
+{
+    GtkWidget *item = gtk_menu_item_new_with_mnemonic(label);
+    g_signal_connect(item, "activate", cb, a);
+    gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
+}
+
+static void
+add_account_menu(GtkWidget *box, CcAccounts *a)
+{
+    GtkWidget *menu = gtk_menu_new();
+    menu_item(menu, _("_Nextcloud…"), G_CALLBACK(on_add_nextcloud), a);
+    menu_item(menu, _("_iCloud…"), G_CALLBACK(on_add_icloud), a);
+    menu_item(menu, _("Other _CalDAV Server…"), G_CALLBACK(on_add_caldav), a);
+    gtk_widget_show_all(menu);
+    GtkWidget *b = gtk_menu_button_new(), *inside = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+    GtkWidget *label = gtk_label_new_with_mnemonic(_("Add _Account"));
+    gtk_label_set_mnemonic_widget(GTK_LABEL(label), b);
+    gtk_container_add(GTK_CONTAINER(inside), label);
+    gtk_container_add(GTK_CONTAINER(inside), gtk_image_new_from_icon_name("pan-down-symbolic", GTK_ICON_SIZE_BUTTON));
+    gtk_container_add(GTK_CONTAINER(b), inside);
+    gtk_menu_button_set_popup(GTK_MENU_BUTTON(b), menu);
+    gtk_container_add(GTK_CONTAINER(box), b);
 }
 
 void
@@ -758,7 +869,7 @@ cc_accounts_present(CcApp *app, GtkWindow *parent)
     g_object_set(bar, "margin", 8, NULL);
     button(bar, _("_New Calendar"), G_CALLBACK(on_new_local), a);
     button(bar, _("_Subscribe…"), G_CALLBACK(on_subscribe), a);
-    button(bar, _("Add CalDAV _Account…"), G_CALLBACK(on_add_account), a);
+    add_account_menu(bar, a);
     a->sync = gtk_button_new_from_icon_name("view-refresh-symbolic", GTK_ICON_SIZE_BUTTON);
     gtk_widget_set_tooltip_text(a->sync, _("Sync Now"));
     atk_object_set_name(gtk_widget_get_accessible(a->sync), _("Sync Now"));

@@ -78,23 +78,37 @@ loopback(const char *host)
     return g_ascii_strcasecmp(host, "localhost") == 0 || g_str_equal(host, "127.0.0.1") || g_str_equal(host, "::1");
 }
 
-/* The password goes only to the account's server, never to a proxy, and in
- * clear text only to this machine. */
+/* Where a password may go in clear text: nowhere but this machine. */
+static gboolean
+private_channel(GUri *u)
+{
+    return g_str_equal(g_uri_get_scheme(u), "https") || loopback(g_uri_get_host(u));
+}
+
+/* The account's credentials go to its server only, and in clear text only
+ * to this machine; *ours: the request is for its server. */
+static gboolean
+credentials_go(const Http *h, SoupMessage *msg, gboolean *ours)
+{
+    GUri *u = soup_message_get_uri(msg);
+    char *uri = g_uri_to_string(u), *server = cc_secret_server(uri);
+    *ours = g_strcmp0(server, h->server) == 0;
+    g_free(server);
+    g_free(uri);
+    return *ours && private_channel(u);
+}
+
+/* The password, never for a proxy. */
 static gboolean
 on_authenticate(SoupMessage *msg, SoupAuth *auth, gboolean retrying, gpointer data)
 {
     Http *h = data;
     if (retrying || !h->user || !h->password || soup_auth_is_for_proxy(auth))
         return FALSE;
-    GUri *u = soup_message_get_uri(msg);
-    char *uri = g_uri_to_string(u), *server = cc_secret_server(uri);
-    gboolean ours = g_strcmp0(server, h->server) == 0;
-    gboolean ok = ours && (g_str_equal(g_uri_get_scheme(u), "https") || loopback(g_uri_get_host(u)));
+    gboolean ours, ok = credentials_go(h, msg, &ours);
     h->plain_refused = h->plain_refused || (ours && !ok);
     if (ok)
         soup_auth_authenticate(auth, h->user, h->password);
-    g_free(server);
-    g_free(uri);
     return ok;
 }
 
@@ -228,6 +242,9 @@ status_error(const Http *h, const Reply *r, GError **error)
     if (r->status == 401 && h->plain_refused)
         g_set_error(error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED,
                     _("%s: the password goes to another computer only over https"), shown(h, r->url));
+    else if (r->status == 401 || r->status == 403)
+        g_set_error(error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("%s: the server answered %u %s"),
+                    shown(h, r->url), r->status, soup_status_get_phrase(r->status));
     else
         g_set_error(error, G_IO_ERROR, G_IO_ERROR_FAILED, _("%s: the server answered %u %s"), shown(h, r->url),
                     r->status, soup_status_get_phrase(r->status));
@@ -297,8 +314,8 @@ same_collection(const char *a, const char *b)
     "<c:supported-calendar-component-set/>"
 
 /* One line per calendar: address, name, color. The password is stored for
- * the typed server and goes only there, so a calendar the server places on
- * another one is left out. */
+ * the server holding the calendar home and goes only there, so a calendar
+ * the home places on another server is left out. */
 static gboolean
 print_calendar(const char *origin, const char *base, const CcDavResponse *r)
 {
@@ -324,41 +341,106 @@ print_calendar(const char *origin, const char *base, const CcDavResponse *r)
 }
 
 static gboolean
+dav_entry(const CcDavResponse *r)
+{
+    return r && (r->calendar || cc_dav_prop(r, "current-user-principal") || cc_dav_prop(r, "calendar-home-set"));
+}
+
+/* The server answered with another status or another document: another
+ * address may have the entry. A refused password (G_IO_ERROR_PERMISSION_DENIED)
+ * or an unreachable server ends the search. */
+static gboolean
+not_there(const GError *error)
+{
+    return g_error_matches(error, G_IO_ERROR, G_IO_ERROR_FAILED) || error->domain == G_MARKUP_ERROR;
+}
+
+/* Where an account's calendars start: the typed address, the server's
+ * well-known one (RFC 6764), or Nextcloud's and ownCloud's under the typed
+ * address, for an install in a subdirectory whose server root does not
+ * redirect the well-known one. NULL without an error: none is there. */
+static GPtrArray *
+find_entry(Http *h, const char *start, const char *xml, char **at, GError **error)
+{
+    char *server = cc_secret_server(start);
+    if (!server) {
+        g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("%s: not a web address"), start);
+        return NULL;
+    }
+    char *slashed = g_str_has_suffix(start, "/") ? g_strdup(start) : g_strconcat(start, "/", NULL);
+    char *known = g_strconcat(server, "/.well-known/caldav", NULL), *nextcloud = resolve(slashed, "remote.php/dav/");
+    const char *tries[] = { start, known, nextcloud };
+    GPtrArray *found = NULL;
+    for (guint i = 0; i < G_N_ELEMENTS(tries) && tries[i]; i++) {
+        GError *e = NULL;
+        found = dav(h, "PROPFIND", tries[i], "0", xml, at, &e);
+        if (found && found->len && dav_entry(found->pdata[0]))
+            break;
+        if (!found && !not_there(e)) {
+            g_propagate_error(error, e);
+            break;
+        }
+        g_clear_error(&e);
+        g_clear_pointer(&found, g_ptr_array_unref);
+        g_clear_pointer(at, g_free);
+    }
+    g_free(nextcloud);
+    g_free(known);
+    g_free(slashed);
+    g_free(server);
+    return found;
+}
+
+/* iCloud keeps an account's calendars on another server than the one typed
+ * (pNN-caldav.icloud.com). The password follows them there when the typed
+ * server itself names that home in a private reply; on_authenticate still
+ * keeps it off plain http. */
+static gboolean
+trusted_home(const char *origin, const char *named_by)
+{
+    GUri *from = named_by ? g_uri_parse(named_by, G_URI_FLAGS_ENCODED, NULL) : NULL;
+    char *by = named_by ? cc_secret_server(named_by) : NULL;
+    gboolean ok = from && g_strcmp0(by, origin) == 0 && private_channel(from);
+    g_free(by);
+    if (from)
+        g_uri_unref(from);
+    return ok;
+}
+
+static gboolean
 discover(Http *h, const char *start, GError **error)
 {
     char *xml = propfind(DISCOVERY_PROPS), *at = NULL;
-    GPtrArray *found = dav(h, "PROPFIND", start, "0", xml, &at, NULL);
+    GPtrArray *found = find_entry(h, start, xml, &at, error);
     const CcDavResponse *top = found && found->len ? found->pdata[0] : NULL;
-    if (!top || (!top->calendar && !cc_dav_prop(top, "current-user-principal") &&
-                 !cc_dav_prop(top, "calendar-home-set"))) {
-        char *server = cc_secret_server(start), *known = g_strconcat(server ? server : "", "/.well-known/caldav", NULL);
-        g_clear_pointer(&found, g_ptr_array_unref);
-        g_clear_pointer(&at, g_free);
-        found = server ? dav(h, "PROPFIND", known, "0", xml, &at, error) : NULL;
-        if (!server)
-            g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("%s: not a web address"), start);
-        g_free(known);
-        g_free(server);
-        top = found && found->len ? found->pdata[0] : NULL;
-    }
     gboolean any = FALSE;
     char *origin = cc_secret_server(start);
     if (top && top->calendar) {
         any = top->events && print_calendar(origin, at, top);
     } else if (top) {
-        char *home = NULL;
+        char *home = NULL, *named_by = NULL;
         if (cc_dav_prop(top, "calendar-home-set")) {
             home = resolve(at, cc_dav_prop(top, "calendar-home-set"));
+            named_by = g_strdup(at);
         } else if (cc_dav_prop(top, "current-user-principal")) {
             char *principal = resolve(at, cc_dav_prop(top, "current-user-principal")), *pat = NULL;
             GPtrArray *p = principal ? dav(h, "PROPFIND", principal, "0", xml, &pat, error) : NULL;
-            if (p && p->len && cc_dav_prop(p->pdata[0], "calendar-home-set"))
+            if (p && p->len && cc_dav_prop(p->pdata[0], "calendar-home-set")) {
                 home = resolve(pat, cc_dav_prop(p->pdata[0], "calendar-home-set"));
+                named_by = g_steal_pointer(&pat);
+            }
             if (p)
                 g_ptr_array_unref(p);
             g_free(pat);
             g_free(principal);
         }
+        if (home && trusted_home(origin, named_by)) {
+            g_free(h->server);
+            h->server = cc_secret_server(home);
+            g_free(origin);
+            origin = cc_secret_server(home);
+        }
+        g_free(named_by);
         char *hat = NULL;
         GPtrArray *cals = home ? dav(h, "PROPFIND", home, "1", xml, &hat, error) : NULL;
         for (guint i = 0; cals && i < cals->len; i++) {

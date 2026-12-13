@@ -30,6 +30,7 @@ HOME = "/dav/home/"
 CAL = HOME + "cal/"
 OLD = HOME + "old/"  # where the calendar was: redirected to CAL
 TASKS = HOME + "tasks/"
+NEXTCLOUD = "/cloud/remote.php/dav/"
 
 
 def event(uid, summary, start="20261215T100000Z"):
@@ -57,13 +58,14 @@ def summaries(text):
 
 
 class Server(http.server.ThreadingHTTPServer):
-    def __init__(self):
-        super().__init__(("127.0.0.1", 0), Handler)
+    def __init__(self, host="127.0.0.1"):
+        super().__init__((host, 0), Handler)
         self.items = {}  # path → (etag, text)
         self.feed = None  # (etag, text) at /feed.ics
         self.log = []  # (method, path)
+        self.asked = []  # path of every request, answered or refused
         self.auth = None  # "user:password"
-        self.base = f"http://127.0.0.1:{self.server_address[1]}"
+        self.base = f"http://{host}:{self.server_address[1]}"
         self.untagged = False  # PUT answered without an ETag (RFC 4791 5.3.4)
         self.foreign = []  # hrefs the collection lists outside itself
         self.calendar_href = CAL  # the calendar as the home lists it
@@ -72,6 +74,9 @@ class Server(http.server.ThreadingHTTPServer):
         self.on_report = None  # called before a REPORT is answered
         self.on_feed = None  # called before the feed is answered
         self.moved_to = ""  # server OLD is redirected to
+        self.home_at = ""  # server the principal places the home on
+        self.well_known = True  # False: only Nextcloud's address under /cloud answers
+        self.well_known_to = ""  # server the well-known address is redirected to
 
     def put(self, path, text):
         self.items[path] = (f'"{sha1(text.encode()).hexdigest()[:12]}"', text)
@@ -131,6 +136,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return True
 
     def allowed(self):
+        self.server.asked.append(self.path)
         if self.moved():
             return False
         auth = self.server.auth
@@ -150,13 +156,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         self.body()
         depth = self.headers.get("Depth", "0")
-        if self.path == "/.well-known/caldav":
-            self.send(301, headers=[("Location", "/dav/")])
-        elif self.path == "/dav/":
+        if self.path == "/.well-known/caldav" and self.server.well_known:
+            self.send(301, headers=[("Location", self.server.well_known_to + "/dav/")])
+        elif self.path == "/dav/" and self.server.well_known or self.path == NEXTCLOUD:
             principal = "<d:current-user-principal><d:href>/dav/principal/</d:href></d:current-user-principal>"
             self.send(207, multistatus(response(self.path, principal)))
         elif self.path == "/dav/principal/":
-            home = f"<c:calendar-home-set><d:href>{HOME}</d:href></c:calendar-home-set>"
+            home = f"<c:calendar-home-set><d:href>{self.server.home_at}{HOME}</d:href></c:calendar-home-set>"
             self.send(207, multistatus(response(self.path, home)))
         elif self.path == HOME:
             body = response(HOME, "<d:resourcetype><d:collection/></d:resourcetype>")
@@ -278,6 +284,13 @@ class Base(unittest.TestCase):
         (self.dir / "config" / "big-wm").mkdir(parents=True)
         (self.dir / "run").mkdir(mode=0o700)
 
+    def other_server(self, host="127.0.0.1"):
+        other = Server(host)
+        threading.Thread(target=other.serve_forever, daemon=True).start()
+        self.addCleanup(other.server_close)
+        self.addCleanup(other.shutdown)
+        return other
+
     def configure(self, text):
         (self.dir / "config" / "big-wm" / "calendars.conf").write_text(
             text, encoding="utf-8"
@@ -290,6 +303,7 @@ class Base(unittest.TestCase):
 
     def sync(self, *args, stdin=None, ok=True):
         self.server.log.clear()
+        self.server.asked.clear()
         p = subprocess.run(
             [SYNC, *args],
             env=self.env,
@@ -551,9 +565,66 @@ class SyncTest(Base):
         )
         self.assertEqual(p.returncode, 1)
         self.assertEqual(p.stdout, "")
+        # a refused password ends the search: the error is the server's answer
+        self.assertEqual(set(self.server.asked), {"/"})
+        self.assertIn("401", p.stderr)
+
+    def test_discovery_nextcloud_subdirectory(self):
+        self.server.auth = "ana:secret"
+        self.server.well_known = False
+        p = self.sync(
+            "--discover", self.server.base + "/cloud", "--user", "ana", stdin="secret\n"
+        )
+        self.assertEqual(p.stdout, f"{self.server.base}{CAL}\tWork\t#FF0000\n")
+        self.assertIn(("PROPFIND", NEXTCLOUD), self.server.log)
+
+    def calendar_home_on(self, host):
+        """Discovery where the account's server places the home on another one, as iCloud does."""
+        other = self.other_server(host)
+        other.auth = self.server.auth = "ana:secret"
+        self.server.home_at = other.base
+        p = self.sync(
+            "--discover",
+            self.server.base + "/",
+            "--user",
+            "ana",
+            stdin="secret\n",
+            ok=False,
+        )
+        return other, p
+
+    def test_discovery_home_elsewhere(self):
+        other, p = self.calendar_home_on("127.0.0.1")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(p.stdout, f"{other.base}{CAL}\tWork\t#FF0000\n")
+        self.assertIn(("PROPFIND", HOME), other.log)
+
+    def test_discovery_home_elsewhere_plain(self):
+        """Guards: security refusal: the password follows a home on another server only privately."""
+        other, p = self.calendar_home_on("127.0.0.2")
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(p.stdout, "")
+        self.assertEqual(other.log, [])
+
+    def test_discovery_home_named_elsewhere(self):
+        """Guards: security refusal: only the account's own server moves it to another one."""
+        other = self.other_server()
+        self.server.auth = "ana:secret"
+        self.server.well_known_to = other.base
+        p = self.sync(
+            "--discover",
+            self.server.base + "/",
+            "--user",
+            "ana",
+            stdin="secret\n",
+            ok=False,
+        )
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(p.stdout, "")
+        self.assertIn(("PROPFIND", HOME), other.log)
 
     def test_discovery_other_server(self):
-        """Guards: security refusal: the password never follows a calendar home on another server."""
+        """Guards: security refusal: the password never follows a calendar the home lists on another server."""
         self.server.auth = "ana:secret"
         port = self.server.server_address[1]
         self.server.calendar_href = f"http://localhost:{port}{CAL}"
