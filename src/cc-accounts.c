@@ -871,11 +871,17 @@ sign_in(Account *ac)
 static void
 on_find(GtkButton *b, Account *ac)
 {
+    GError *err = NULL;
     if (ac->provider == PROVIDER_GOOGLE) {
+        /* the sign-in stores its token: refused as add_found refuses */
+        if (ac->accounts->app->calendars_unread && !cc_app_save_calendars(ac->accounts->app, &err)) {
+            gtk_label_set_text(GTK_LABEL(ac->status), err->message);
+            g_error_free(err);
+            return;
+        }
         sign_in(ac);
         return;
     }
-    GError *err = NULL;
     ac->discovery = g_subprocess_new(G_SUBPROCESS_FLAGS_STDIN_PIPE | G_SUBPROCESS_FLAGS_STDOUT_PIPE |
                                          G_SUBPROCESS_FLAGS_STDERR_PIPE,
                                      &err, "big-wm-calendar-sync", "--discover", account_server(ac), "--user",
@@ -898,12 +904,19 @@ static void
 add_found(Account *ac)
 {
     CcAccounts *a = ac->accounts;
+    GError *err = NULL;
+    /* refused before a password reaches the keyring: a list that could not
+     * be read is never saved, nor says whether the password is in use */
+    if (a->app->calendars_unread && !cc_app_save_calendars(a->app, &err)) {
+        cc_app_error(ac->dialog, _("Could not save the calendars"), err);
+        g_error_free(err);
+        return;
+    }
     gboolean google = ac->provider == PROVIDER_GOOGLE;
     const char *user = google ? ac->email : gtk_entry_get_text(GTK_ENTRY(ac->user));
     GHashTable *stored = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
     GPtrArray *new_ids = g_ptr_array_new_with_free_func(g_free);
     GList *rows = gtk_container_get_children(GTK_CONTAINER(ac->found));
-    GError *err = NULL;
     for (GList *r = rows; r && !err; r = r->next) {
         GtkWidget *check = gtk_bin_get_child(GTK_BIN(r->data));
         const char *url = g_object_get_data(G_OBJECT(check), "url");
@@ -1018,7 +1031,9 @@ add_account(CcAccounts *a, Provider provider)
         add_found(&ac);
     if (ac.out) {
         /* the sign-in may have stored a token: what it printed and is not
-         * read yet names it, for forget_signed_in */
+         * read yet names it, for forget_signed_in; the dialog stays modal
+         * and refuses a close, which would destroy it under the callbacks */
+        g_signal_connect(ac.dialog, "delete-event", G_CALLBACK(gtk_true), NULL);
         ac.closing = TRUE;
         g_subprocess_force_exit(ac.discovery);
         while (ac.out)
