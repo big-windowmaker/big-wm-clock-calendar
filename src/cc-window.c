@@ -918,6 +918,10 @@ void
 cc_window_refresh(CcWindow *w)
 {
     fill_calendars(w);
+    /* the same day, from midnight in the local time zone, which may be new */
+    GDateTime *d = cc_day_start(w->day);
+    g_date_time_unref(w->day);
+    w->day = d;
     show_view(w);
 }
 
