@@ -16,6 +16,7 @@ import http.server
 import json
 import os
 import re
+import select
 import shutil
 import subprocess
 import sys
@@ -77,6 +78,7 @@ class Server(http.server.ThreadingHTTPServer):
         self.authorizations = []  # Authorization of every CalDAV request, or None
         self.tokens = []  # the token endpoint's requests, as forms
         self.token = None  # form → (status, reply) of the token endpoint
+        self.hold = None  # an Event every PROPFIND waits for
         self.base = f"http://{host}:{self.server_address[1]}"
         self.untagged = False  # PUT answered without an ETag (RFC 4791 5.3.4)
         self.foreign = []  # hrefs the collection lists outside itself
@@ -171,6 +173,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return True
 
     def do_PROPFIND(self):
+        if self.server.hold:
+            self.server.hold.wait(30)
         if not self.allowed():
             return
         self.body()
@@ -1044,6 +1048,31 @@ class GoogleTest(KeyringBase):
             },
         )
         self.assertNotIn("RT1", str(self.server.authorizations))
+
+    def test_account_named_before_search(self):
+        """Guards: security refusal: the account is named before its calendars are searched, so a dialog
+        closed during the search still forgets the stored token."""
+        self.server.hold = threading.Event()
+        self.addCleanup(self.server.hold.set)
+        p = subprocess.Popen(
+            [SYNC_GOOGLE, "--google"],
+            env=self.env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            encoding="utf-8",
+        )
+        self.addCleanup(lambda: p.poll() is None and p.kill())
+        url = p.stdout.readline().strip()
+        consent = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+        self.consent = consent
+        query = urllib.parse.urlencode({"state": consent["state"], "code": "the-code"})
+        with urllib.request.urlopen(consent["redirect_uri"] + "/?" + query, timeout=30):
+            pass
+        ready, _, _ = select.select([p.stdout], [], [], 30)
+        self.assertTrue(ready, "the account line waits for the search")
+        self.assertEqual(p.stdout.readline(), f"{self.server.base}\t{EMAIL}\n")
+        self.server.hold.set()
+        p.communicate(timeout=60)
 
     def test_sign_in_canceled(self):
         status, out, err, statuses = self.sign_in(

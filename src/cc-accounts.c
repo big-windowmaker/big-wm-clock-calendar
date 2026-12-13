@@ -710,7 +710,7 @@ on_signed_in(GObject *source, GAsyncResult *res, gpointer data)
     account_check(ac);
 }
 
-/* The account the sign-in stored, from the line it prints right after: taken
+/* The account the sign-in stores, from the line it prints just before: taken
  * at once, so it is forgotten even when the search for calendars fails or the
  * dialog closes first. */
 static void

@@ -1281,7 +1281,7 @@ google_access(Http *h, const char *user, GError **error)
 
 /* The address of the consent page on the first line, once the listener for
  * the browser's return is up; after the sign-in, the account (its keyring
- * item's server and user) and its calendars, as --discover lists them. The
+ * item's server and user), then its calendars, as --discover lists them. The
  * refresh token goes to the keyring. */
 static gboolean
 google_sign_in(Http *h, GError **error)
@@ -1299,6 +1299,9 @@ google_sign_in(Http *h, GError **error)
     gboolean ok = form && google_tokens(h, form, TRUE, &t, error);
     if (ok) {
         h->server = g_strdup(cc_google_caldav());
+        /* named before it is stored: a caller that stops this run forgets it */
+        printf("%s\t%s\n", h->server, t.email);
+        fflush(stdout);
         char *label = g_strdup_printf(_("Google sign-in of %s"), t.email);
         ok = secret_password_store_sync(cc_secret_schema(), SECRET_COLLECTION_DEFAULT, label, t.refresh, NULL, error,
                                         "kind", CC_SECRET_CALDAV, "server", h->server, "user", t.email, NULL);
@@ -1306,7 +1309,6 @@ google_sign_in(Http *h, GError **error)
     }
     if (ok) {
         h->bearer = g_strconcat("Bearer ", t.access, NULL);
-        printf("%s\t%s\n", h->server, t.email);
         char *principal = cc_google_principal(t.email);
         ok = discover(h, principal, error);
         g_free(principal);
