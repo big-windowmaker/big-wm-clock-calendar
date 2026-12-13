@@ -49,6 +49,9 @@ gboolean cc_app_save_calendars(CcApp *app, GError **error);
 gboolean cc_app_save_settings(CcApp *app, GError **error);
 /* Shows an error in a dialog over parent. */
 void cc_app_error(GtkWidget *parent, const char *what, const GError *error);
+/* A message dialog titled with the program's name: an untitled window shows
+ * as an unnamed one in Window Maker's title bar. */
+GtkWidget *cc_app_message_new(GtkWindow *parent, GtkMessageType type, GtkButtonsType buttons, const char *text);
 /* Occurrences of the visible calendars in [from, to). */
 GPtrArray *cc_app_events(CcApp *app, GDateTime *from, GDateTime *to);
 const CcCalendar *cc_app_calendar(CcApp *app, const char *id);
@@ -77,6 +80,10 @@ void cc_window_refresh(CcWindow *window);
 /* cc-accounts.c: the calendars, subscriptions and CalDAV accounts (one). */
 void cc_accounts_present(CcApp *app, GtkWindow *parent);
 void cc_accounts_refresh(CcAccounts *accounts);
+
+/* cc-conflicts.c: changes made here that the server's version replaced. */
+gboolean cc_conflicts_waiting(const char *calendar);
+void cc_conflicts_present(CcApp *app, GtkWindow *parent, const char *calendar);
 
 /* cc-editor.c: a new event (event NULL, from start) or a change. */
 void cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *start);

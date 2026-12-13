@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Preparar ambiente de build
         run: |
-          pacman -Syu --noconfirm --needed base-devel git meson gettext gtk3 libical libsoup3 libsecret \
+          pacman -Syu --noconfirm --needed base-devel git meson gettext gtk3 libical libsoup3 libsecret json-glib \
             libx11 libxext ttf-dejavu python python-gobject dbus gnome-keyring desktop-file-utils
           id builder >/dev/null 2>&1 || useradd -m builder
 

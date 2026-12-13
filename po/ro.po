@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 23:50-0300\n"
+"POT-Creation-Date: 2026-12-13 12:39-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -15,10 +15,11 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
+"20)) ? 1 : 2);\n"
 
 #: data/io.github.big_windowmaker.ClockCalendar.desktop.in src/cc-app.c
-#: src/cc-dockapp.c
+#: src/cc-dockapp.c src/cc-sync.c
 msgid "Calendar"
 msgstr "Calendar"
 
@@ -59,17 +60,18 @@ msgid "Synced on %s"
 msgstr "Sincronizat pe %s"
 
 #: src/cc-accounts.c
-#, c-format
-msgid "%s. Changes the server replaced are kept in %s"
+#, fuzzy, c-format
+msgid "%s. The server replaced changes made here"
 msgstr "%s. Modificările înlocuite de server sunt păstrate în %s"
-
-#: src/cc-accounts.c
-msgid "Synced"
-msgstr "Sincronizat"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
 msgstr "Încă nesincronizat"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Google · %s"
+msgstr ""
 
 #: src/cc-accounts.c
 #, c-format
@@ -123,6 +125,10 @@ msgid "Calendar name"
 msgstr "Numele calendarului"
 
 #: src/cc-accounts.c
+msgid "Review Changes…"
+msgstr ""
+
+#: src/cc-accounts.c
 #, c-format
 msgid "Delete “%s”"
 msgstr "Șterge „%s”"
@@ -161,6 +167,10 @@ msgid "Could not keep the address in the keyring"
 msgstr "Adresa nu a putut fi păstrată în inelul de chei"
 
 #: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "Parola este păstrată în inelul de chei."
+
+#: src/cc-accounts.c
 msgid "Choose the calendars to add:"
 msgstr "Alegeți calendarele de adăugat:"
 
@@ -172,6 +182,23 @@ msgstr "Nu s-a găsit niciun calendar"
 #, c-format
 msgid "Could not reach the calendars: %s"
 msgstr "Calendarele nu au putut fi accesate: %s"
+
+#: src/cc-accounts.c
+msgid "the sign-in stopped"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Sign in to Google in the browser, then come back here."
+msgstr ""
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Could not open the browser (%s). Open the sign-in page with the link."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Opening Google’s sign-in page…"
+msgstr ""
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -187,12 +214,49 @@ msgid "Could not keep the password in the keyring"
 msgstr "Parola nu a putut fi păstrată în inelul de chei"
 
 #: src/cc-accounts.c
+msgid "Connect Google"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Connect Nextcloud"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Connect iCloud"
+msgstr ""
+
+#: src/cc-accounts.c
 msgid "Add a CalDAV Account"
 msgstr "Adăugare cont CalDAV"
 
 #: src/cc-accounts.c
 msgid "_Add"
 msgstr "_Adaugă"
+
+#: src/cc-accounts.c
+msgid ""
+"Google’s sign-in page opens in the browser. Your Google password stays "
+"there: the keyring keeps only the permission to reach your calendars, which "
+"you can take back in your Google Account."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Apple Acco_unt"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "App-Specific _Password"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid ""
+"Not your Apple Account password: create one at account.apple.com, under Sign-"
+"In and Security › App-Specific Passwords. It needs two-factor authentication."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "How to create an app-specific password"
+msgstr ""
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -203,22 +267,58 @@ msgid "_User"
 msgstr "_Utilizator"
 
 #: src/cc-accounts.c
+#, fuzzy
+msgid "App _Password"
+msgstr "_Parolă"
+
+#: src/cc-accounts.c
 msgid "_Password"
 msgstr "_Parolă"
+
+#: src/cc-accounts.c
+msgid ""
+"Create an app password in Nextcloud under Settings › Security › Devices & "
+"sessions."
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_Sign In with Google"
+msgstr ""
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "_Caută calendare"
 
 #: src/cc-accounts.c
-msgid "The password is kept in the keyring."
-msgstr "Parola este păstrată în inelul de chei."
+msgid "Open the sign-in page again"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_Google…"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_Nextcloud…"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "_iCloud…"
+msgstr ""
+
+#: src/cc-accounts.c
+msgid "Other _CalDAV Server…"
+msgstr ""
+
+#: src/cc-accounts.c
+#, fuzzy
+msgid "Add _Account"
+msgstr "Adaugă cont _CalDAV…"
 
 #: src/cc-accounts.c
 msgid "Calendars and Accounts"
 msgstr "Calendare și conturi"
 
-#: src/cc-accounts.c src/cc-editor.c
+#: src/cc-accounts.c src/cc-conflicts.c src/cc-editor.c
 msgid "_Close"
 msgstr "_Închide"
 
@@ -229,10 +329,6 @@ msgstr "Calendar _nou"
 #: src/cc-accounts.c
 msgid "_Subscribe…"
 msgstr "_Abonare…"
-
-#: src/cc-accounts.c
-msgid "Add CalDAV _Account…"
-msgstr "Adaugă cont _CalDAV…"
 
 #: src/cc-accounts.c
 msgid "Sync Now"
@@ -264,6 +360,18 @@ msgstr "Agendă"
 msgid "Complete"
 msgstr "Complet"
 
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Cyan LCD"
+msgstr ""
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Red LED"
+msgstr ""
+
+#: src/cc-app.c src/cc-dockapp.c
+msgid "Monochrome"
+msgstr ""
+
 #: src/cc-app.c
 msgid "Could not save the settings"
 msgstr "Configurările nu au putut fi salvate"
@@ -285,12 +393,17 @@ msgid "_Layout"
 msgstr "_Aranjament"
 
 #: src/cc-app.c
+msgid "S_tyle"
+msgstr ""
+
+#: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "Ceas de _24 de ore"
 
 #: src/cc-app.c
-msgid "Show _seconds"
-msgstr "Afișează _secundele"
+#, fuzzy
+msgid "Blin_k seconds"
+msgstr "Afișează secundele"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -312,6 +425,90 @@ msgstr "Creează un eveniment"
 msgid "Personal"
 msgstr "Personal"
 
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Could not drop the change"
+msgstr "Calendarul nu a putut fi exportat"
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Could not restore the change"
+msgstr "Calendarul nu a putut fi exportat"
+
+#: src/cc-conflicts.c
+msgid "The change was restored, but its kept copy could not be removed"
+msgstr ""
+
+#: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
+#: src/cc-popup.c src/cc-window.c
+msgctxt "face"
+msgid "Event"
+msgstr "Eveniment"
+
+#: src/cc-conflicts.c
+msgid "Made here"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Now, from the server"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Now: deleted"
+msgstr ""
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Title"
+msgstr "T_itlu"
+
+#: src/cc-conflicts.c
+msgid "When"
+msgstr ""
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Repeats"
+msgstr "Se rep_etă"
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Place"
+msgstr "_Loc"
+
+#: src/cc-conflicts.c
+#, fuzzy
+msgid "Notes"
+msgstr "N_ote"
+
+#: src/cc-conflicts.c
+msgid "Keep the Server’s"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Keep It Deleted"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "Use Mine"
+msgstr ""
+
+#: src/cc-conflicts.c
+#, c-format
+msgid "Changes Replaced in “%s”"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid ""
+"These changes were made here while the server changed the same events. The "
+"server’s version is in the calendar now; choose which one stays."
+msgstr ""
+
+#: src/cc-conflicts.c
+#, fuzzy, c-format
+msgid "Could not read %s: %s"
+msgstr "Calendarele nu au putut fi accesate: %s"
+
 #: src/cc-dockapp.c
 msgid "Open Calendar"
 msgstr "Deschide calendarul"
@@ -325,22 +522,21 @@ msgid "Layout"
 msgstr "Aranjament"
 
 #: src/cc-dockapp.c
+msgid "Style"
+msgstr ""
+
+#: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "Ceas de 24 de ore"
 
 #: src/cc-dockapp.c
-msgid "Show seconds"
+#, fuzzy
+msgid "Blink seconds"
 msgstr "Afișează secundele"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
 msgstr "Discret (ascunde titlurile evenimentelor)"
-
-#: src/cc-dockapp.c src/cc-editor.c src/cc-face.c src/cc-popup.c
-#: src/cc-window.c
-msgctxt "face"
-msgid "Event"
-msgstr "Eveniment"
 
 #. TRANSLATORS: a date on the editor's buttons (strftime)
 #: src/cc-editor.c
@@ -365,8 +561,8 @@ msgid ""
 "The event repeats. The change can be only for this day, or for every "
 "repetition."
 msgstr ""
-"Evenimentul se repetă. Modificarea poate fi doar pentru această zi sau pentru"
-" toate repetările."
+"Evenimentul se repetă. Modificarea poate fi doar pentru această zi sau "
+"pentru toate repetările."
 
 #: src/cc-editor.c
 msgid "Change this event?"
@@ -477,30 +673,6 @@ msgid "_Ends"
 msgstr "Se _termină"
 
 #: src/cc-editor.c
-msgid "Does not repeat"
-msgstr "Nu se repetă"
-
-#: src/cc-editor.c
-msgid "Every day"
-msgstr "În fiecare zi"
-
-#: src/cc-editor.c
-msgid "Every week"
-msgstr "În fiecare săptămână"
-
-#: src/cc-editor.c
-msgid "Every weekday (Monday to Friday)"
-msgstr "În fiecare zi lucrătoare (de luni până vineri)"
-
-#: src/cc-editor.c
-msgid "Every month"
-msgstr "În fiecare lună"
-
-#: src/cc-editor.c
-msgid "Every year"
-msgstr "În fiecare an"
-
-#: src/cc-editor.c
 msgid "_Repeats"
 msgstr "Se rep_etă"
 
@@ -586,6 +758,42 @@ msgstr[0] "+%d eveniment"
 msgstr[1] "+%d evenimente"
 msgstr[2] "+%d de evenimente"
 
+#. TRANSLATORS: how many events there are today
+#: src/cc-face.c
+#, c-format
+msgctxt "face"
+msgid "Total: %d"
+msgstr ""
+
+#. TRANSLATORS: time to go in days, hours and minutes on the 56 px
+#. * face, eg. "28d 03h 17m": one letter per unit
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dd %02dh %02dm"
+msgstr "în %d h %02d"
+
+#. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dd %02dh"
+msgstr "în %d h %02d"
+
+#. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dh %02dm"
+msgstr "în %d h %02d"
+
+#. TRANSLATORS: time to go in minutes, eg. "17m"
+#: src/cc-face.c
+#, fuzzy, c-format
+msgctxt "countdown"
+msgid "%dm"
+msgstr "încă %d"
+
 #: src/cc-face.c
 msgctxt "face"
 msgid "NOW"
@@ -595,6 +803,70 @@ msgstr "ACUM"
 msgctxt "face"
 msgid "AGENDA"
 msgstr "AGENDĂ"
+
+#: src/cc-google.c
+msgid "This page does not belong to the sign-in under way."
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Too many returns from another sign-in; try again"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "The sign-in was canceled in the browser"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google refused the sign-in: %s"
+msgstr ""
+
+#: src/cc-google.c
+msgid "no code"
+msgstr ""
+
+#: src/cc-google.c
+msgid "Signed in. You can close this page and go back to the calendar."
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "The sign-in did not finish in %d minutes"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply does not name the account"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google no longer accepts this sign-in (%s); sign in again"
+msgstr ""
+
+#: src/cc-google.c
+#, fuzzy, c-format
+#| msgid "%s: the server answered %u %s"
+msgid "Google answered %u %s"
+msgstr "%s: serverul a răspuns %u %s"
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply holds no access token"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid ""
+"The sign-in did not allow access to the calendars; sign in again and allow it"
+msgstr ""
+
+#: src/cc-google.c
+#, c-format
+msgid "Google’s reply holds no refresh token"
+msgstr ""
 
 #: src/cc-popup.c
 #, c-format
@@ -633,9 +905,38 @@ msgstr "Mâine"
 msgid "No events"
 msgstr "Niciun eveniment"
 
+#: src/cc-popup.c
+#, fuzzy
+msgid "Close"
+msgstr "_Închide"
+
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
 msgstr "Eveniment _nou"
+
+#: src/cc-rule.c
+msgid "Does not repeat"
+msgstr "Nu se repetă"
+
+#: src/cc-rule.c
+msgid "Every day"
+msgstr "În fiecare zi"
+
+#: src/cc-rule.c
+msgid "Every week"
+msgstr "În fiecare săptămână"
+
+#: src/cc-rule.c
+msgid "Every weekday (Monday to Friday)"
+msgstr "În fiecare zi lucrătoare (de luni până vineri)"
+
+#: src/cc-rule.c
+msgid "Every month"
+msgstr "În fiecare lună"
+
+#: src/cc-rule.c
+msgid "Every year"
+msgstr "În fiecare an"
 
 #: src/cc-store.c
 #, c-format
@@ -705,6 +1006,11 @@ msgid "%s: no calendar of events there"
 msgstr "%s: acolo nu există niciun calendar de evenimente"
 
 #: src/cc-sync.c
+#, fuzzy, c-format
+msgid "Could not move %s to %s: %s\n"
+msgstr "Calendarele nu au putut fi accesate: %s"
+
+#: src/cc-sync.c
 #, c-format
 msgid "The address of “%s” is not in the keyring"
 msgstr "Adresa pentru „%s” nu este în inelul de chei"
@@ -735,8 +1041,24 @@ msgstr[2] "%u de evenimente de pe server nu au putut fi citite"
 
 #: src/cc-sync.c
 #, c-format
+msgid "This build cannot sign in to Google: it has no client ID"
+msgstr ""
+
+#: src/cc-sync.c
+#, c-format
+msgid "Google sign-in of %s"
+msgstr ""
+
+#: src/cc-sync.c
+#, c-format
 msgid "%s: %s; starting over\n"
 msgstr "%s: %s; se reia de la început\n"
+
+#: src/cc-sync.c
+#, fuzzy, c-format
+#| msgid "The password of %s is not in the keyring"
+msgid "The Google sign-in of %s is not in the keyring; sign in again"
+msgstr "Parola pentru %s nu este în inelul de chei"
 
 #: src/cc-sync.c
 #, c-format
@@ -774,6 +1096,10 @@ msgstr "Numele de utilizator al contului"
 #: src/cc-sync.c
 msgid "NAME"
 msgstr "NUME"
+
+#: src/cc-sync.c
+msgid "Sign in to a Google account in the browser and list its calendars"
+msgstr ""
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

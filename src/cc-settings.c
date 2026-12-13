@@ -64,6 +64,10 @@ cc_settings_load(CcSettings *s, const char *path, GError **error)
     if (layout)
         s->layout = cc_layout_from_name(layout);
     g_free(layout);
+    char *style = g_key_file_get_string(kf, GROUP, "Style", NULL);
+    if (style)
+        s->style = cc_style_from_name(style);
+    g_free(style);
     s->h24 = get_bool(kf, "Hours24", s->h24);
     s->seconds = get_bool(kf, "Seconds", s->seconds);
     s->discreet = get_bool(kf, "Discreet", s->discreet);
@@ -78,6 +82,7 @@ cc_settings_save(const CcSettings *s, const char *path, GError **error)
 {
     GKeyFile *kf = g_key_file_new();
     g_key_file_set_string(kf, GROUP, "Layout", cc_layout_name(s->layout));
+    g_key_file_set_string(kf, GROUP, "Style", cc_style_name(s->style));
     g_key_file_set_boolean(kf, GROUP, "Hours24", s->h24);
     g_key_file_set_boolean(kf, GROUP, "Seconds", s->seconds);
     g_key_file_set_boolean(kf, GROUP, "Discreet", s->discreet);
@@ -98,9 +103,10 @@ cc_settings_save(const CcSettings *s, const char *path, GError **error)
 char *
 cc_settings_to_wlmaker(const CcSettings *s)
 {
-    return g_strdup_printf("{\n  Discreet = %s;\n  Hours24 = %s;\n  Layout = %s;\n  Seconds = %s;\n}\n",
+    return g_strdup_printf("{\n  Discreet = %s;\n  Hours24 = %s;\n  Layout = %s;\n  Seconds = %s;\n"
+                           "  Style = %s;\n}\n",
                            s->discreet ? "Yes" : "No", s->h24 ? "Yes" : "No", cc_layout_name(s->layout),
-                           s->seconds ? "Yes" : "No");
+                           s->seconds ? "Yes" : "No", cc_style_name(s->style));
 }
 
 gboolean
@@ -116,6 +122,8 @@ cc_settings_from_wlmaker(CcSettings *s, const char *text)
         gboolean yes = !g_ascii_strcasecmp(value, "yes") || !g_ascii_strcasecmp(value, "true");
         if (g_str_equal(key, "Layout"))
             s->layout = cc_layout_from_name(value);
+        else if (g_str_equal(key, "Style"))
+            s->style = cc_style_from_name(value);
         else if (g_str_equal(key, "Hours24"))
             s->h24 = yes;
         else if (g_str_equal(key, "Seconds"))

@@ -2,7 +2,8 @@
 /*
  * big-wm-calendar-sync: downloads the subscribed calendars again and keeps
  * the CalDAV ones (RFC 4791) in sync both ways; with --discover, lists the
- * calendars of a CalDAV account. The dock-app starts it on the calendars'
+ * calendars of a CalDAV account, and with --google, signs in to a Google
+ * account and lists its calendars. The dock-app starts it on the calendars'
  * refresh interval and the calendar after a change; one runs at a time.
  *
  * A CalDAV calendar is one local .ics file. Its state file records each
@@ -33,6 +34,7 @@
 
 #include "cc-calendars.h"
 #include "cc-dav.h"
+#include "cc-google.h"
 #include "cc-secret.h"
 #include "cc-settings.h"
 #include "cc-store.h"
@@ -53,6 +55,7 @@ typedef struct {
     SoupSession *session;
     char *server; /* where the credentials may go: "scheme://host[:port]" */
     char *user, *password;
+    char *bearer, *bearer_user; /* "Bearer <access token>" of a Google account */
     const char *shown; /* names the server in messages when the address is secret */
     gboolean plain_refused; /* the password was asked for over plain http */
 } Http;
@@ -78,23 +81,37 @@ loopback(const char *host)
     return g_ascii_strcasecmp(host, "localhost") == 0 || g_str_equal(host, "127.0.0.1") || g_str_equal(host, "::1");
 }
 
-/* The password goes only to the account's server, never to a proxy, and in
- * clear text only to this machine. */
+/* Where a password may go in clear text: nowhere but this machine. */
+static gboolean
+private_channel(GUri *u)
+{
+    return g_str_equal(g_uri_get_scheme(u), "https") || loopback(g_uri_get_host(u));
+}
+
+/* The account's credentials go to its server only, and in clear text only
+ * to this machine; *ours: the request is for its server. */
+static gboolean
+credentials_go(const Http *h, SoupMessage *msg, gboolean *ours)
+{
+    GUri *u = soup_message_get_uri(msg);
+    char *uri = g_uri_to_string(u), *server = cc_secret_server(uri);
+    *ours = g_strcmp0(server, h->server) == 0;
+    g_free(server);
+    g_free(uri);
+    return *ours && private_channel(u);
+}
+
+/* The password, never for a proxy. */
 static gboolean
 on_authenticate(SoupMessage *msg, SoupAuth *auth, gboolean retrying, gpointer data)
 {
     Http *h = data;
     if (retrying || !h->user || !h->password || soup_auth_is_for_proxy(auth))
         return FALSE;
-    GUri *u = soup_message_get_uri(msg);
-    char *uri = g_uri_to_string(u), *server = cc_secret_server(uri);
-    gboolean ours = g_strcmp0(server, h->server) == 0;
-    gboolean ok = ours && (g_str_equal(g_uri_get_scheme(u), "https") || loopback(g_uri_get_host(u)));
+    gboolean ours, ok = credentials_go(h, msg, &ours);
     h->plain_refused = h->plain_refused || (ours && !ok);
     if (ok)
         soup_auth_authenticate(auth, h->user, h->password);
-    g_free(server);
-    g_free(uri);
     return ok;
 }
 
@@ -182,6 +199,9 @@ request(Http *h, const char *method, const char *url, const char *depth, const c
             soup_message_headers_replace(head, "If-Match", if_match);
         if (if_none_match)
             soup_message_headers_replace(head, "If-None-Match", if_none_match);
+        gboolean ours;
+        if (h->bearer && credentials_go(h, msg, &ours))
+            soup_message_headers_replace(head, "Authorization", h->bearer);
         Body b = { type, body ? g_bytes_new_static(body, strlen(body)) : NULL };
         if (b.body) {
             soup_message_set_request_body_from_bytes(msg, type, b.body);
@@ -228,6 +248,9 @@ status_error(const Http *h, const Reply *r, GError **error)
     if (r->status == 401 && h->plain_refused)
         g_set_error(error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED,
                     _("%s: the password goes to another computer only over https"), shown(h, r->url));
+    else if (r->status == 401 || r->status == 403)
+        g_set_error(error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("%s: the server answered %u %s"),
+                    shown(h, r->url), r->status, soup_status_get_phrase(r->status));
     else
         g_set_error(error, G_IO_ERROR, G_IO_ERROR_FAILED, _("%s: the server answered %u %s"), shown(h, r->url),
                     r->status, soup_status_get_phrase(r->status));
@@ -297,8 +320,8 @@ same_collection(const char *a, const char *b)
     "<c:supported-calendar-component-set/>"
 
 /* One line per calendar: address, name, color. The password is stored for
- * the typed server and goes only there, so a calendar the server places on
- * another one is left out. */
+ * the server holding the calendar home and goes only there, so a calendar
+ * the home places on another server is left out. */
 static gboolean
 print_calendar(const char *origin, const char *base, const CcDavResponse *r)
 {
@@ -324,41 +347,106 @@ print_calendar(const char *origin, const char *base, const CcDavResponse *r)
 }
 
 static gboolean
+dav_entry(const CcDavResponse *r)
+{
+    return r && (r->calendar || cc_dav_prop(r, "current-user-principal") || cc_dav_prop(r, "calendar-home-set"));
+}
+
+/* The server answered with another status or another document: another
+ * address may have the entry. A refused password (G_IO_ERROR_PERMISSION_DENIED)
+ * or an unreachable server ends the search. */
+static gboolean
+not_there(const GError *error)
+{
+    return g_error_matches(error, G_IO_ERROR, G_IO_ERROR_FAILED) || error->domain == G_MARKUP_ERROR;
+}
+
+/* Where an account's calendars start: the typed address, the server's
+ * well-known one (RFC 6764), or Nextcloud's and ownCloud's under the typed
+ * address, for an install in a subdirectory whose server root does not
+ * redirect the well-known one. NULL without an error: none is there. */
+static GPtrArray *
+find_entry(Http *h, const char *start, const char *xml, char **at, GError **error)
+{
+    char *server = cc_secret_server(start);
+    if (!server) {
+        g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("%s: not a web address"), start);
+        return NULL;
+    }
+    char *slashed = g_str_has_suffix(start, "/") ? g_strdup(start) : g_strconcat(start, "/", NULL);
+    char *known = g_strconcat(server, "/.well-known/caldav", NULL), *nextcloud = resolve(slashed, "remote.php/dav/");
+    const char *tries[] = { start, known, nextcloud };
+    GPtrArray *found = NULL;
+    for (guint i = 0; i < G_N_ELEMENTS(tries) && tries[i]; i++) {
+        GError *e = NULL;
+        found = dav(h, "PROPFIND", tries[i], "0", xml, at, &e);
+        if (found && found->len && dav_entry(found->pdata[0]))
+            break;
+        if (!found && !not_there(e)) {
+            g_propagate_error(error, e);
+            break;
+        }
+        g_clear_error(&e);
+        g_clear_pointer(&found, g_ptr_array_unref);
+        g_clear_pointer(at, g_free);
+    }
+    g_free(nextcloud);
+    g_free(known);
+    g_free(slashed);
+    g_free(server);
+    return found;
+}
+
+/* iCloud keeps an account's calendars on another server than the one typed
+ * (pNN-caldav.icloud.com). The password follows them there when the typed
+ * server itself names that home in a private reply; on_authenticate still
+ * keeps it off plain http. */
+static gboolean
+trusted_home(const char *origin, const char *named_by)
+{
+    GUri *from = named_by ? g_uri_parse(named_by, G_URI_FLAGS_ENCODED, NULL) : NULL;
+    char *by = named_by ? cc_secret_server(named_by) : NULL;
+    gboolean ok = from && g_strcmp0(by, origin) == 0 && private_channel(from);
+    g_free(by);
+    if (from)
+        g_uri_unref(from);
+    return ok;
+}
+
+static gboolean
 discover(Http *h, const char *start, GError **error)
 {
     char *xml = propfind(DISCOVERY_PROPS), *at = NULL;
-    GPtrArray *found = dav(h, "PROPFIND", start, "0", xml, &at, NULL);
+    GPtrArray *found = find_entry(h, start, xml, &at, error);
     const CcDavResponse *top = found && found->len ? found->pdata[0] : NULL;
-    if (!top || (!top->calendar && !cc_dav_prop(top, "current-user-principal") &&
-                 !cc_dav_prop(top, "calendar-home-set"))) {
-        char *server = cc_secret_server(start), *known = g_strconcat(server ? server : "", "/.well-known/caldav", NULL);
-        g_clear_pointer(&found, g_ptr_array_unref);
-        g_clear_pointer(&at, g_free);
-        found = server ? dav(h, "PROPFIND", known, "0", xml, &at, error) : NULL;
-        if (!server)
-            g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("%s: not a web address"), start);
-        g_free(known);
-        g_free(server);
-        top = found && found->len ? found->pdata[0] : NULL;
-    }
     gboolean any = FALSE;
     char *origin = cc_secret_server(start);
     if (top && top->calendar) {
         any = top->events && print_calendar(origin, at, top);
     } else if (top) {
-        char *home = NULL;
+        char *home = NULL, *named_by = NULL;
         if (cc_dav_prop(top, "calendar-home-set")) {
             home = resolve(at, cc_dav_prop(top, "calendar-home-set"));
+            named_by = g_strdup(at);
         } else if (cc_dav_prop(top, "current-user-principal")) {
             char *principal = resolve(at, cc_dav_prop(top, "current-user-principal")), *pat = NULL;
             GPtrArray *p = principal ? dav(h, "PROPFIND", principal, "0", xml, &pat, error) : NULL;
-            if (p && p->len && cc_dav_prop(p->pdata[0], "calendar-home-set"))
+            if (p && p->len && cc_dav_prop(p->pdata[0], "calendar-home-set")) {
                 home = resolve(pat, cc_dav_prop(p->pdata[0], "calendar-home-set"));
+                named_by = g_steal_pointer(&pat);
+            }
             if (p)
                 g_ptr_array_unref(p);
             g_free(pat);
             g_free(principal);
         }
+        if (home && trusted_home(origin, named_by)) {
+            g_free(h->server);
+            h->server = cc_secret_server(home);
+            g_free(origin);
+            origin = cc_secret_server(home);
+        }
+        g_free(named_by);
         char *hat = NULL;
         GPtrArray *cals = home ? dav(h, "PROPFIND", home, "1", xml, &hat, error) : NULL;
         for (guint i = 0; cals && i < cals->len; i++) {
@@ -485,6 +573,37 @@ static char *
 state_dir(void)
 {
     return g_build_filename(g_get_user_state_dir(), "big-wm-clock-calendar", NULL);
+}
+
+/* 0.1 kept a calendar's replaced changes as conflicts/<id>-<stamp>.ics;
+ * they move into the calendar's own directory, where the review finds them.
+ * Call with the run's lock. */
+static void
+move_old_conflicts(GPtrArray *calendars)
+{
+    static const char tail[] = "-YYYYmmdd-HHMMSS.ics";
+    char *top = g_build_filename(g_get_user_state_dir(), "big-wm-clock-calendar", "conflicts", NULL);
+    GDir *d = g_dir_open(top, 0, NULL);
+    for (const char *name; d && (name = g_dir_read_name(d));) {
+        const size_t n = strlen(name), stamp_at = n - (sizeof tail - 2);
+        if (n < sizeof tail || !g_str_has_suffix(name, ".ics") || name[stamp_at - 1] != '-' ||
+            name[stamp_at + 8] != '-')
+            continue;
+        char *id = g_strndup(name, stamp_at - 1);
+        if (cc_calendars_find(calendars, id)) {
+            char *dir = cc_calendars_conflicts_dir(id);
+            char *from = g_build_filename(top, name, NULL), *to = g_build_filename(dir, name + stamp_at, NULL);
+            if (g_mkdir_with_parents(dir, 0700) != 0 || g_rename(from, to) != 0)
+                g_printerr(_("Could not move %s to %s: %s\n"), from, to, g_strerror(errno));
+            g_free(to);
+            g_free(from);
+            g_free(dir);
+        }
+        g_free(id);
+    }
+    if (d)
+        g_dir_close(d);
+    g_free(top);
 }
 
 typedef struct {
@@ -910,19 +1029,23 @@ merge(CcStore *store, const CcCalendar *c, const char *base, GHashTable *server,
     gboolean ok = TRUE;
     if (lost->len) {
         GDateTime *now = g_date_time_new_now_local();
-        char *dir = state_dir(), *stamp = g_date_time_format(now, "%Y%m%d-%H%M%S");
+        char *dir = cc_calendars_conflicts_dir(c->id), *stamp = g_date_time_format(now, "%Y%m%d-%H%M%S");
         g_date_time_unref(now);
-        char *name = g_strdup_printf("%s-%s.ics", c->id, stamp), *doc = document(lost, zones);
+        g_mkdir_with_parents(dir, 0700);
         g_free(*conflicts);
-        *conflicts = g_build_filename(dir, "conflicts", name, NULL);
-        char *cdir = g_path_get_dirname(*conflicts);
-        g_mkdir_with_parents(cdir, 0700);
+        *conflicts = NULL;
+        /* a second pass of the same run can find more in the same second */
+        for (int n = 1; !*conflicts || g_file_test(*conflicts, G_FILE_TEST_EXISTS); n++) {
+            char *name = n == 1 ? g_strconcat(stamp, ".ics", NULL) : g_strdup_printf("%s-%d.ics", stamp, n);
+            g_free(*conflicts);
+            *conflicts = g_build_filename(dir, name, NULL);
+            g_free(name);
+        }
+        char *doc = document(lost, zones);
         /* the only copy of those changes */
         ok = g_file_set_contents_full(*conflicts, doc, -1, G_FILE_SET_CONTENTS_CONSISTENT | G_FILE_SET_CONTENTS_DURABLE,
                                       0600, error);
-        g_free(cdir);
         g_free(doc);
-        g_free(name);
         g_free(stamp);
         g_free(dir);
     }
@@ -1085,6 +1208,115 @@ sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, char 
     return ok;
 }
 
+/* ---- Google ---------------------------------------------------------------- */
+
+static gboolean
+google_server(const char *url)
+{
+    char *server = url ? cc_secret_server(url) : NULL;
+    gboolean yes = g_strcmp0(server, cc_google_caldav()) == 0;
+    g_free(server);
+    return yes;
+}
+
+static void
+forget_bearer(Http *h)
+{
+    if (h->bearer)
+        explicit_bzero(h->bearer, strlen(h->bearer));
+    g_clear_pointer(&h->bearer, g_free);
+    g_clear_pointer(&h->bearer_user, g_free);
+}
+
+static gboolean
+google_built_in(GError **error)
+{
+    if (*cc_google_client_id())
+        return TRUE;
+    g_set_error(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, _("This build cannot sign in to Google: it has no client ID"));
+    return FALSE;
+}
+
+/* A token request (its form wiped after). The account's credentials stay
+ * off the token endpoint. */
+static gboolean
+google_tokens(Http *h, char *form, gboolean sign_in, CcGoogleTokens *tokens, GError **error)
+{
+    *tokens = (CcGoogleTokens){ 0 };
+    if (!google_built_in(error)) {
+        cc_google_wipe(form);
+        return FALSE;
+    }
+    Http plain = { .session = h->session };
+    Reply r;
+    gboolean ok = request(&plain, "POST", cc_google_token_url(), NULL, "application/x-www-form-urlencoded", form, NULL,
+                          NULL, &r, error);
+    cc_google_wipe(form);
+    if (ok) {
+        ok = cc_google_tokens_read(r.status, r.body, sign_in, tokens, error);
+        gsize n;
+        guint8 *reply = g_bytes_unref_to_data(g_steal_pointer(&r.body), &n);
+        explicit_bzero(reply, n);
+        g_free(reply);
+        reply_clear(&r);
+    }
+    return ok;
+}
+
+/* The account's refresh token (h->password) for an access token, which
+ * goes to its server as a bearer; the refresh token never does. */
+static gboolean
+google_access(Http *h, const char *user, GError **error)
+{
+    CcGoogleTokens t;
+    gboolean ok = google_tokens(h, cc_google_refresh_form(h->password), FALSE, &t, error);
+    g_clear_pointer(&h->password, secret_password_free);
+    if (ok) {
+        h->bearer = g_strconcat("Bearer ", t.access, NULL);
+        h->bearer_user = g_strdup(user);
+    }
+    cc_google_tokens_clear(&t);
+    return ok;
+}
+
+/* The address of the consent page on the first line, once the listener for
+ * the browser's return is up; after the sign-in, the account (its keyring
+ * item's server and user), then its calendars, as --discover lists them. The
+ * refresh token goes to the keyring. */
+static gboolean
+google_sign_in(Http *h, GError **error)
+{
+    if (!google_built_in(error))
+        return FALSE;
+    CcGoogleSignIn *s = cc_google_sign_in_new(error);
+    if (!s)
+        return FALSE;
+    printf("%s\n", cc_google_sign_in_url(s));
+    fflush(stdout);
+    char *form = cc_google_sign_in_wait(s, error);
+    cc_google_sign_in_free(s);
+    CcGoogleTokens t = { 0 };
+    gboolean ok = form && google_tokens(h, form, TRUE, &t, error);
+    if (ok) {
+        h->server = g_strdup(cc_google_caldav());
+        /* named before it is stored: a caller that stops this run forgets it */
+        printf("%s\t%s\n", h->server, t.email);
+        fflush(stdout);
+        char *label = g_strdup_printf(_("Google sign-in of %s"), t.email);
+        ok = secret_password_store_sync(cc_secret_schema(), SECRET_COLLECTION_DEFAULT, label, t.refresh, NULL, error,
+                                        "kind", CC_SECRET_CALDAV, "server", h->server, "user", t.email, NULL);
+        g_free(label);
+    }
+    if (ok) {
+        h->bearer = g_strconcat("Bearer ", t.access, NULL);
+        char *principal = cc_google_principal(t.email);
+        ok = discover(h, principal, error);
+        g_free(principal);
+    }
+    cc_google_tokens_clear(&t);
+    return ok;
+}
+
 /* ---- the program ----------------------------------------------------------- */
 
 static gboolean
@@ -1106,16 +1338,27 @@ sync_calendar(Http *h, CcStore *store, const CcCalendar *c)
     soup_auth_manager_clear_cached_credentials(
         SOUP_AUTH_MANAGER(soup_session_get_feature(h->session, SOUP_TYPE_AUTH_MANAGER)));
     h->shown = c->kind == CC_KIND_SUBSCRIPTION ? c->url : NULL;
+    gboolean google = c->kind == CC_KIND_CALDAV && google_server(c->url);
+    /* an access token serves the account's other calendars of this run */
+    if (!google || g_strcmp0(h->bearer_user, c->user) != 0)
+        forget_bearer(h);
     gboolean ok = TRUE;
     char *conflicts = NULL;
     if (c->kind == CC_KIND_CALDAV && c->user && *c->user) {
         h->server = cc_secret_server(c->url);
         h->user = g_strdup(c->user);
+    }
+    if (h->user && !h->bearer) {
         h->password = secret_password_lookup_sync(cc_secret_schema(), NULL, &e, "kind", CC_SECRET_CALDAV, "server",
                                                   h->server ? h->server : "", "user", c->user, NULL);
-        if (!h->password && !e)
+        if (!h->password && !e && google)
+            g_set_error(&e, G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
+                        _("The Google sign-in of %s is not in the keyring; sign in again"), c->user);
+        else if (!h->password && !e)
             g_set_error(&e, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("The password of %s is not in the keyring"), c->user);
         ok = h->password != NULL;
+        if (ok && google)
+            ok = google_access(h, c->user, &e);
     }
     if (ok && !(c->url && *c->url) && c->kind == CC_KIND_CALDAV) {
         g_set_error(&e, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("“%s” has no address"), c->name);
@@ -1142,7 +1385,6 @@ sync_calendar(Http *h, CcStore *store, const CcCalendar *c)
     }
     if (conflicts) {
         g_printerr(_("%s: changes made here and on the server; yours are kept in %s\n"), c->name, conflicts);
-        g_key_file_set_string(state, "Calendar", "Conflicts", conflicts);
         g_free(conflicts);
     }
     int lock = cc_store_lock(store, &e);
@@ -1198,14 +1440,17 @@ main(int argc, char **argv)
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
     textdomain(GETTEXT_PACKAGE);
+    g_set_application_name(_("Calendar")); /* the title of the sign-in's page in the browser */
     char *discover_url = NULL, *user = NULL;
-    gboolean only_due = FALSE;
+    gboolean only_due = FALSE, google = FALSE;
     const GOptionEntry options[] = {
         { "due", 0, 0, G_OPTION_ARG_NONE, &only_due, N_("Only the calendars whose refresh interval has passed"),
           NULL },
         { "discover", 0, 0, G_OPTION_ARG_STRING, &discover_url,
           N_("List the calendars of a CalDAV account (password on standard input)"), N_("ADDRESS") },
         { "user", 0, 0, G_OPTION_ARG_STRING, &user, N_("The account's user name"), N_("NAME") },
+        { "google", 0, 0, G_OPTION_ARG_NONE, &google,
+          N_("Sign in to a Google account in the browser and list its calendars"), NULL },
         { NULL },
     };
     GOptionContext *ctx = g_option_context_new(N_("[CALENDAR…]"));
@@ -1223,7 +1468,13 @@ main(int argc, char **argv)
     soup_session_set_timeout(h.session, 30);
     soup_session_set_user_agent(h.session, "big-wm-calendar/" CC_VERSION);
     int status = 0;
-    if (discover_url) {
+    if (google) {
+        if (!google_sign_in(&h, &e)) {
+            g_printerr("%s\n", e->message);
+            g_clear_error(&e);
+            status = 1;
+        }
+    } else if (discover_url) {
         if (user && *user) {
             GString *pw = g_string_new(NULL);
             int ch;
@@ -1252,6 +1503,8 @@ main(int argc, char **argv)
             g_clear_error(&e);
             status = 1;
         }
+        if (calendars)
+            move_old_conflicts(calendars);
         CcStore *store = cc_store_new(dir);
         for (guint i = 0; calendars && i < calendars->len; i++) {
             CcCalendar *c = calendars->pdata[i];
@@ -1273,6 +1526,7 @@ main(int argc, char **argv)
     if (h.password)
         explicit_bzero(h.password, strlen(h.password));
     g_free(h.password);
+    forget_bearer(&h);
     g_object_unref(h.session);
     g_free(discover_url);
     g_free(user);

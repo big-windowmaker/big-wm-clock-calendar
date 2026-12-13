@@ -76,12 +76,20 @@ cc_app_dot(CcApp *app, const char *calendar)
     return g_strdup_printf("<span foreground=\"%s\">●</span>", c ? c->color : "#888888");
 }
 
+GtkWidget *
+cc_app_message_new(GtkWindow *parent, GtkMessageType type, GtkButtonsType buttons, const char *text)
+{
+    GtkWidget *d = gtk_message_dialog_new(parent, GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT, type, buttons,
+                                          "%s", text);
+    gtk_window_set_title(GTK_WINDOW(d), g_get_application_name());
+    return d;
+}
+
 void
 cc_app_error(GtkWidget *parent, const char *what, const GError *error)
 {
-    GtkWidget *d = gtk_message_dialog_new(parent ? GTK_WINDOW(gtk_widget_get_toplevel(parent)) : NULL,
-                                          GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT, GTK_MESSAGE_ERROR,
-                                          GTK_BUTTONS_CLOSE, "%s", what);
+    GtkWidget *d = cc_app_message_new(parent ? GTK_WINDOW(gtk_widget_get_toplevel(parent)) : NULL,
+                                      GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE, what);
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s", error ? error->message : "");
     gtk_dialog_run(GTK_DIALOG(d));
     gtk_widget_destroy(d);
@@ -237,6 +245,12 @@ static const char *const layout_titles[CC_LAYOUT_COUNT] = {
     [CC_LAYOUT_FULL] = N_("Complete"),
 };
 
+static const char *const style_titles[CC_STYLE_COUNT] = {
+    [CC_STYLE_CYAN] = N_("Cyan LCD"),
+    [CC_STYLE_RED] = N_("Red LED"),
+    [CC_STYLE_MONO] = N_("Monochrome"),
+};
+
 static void
 save_settings_or_warn(CcApp *app)
 {
@@ -252,7 +266,16 @@ on_menu_layout(GtkCheckMenuItem *item, CcApp *app)
 {
     if (!gtk_check_menu_item_get_active(item))
         return;
-    app->settings.layout = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(item), "layout"));
+    app->settings.layout = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(item), "choice"));
+    save_settings_or_warn(app);
+}
+
+static void
+on_menu_style(GtkCheckMenuItem *item, CcApp *app)
+{
+    if (!gtk_check_menu_item_get_active(item))
+        return;
+    app->settings.style = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(item), "choice"));
     save_settings_or_warn(app);
 }
 
@@ -333,6 +356,26 @@ item(GtkWidget *menu, const char *label, GCallback cb, CcApp *app)
     return i;
 }
 
+/* A submenu of radio items, one per title, the current one active. */
+static void
+choice_menu(GtkWidget *menu, const char *label, const char *const *titles, int count, int current, GCallback cb,
+            CcApp *app)
+{
+    GtkWidget *li = gtk_menu_item_new_with_mnemonic(label);
+    GtkWidget *sub = gtk_menu_new();
+    gtk_menu_item_set_submenu(GTK_MENU_ITEM(li), sub);
+    gtk_menu_shell_append(GTK_MENU_SHELL(menu), li);
+    GSList *group = NULL;
+    for (int i = 0; i < count; i++) {
+        GtkWidget *r = gtk_radio_menu_item_new_with_label(group, _(titles[i]));
+        group = gtk_radio_menu_item_get_group(GTK_RADIO_MENU_ITEM(r));
+        g_object_set_data(G_OBJECT(r), "choice", GINT_TO_POINTER(i));
+        gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(r), current == i);
+        g_signal_connect(r, "toggled", cb, app);
+        gtk_menu_shell_append(GTK_MENU_SHELL(sub), r);
+    }
+}
+
 static void
 show_menu(CcApp *app, int x, int y, guint32 time, guint32 icon)
 {
@@ -354,21 +397,11 @@ show_menu(CcApp *app, int x, int y, guint32 time, guint32 icon)
     item(m, _("_New Event…"), G_CALLBACK(on_menu_new), app);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
 
-    GtkWidget *li = gtk_menu_item_new_with_mnemonic(_("_Layout"));
-    GtkWidget *sub = gtk_menu_new();
-    gtk_menu_item_set_submenu(GTK_MENU_ITEM(li), sub);
-    gtk_menu_shell_append(GTK_MENU_SHELL(m), li);
-    GSList *group = NULL;
-    for (int l = 0; l < CC_LAYOUT_COUNT; l++) {
-        GtkWidget *r = gtk_radio_menu_item_new_with_label(group, _(layout_titles[l]));
-        group = gtk_radio_menu_item_get_group(GTK_RADIO_MENU_ITEM(r));
-        g_object_set_data(G_OBJECT(r), "layout", GINT_TO_POINTER(l));
-        gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(r), (int)app->settings.layout == l);
-        g_signal_connect(r, "toggled", G_CALLBACK(on_menu_layout), app);
-        gtk_menu_shell_append(GTK_MENU_SHELL(sub), r);
-    }
+    choice_menu(m, _("_Layout"), layout_titles, CC_LAYOUT_COUNT, app->settings.layout, G_CALLBACK(on_menu_layout),
+                app);
+    choice_menu(m, _("S_tyle"), style_titles, CC_STYLE_COUNT, app->settings.style, G_CALLBACK(on_menu_style), app);
     check_item(m, _("_24-hour clock"), &app->settings.h24, app);
-    check_item(m, _("Show _seconds"), &app->settings.seconds, app);
+    check_item(m, _("Blin_k seconds"), &app->settings.seconds, app);
     check_item(m, _("_Discreet (hide event titles)"), &app->settings.discreet, app);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
     GtkWidget *wm = item(m, _("_Window Maker Options…"), G_CALLBACK(on_menu_wm_options), app);

@@ -30,12 +30,15 @@ char *cc_calendars_path(void);
 CcCalendar *cc_calendars_find(GPtrArray *calendars, const char *id);
 /* A new id for a calendar named name: lower-case ASCII, unique in the list. */
 char *cc_calendars_new_id(GPtrArray *calendars, const char *name);
-/* Appends a new visible local calendar named name, with a new id and the
- * next color of the palette. */
+/* Adds a new visible local calendar named name, with a new id and the next
+ * color of the palette, in the list's name order. */
 CcCalendar *cc_calendars_add(GPtrArray *calendars, const char *name);
 /* What big-wm-calendar-sync last did for a calendar: [Calendar] Synced (Unix
- * time), Error, Conflicts (the file keeping changes the server overrode). */
+ * time), Error. */
 char *cc_calendars_sync_state(const char *id);
+/* Changes made here that the server's version replaced: one .ics file per
+ * sync that found some, named after its time. */
+char *cc_calendars_conflicts_dir(const char *id);
 void cc_calendar_free(CcCalendar *calendar);
 /* "#rrggbb": the only color form written to the file and into markup. */
 gboolean cc_color_valid(const char *color);

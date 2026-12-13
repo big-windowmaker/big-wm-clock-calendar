@@ -6,12 +6,17 @@ The server keeps the part of RFC 4791 the sync uses: PROPFIND (discovery and
 the collection's ETags), REPORT calendar-multiget, GET, and PUT and DELETE
 with If-Match and If-None-Match. Changes "on the server" are made through it
 the way another client would. The keyring tests run gnome-keyring in a
-private D-Bus session; the others run with no session bus at all.
+private D-Bus session; the others run with no session bus at all. The Google
+tests run a build of the sync that takes Google's addresses from the
+environment: this server stands in for the consent page's return, the token
+endpoint and the CalDAV server.
 """
 
 import http.server
+import json
 import os
 import re
+import select
 import shutil
 import subprocess
 import sys
@@ -19,17 +24,22 @@ import tempfile
 import threading
 import time
 import unittest
-from base64 import b64encode
-from hashlib import sha1
+import urllib.error
+import urllib.parse
+import urllib.request
+from base64 import b64encode, urlsafe_b64encode
+from hashlib import sha1, sha256
 from html import escape, unescape
 from pathlib import Path
 
 SYNC = sys.argv.pop(1)
+SYNC_GOOGLE = sys.argv.pop(1)
 
 HOME = "/dav/home/"
 CAL = HOME + "cal/"
 OLD = HOME + "old/"  # where the calendar was: redirected to CAL
 TASKS = HOME + "tasks/"
+NEXTCLOUD = "/cloud/remote.php/dav/"
 
 
 def event(uid, summary, start="20261215T100000Z"):
@@ -57,13 +67,19 @@ def summaries(text):
 
 
 class Server(http.server.ThreadingHTTPServer):
-    def __init__(self):
-        super().__init__(("127.0.0.1", 0), Handler)
+    def __init__(self, host="127.0.0.1"):
+        super().__init__((host, 0), Handler)
         self.items = {}  # path → (etag, text)
         self.feed = None  # (etag, text) at /feed.ics
         self.log = []  # (method, path)
+        self.asked = []  # path of every request, answered or refused
         self.auth = None  # "user:password"
-        self.base = f"http://127.0.0.1:{self.server_address[1]}"
+        self.bearer = None  # the access token every CalDAV request must carry
+        self.authorizations = []  # Authorization of every CalDAV request, or None
+        self.tokens = []  # the token endpoint's requests, as forms
+        self.token = None  # form → (status, reply) of the token endpoint
+        self.hold = None  # an Event every PROPFIND waits for
+        self.base = f"http://{host}:{self.server_address[1]}"
         self.untagged = False  # PUT answered without an ETag (RFC 4791 5.3.4)
         self.foreign = []  # hrefs the collection lists outside itself
         self.calendar_href = CAL  # the calendar as the home lists it
@@ -72,6 +88,9 @@ class Server(http.server.ThreadingHTTPServer):
         self.on_report = None  # called before a REPORT is answered
         self.on_feed = None  # called before the feed is answered
         self.moved_to = ""  # server OLD is redirected to
+        self.home_at = ""  # server the principal places the home on
+        self.well_known = True  # False: only Nextcloud's address under /cloud answers
+        self.well_known_to = ""  # server the well-known address is redirected to
 
     def put(self, path, text):
         self.items[path] = (f'"{sha1(text.encode()).hexdigest()[:12]}"', text)
@@ -131,7 +150,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return True
 
     def allowed(self):
+        self.server.asked.append(self.path)
+        self.server.authorizations.append(self.headers.get("Authorization"))
         if self.moved():
+            return False
+        bearer = self.server.bearer
+        if bearer and self.headers.get("Authorization") != "Bearer " + bearer:
+            # a client holding a password would answer this with it
+            self.body()
+            self.send(401, headers=[("WWW-Authenticate", 'Basic realm="test"')])
             return False
         auth = self.server.auth
         if (
@@ -146,17 +173,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return True
 
     def do_PROPFIND(self):
+        if self.server.hold:
+            self.server.hold.wait(30)
         if not self.allowed():
             return
         self.body()
         depth = self.headers.get("Depth", "0")
-        if self.path == "/.well-known/caldav":
-            self.send(301, headers=[("Location", "/dav/")])
-        elif self.path == "/dav/":
+        if self.path == "/.well-known/caldav" and self.server.well_known:
+            self.send(301, headers=[("Location", self.server.well_known_to + "/dav/")])
+        elif self.path == "/dav/" and self.server.well_known or self.path == NEXTCLOUD:
             principal = "<d:current-user-principal><d:href>/dav/principal/</d:href></d:current-user-principal>"
             self.send(207, multistatus(response(self.path, principal)))
-        elif self.path == "/dav/principal/":
-            home = f"<c:calendar-home-set><d:href>{HOME}</d:href></c:calendar-home-set>"
+        elif self.path == "/dav/principal/" or re.fullmatch(
+            r"/caldav/v2/[^/]+/user", self.path
+        ):
+            home = f"<c:calendar-home-set><d:href>{self.server.home_at}{HOME}</d:href></c:calendar-home-set>"
             self.send(207, multistatus(response(self.path, home)))
         elif self.path == HOME:
             body = response(HOME, "<d:resourcetype><d:collection/></d:resourcetype>")
@@ -238,6 +269,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         )
         self.send(204 if have else 201, headers=etag)
 
+    def do_POST(self):
+        form = dict(urllib.parse.parse_qsl(self.body()))
+        if self.path != "/token" or not self.server.token:
+            self.send(404)
+            return
+        self.server.tokens.append(form)
+        status, reply = self.server.token(form)
+        self.send(status, json.dumps(reply), [("Content-Type", "application/json")])
+
     def do_DELETE(self):
         if not self.allowed():
             return
@@ -271,10 +311,19 @@ class Base(unittest.TestCase):
         )
         self.calendars = self.dir / "data" / "big-wm-clock-calendar" / "calendars"
         self.local = self.calendars / "work.ics"
-        self.conflicts = self.dir / "state" / "big-wm-clock-calendar" / "conflicts"
+        self.conflicts = (
+            self.dir / "state" / "big-wm-clock-calendar" / "conflicts" / "work"
+        )
         self.state = self.dir / "state" / "big-wm-clock-calendar" / "sync" / "work.ini"
         (self.dir / "config" / "big-wm").mkdir(parents=True)
         (self.dir / "run").mkdir(mode=0o700)
+
+    def other_server(self, host="127.0.0.1"):
+        other = Server(host)
+        threading.Thread(target=other.serve_forever, daemon=True).start()
+        self.addCleanup(other.server_close)
+        self.addCleanup(other.shutdown)
+        return other
 
     def configure(self, text):
         (self.dir / "config" / "big-wm" / "calendars.conf").write_text(
@@ -286,10 +335,12 @@ class Base(unittest.TestCase):
             f"[Calendar work]\nName=Work\nKind=caldav\nUrl={self.server.base}{CAL}\nUser={user}\n"
         )
 
-    def sync(self, *args, stdin=None, ok=True):
+    def sync(self, *args, stdin=None, ok=True, program=SYNC):
         self.server.log.clear()
+        self.server.asked.clear()
+        self.server.authorizations.clear()
         p = subprocess.run(
-            [SYNC, *args],
+            [program, *args],
             env=self.env,
             input=stdin,
             capture_output=True,
@@ -320,6 +371,20 @@ class Base(unittest.TestCase):
 
 
 class SyncTest(Base):
+    def test_old_conflicts_moved(self):
+        """Guards: persisted format: changes 0.1 kept beside the calendars' directories reach the review."""
+        top = self.conflicts.parent
+        top.mkdir(parents=True)
+        kept = calendar(event("d", "D-local")).encode()
+        (top / "work-20261201-101010.ics").write_bytes(kept)
+        (top / "gone-20261201-101010.ics").write_bytes(kept)
+        self.caldav()
+        self.sync()
+        self.assertEqual((self.conflicts / "20261201-101010.ics").read_bytes(), kept)
+        self.assertEqual(
+            sorted(p.name for p in top.iterdir()), ["gone-20261201-101010.ics", "work"]
+        )
+
     def test_two_way(self):
         s = self.server
         for uid, summary in (("a", "A1"), ("b", "B1"), ("d", "D1")):
@@ -549,9 +614,66 @@ class SyncTest(Base):
         )
         self.assertEqual(p.returncode, 1)
         self.assertEqual(p.stdout, "")
+        # a refused password ends the search: the error is the server's answer
+        self.assertEqual(set(self.server.asked), {"/"})
+        self.assertIn("401", p.stderr)
+
+    def test_discovery_nextcloud_subdirectory(self):
+        self.server.auth = "ana:secret"
+        self.server.well_known = False
+        p = self.sync(
+            "--discover", self.server.base + "/cloud", "--user", "ana", stdin="secret\n"
+        )
+        self.assertEqual(p.stdout, f"{self.server.base}{CAL}\tWork\t#FF0000\n")
+        self.assertIn(("PROPFIND", NEXTCLOUD), self.server.log)
+
+    def calendar_home_on(self, host):
+        """Discovery where the account's server places the home on another one, as iCloud does."""
+        other = self.other_server(host)
+        other.auth = self.server.auth = "ana:secret"
+        self.server.home_at = other.base
+        p = self.sync(
+            "--discover",
+            self.server.base + "/",
+            "--user",
+            "ana",
+            stdin="secret\n",
+            ok=False,
+        )
+        return other, p
+
+    def test_discovery_home_elsewhere(self):
+        other, p = self.calendar_home_on("127.0.0.1")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(p.stdout, f"{other.base}{CAL}\tWork\t#FF0000\n")
+        self.assertIn(("PROPFIND", HOME), other.log)
+
+    def test_discovery_home_elsewhere_plain(self):
+        """Guards: security refusal: the password follows a home on another server only privately."""
+        other, p = self.calendar_home_on("127.0.0.2")
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(p.stdout, "")
+        self.assertEqual(other.log, [])
+
+    def test_discovery_home_named_elsewhere(self):
+        """Guards: security refusal: only the account's own server moves it to another one."""
+        other = self.other_server()
+        self.server.auth = "ana:secret"
+        self.server.well_known_to = other.base
+        p = self.sync(
+            "--discover",
+            self.server.base + "/",
+            "--user",
+            "ana",
+            stdin="secret\n",
+            ok=False,
+        )
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(p.stdout, "")
+        self.assertIn(("PROPFIND", HOME), other.log)
 
     def test_discovery_other_server(self):
-        """Guards: security refusal: the password never follows a calendar home on another server."""
+        """Guards: security refusal: the password never follows a calendar the home lists on another server."""
         self.server.auth = "ana:secret"
         port = self.server.server_address[1]
         self.server.calendar_href = f"http://localhost:{port}{CAL}"
@@ -606,8 +728,8 @@ def stop(process):
     shutil.which("gnome-keyring-daemon") and shutil.which("dbus-daemon"),
     "no gnome-keyring",
 )
-class KeyringTest(Base):
-    """Passwords and subscription addresses come from the keyring."""
+class KeyringBase(Base):
+    """Runs gnome-keyring in a private D-Bus session."""
 
     def setUp(self):
         super().setUp()
@@ -668,13 +790,16 @@ class KeyringTest(Base):
                 self.fail("the test keyring did not take org.freedesktop.secrets")
             time.sleep(0.05)
 
+    SCHEMA = (
+        "import sys, gi\n"
+        "gi.require_version('Secret', '1')\n"
+        "from gi.repository import Secret\n"
+        "s = Secret.Schema.new('io.github.big_windowmaker.ClockCalendar', Secret.SchemaFlags.NONE,\n"
+        "    {k: Secret.SchemaAttributeType.STRING for k in ('kind', 'server', 'user', 'calendar')})\n"
+    )
+
     def store(self, secret, **attributes):
-        code = (
-            "import sys, gi\n"
-            "gi.require_version('Secret', '1')\n"
-            "from gi.repository import Secret\n"
-            "s = Secret.Schema.new('io.github.big_windowmaker.ClockCalendar', Secret.SchemaFlags.NONE,\n"
-            "    {k: Secret.SchemaAttributeType.STRING for k in ('kind', 'server', 'user', 'calendar')})\n"
+        code = self.SCHEMA + (
             "a = dict(arg.split('=', 1) for arg in sys.argv[2:])\n"
             "assert Secret.password_store_sync(s, a, Secret.COLLECTION_DEFAULT, 'test', sys.argv[1], None)\n"
         )
@@ -685,6 +810,25 @@ class KeyringTest(Base):
             check=True,
             timeout=30,
         )
+
+    def lookup(self, **attributes):
+        code = self.SCHEMA + (
+            "a = dict(arg.split('=', 1) for arg in sys.argv[1:])\n"
+            "print(Secret.password_lookup_sync(s, a, None) or '', end='')\n"
+        )
+        args = [f"{k}={v}" for k, v in attributes.items()]
+        return subprocess.run(
+            [sys.executable, "-I", "-c", code, *args],
+            env=self.env,
+            check=True,
+            timeout=30,
+            capture_output=True,
+            encoding="utf-8",
+        ).stdout
+
+
+class KeyringTest(KeyringBase):
+    """Passwords and subscription addresses come from the keyring."""
 
     def test_password(self):
         self.server.auth = "ana:secret"
@@ -762,6 +906,250 @@ class KeyringTest(Base):
         state = self.dir / "state" / "big-wm-clock-calendar" / "sync" / "feed.ini"
         for text in (p.stderr, state.read_text(encoding="utf-8")):
             self.assertNotIn("TOKEN123", text)
+
+
+def b64url(data):
+    return urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def id_token(**claims):
+    """An ID token as Google's token endpoint returns it; nothing here checks its signature."""
+    parts = ({"alg": "RS256"}, claims)
+    return ".".join(b64url(json.dumps(p).encode()) for p in parts) + ".c2ln"
+
+
+STATE = object()  # stands for the sign-in's own state in a return
+EMAIL = "ana@gmail.com"
+CLIENT = "test-client"
+SECRET = "test-secret"  # set here: a packager's build has its own
+CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar"
+
+
+class GoogleTest(KeyringBase):
+    """Signing in to Google and syncing with an access token (RFC 6749, 7636, 8252)."""
+
+    def setUp(self):
+        super().setUp()
+        base = self.server.base
+        self.env.update(
+            CC_GOOGLE_CLIENT_ID=CLIENT,
+            CC_GOOGLE_CLIENT_SECRET=SECRET,
+            CC_GOOGLE_ACCOUNTS=base + "/auth",
+            CC_GOOGLE_TOKEN=base + "/token",
+            CC_GOOGLE_CALDAV=base,
+        )
+        self.server.token = self.token
+        self.consent = {}  # the consent page's query
+        self.claims = {
+            "iss": "https://accounts.google.com",
+            "aud": CLIENT,
+            "email": EMAIL,
+        }
+        self.scope = (
+            f"openid {CALENDAR_SCOPE} https://www.googleapis.com/auth/userinfo.email"
+        )
+        self.refresh = "RT1"  # the refresh token the endpoint accepts
+
+    def token(self, form):
+        granted = {"token_type": "Bearer", "expires_in": 3599, "scope": self.scope}
+        if form.get("grant_type") == "authorization_code":
+            verifier = form.get("code_verifier", "")
+            if (
+                form.get("code") == "the-code"
+                and form.get("client_id") == CLIENT
+                and form.get("client_secret") == SECRET
+                and form.get("redirect_uri") == self.consent.get("redirect_uri")
+                and b64url(sha256(verifier.encode()).digest())
+                == self.consent.get("code_challenge")
+            ):
+                granted.update(
+                    access_token="AT1",
+                    refresh_token="RT1",
+                    id_token=id_token(**self.claims),
+                )
+                return 200, granted
+        elif (
+            form.get("grant_type") == "refresh_token"
+            and form.get("refresh_token") == self.refresh
+        ):
+            return 200, dict(granted, access_token="AT2")
+        return 400, {
+            "error": "invalid_grant",
+            "error_description": "Token has been expired or revoked.",
+        }
+
+    def sign_in(self, *returns):
+        """Runs --google and plays the browser coming back with each query (STATE: the
+        sign-in's own state); the exit status, output, errors and each return's status."""
+        p = subprocess.Popen(
+            [SYNC_GOOGLE, "--google"],
+            env=self.env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding="utf-8",
+        )
+        self.addCleanup(lambda: p.poll() is None and p.kill())
+        url = p.stdout.readline().strip()
+        self.assertTrue(url.startswith(self.server.base + "/auth?"), url)
+        self.consent = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+        statuses = []
+        for query in returns:
+            query = {
+                k: self.consent["state"] if v is STATE else v for k, v in query.items()
+            }
+            address = (
+                self.consent["redirect_uri"] + "/?" + urllib.parse.urlencode(query)
+            )
+            try:
+                with urllib.request.urlopen(address, timeout=30) as reply:
+                    statuses.append(reply.status)
+            except urllib.error.HTTPError as refused:
+                statuses.append(refused.code)
+                refused.close()
+        out, err = p.communicate(timeout=60)
+        return p.returncode, out.splitlines(), err, statuses
+
+    def stored(self):
+        return self.lookup(kind="caldav", server=self.server.base, user=EMAIL)
+
+    def test_sign_in_and_sync(self):
+        self.server.bearer = "AT1"
+        status, out, err, statuses = self.sign_in(
+            {
+                "state": "forged",
+                "code": "stolen",
+            },  # another page's return: refused, the sign-in goes on
+            {"state": STATE, "code": "the-code"},
+        )
+        self.assertEqual((status, statuses), (0, [400, 200]), err)
+        self.assertEqual(self.consent["client_id"], CLIENT)
+        self.assertEqual(self.consent["response_type"], "code")
+        self.assertEqual(self.consent["code_challenge_method"], "S256")
+        self.assertIn(CALENDAR_SCOPE, self.consent["scope"].split())
+        self.assertRegex(self.consent["redirect_uri"], r"^http://127\.0\.0\.1:\d+$")
+        self.assertEqual(
+            out,
+            [f"{self.server.base}\t{EMAIL}", f"{self.server.base}{CAL}\tWork\t#FF0000"],
+        )
+        self.assertIn(("PROPFIND", "/caldav/v2/ana%40gmail.com/user"), self.server.log)
+        self.assertEqual(
+            [t["grant_type"] for t in self.server.tokens], ["authorization_code"]
+        )
+        self.assertEqual(self.stored(), "RT1")
+
+        self.server.bearer = "AT2"
+        self.server.put(CAL + "a.ics", calendar(event("a", "A")))
+        self.caldav(user=EMAIL)
+        self.sync(program=SYNC_GOOGLE)
+        self.assertEqual(self.read_local(), {"a": "A"})
+        self.assertEqual(
+            self.server.tokens[-1],
+            {
+                "client_id": CLIENT,
+                "client_secret": SECRET,
+                "grant_type": "refresh_token",
+                "refresh_token": "RT1",
+            },
+        )
+        self.assertNotIn("RT1", str(self.server.authorizations))
+
+    def test_account_named_before_search(self):
+        """Guards: security refusal: the account is named before its calendars are searched, so a dialog
+        closed during the search still forgets the stored token."""
+        self.server.hold = threading.Event()
+        self.addCleanup(self.server.hold.set)
+        p = subprocess.Popen(
+            [SYNC_GOOGLE, "--google"],
+            env=self.env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            encoding="utf-8",
+        )
+        self.addCleanup(lambda: p.poll() is None and p.kill())
+        url = p.stdout.readline().strip()
+        consent = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+        self.consent = consent
+        query = urllib.parse.urlencode({"state": consent["state"], "code": "the-code"})
+        with urllib.request.urlopen(consent["redirect_uri"] + "/?" + query, timeout=30):
+            pass
+        ready, _, _ = select.select([p.stdout], [], [], 30)
+        self.assertTrue(ready, "the account line waits for the search")
+        self.assertEqual(p.stdout.readline(), f"{self.server.base}\t{EMAIL}\n")
+        self.server.hold.set()
+        p.communicate(timeout=60)
+
+    def test_sign_in_canceled(self):
+        status, out, err, statuses = self.sign_in(
+            {"state": STATE, "error": "access_denied"}
+        )
+        self.assertEqual((status, statuses, out), (1, [400], []))
+        self.assertIn("canceled", err)
+        self.assertEqual(self.server.tokens, [])
+        self.assertEqual(self.stored(), "")
+
+    def test_sign_in_reply_refused(self):
+        """Guards: security refusal: a reply for another app or without the calendars stores nothing."""
+        changes = {
+            "another app": ("claims", "aud", "other-client"),
+            "another issuer": ("claims", "iss", "https://accounts.example.com"),
+            "no address": ("claims", "email", ""),
+            "calendars not allowed": ("scope", None, "openid email"),
+        }
+        for name, (what, key, value) in changes.items():
+            with self.subTest(name):
+                self.claims = {
+                    "iss": "https://accounts.google.com",
+                    "aud": CLIENT,
+                    "email": EMAIL,
+                }
+                self.scope = f"openid {CALENDAR_SCOPE}"
+                if what == "claims":
+                    self.claims[key] = value
+                else:
+                    self.scope = value
+                status, out, err, _ = self.sign_in({"state": STATE, "code": "the-code"})
+                self.assertEqual((status, out), (1, []), err)
+                self.assertEqual(self.stored(), "")
+
+    def test_sign_in_strays(self):
+        """Guards: security refusal: returns with another state cannot keep the listener open."""
+        status, out, _, statuses = self.sign_in(
+            *[{"state": "forged", "code": "x"}] * 10
+        )
+        self.assertEqual((status, statuses, out), (1, [400] * 10, []))
+        self.assertEqual(self.server.tokens, [])
+
+    def test_refresh_refused(self):
+        self.store("RT-old", kind="caldav", server=self.server.base, user=EMAIL)
+        self.caldav(user=EMAIL)
+        p = self.sync(program=SYNC_GOOGLE, ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("sign in again", p.stderr)
+        self.assertEqual(self.server.log, [])
+        self.assertIn("sign in again", self.state.read_text(encoding="utf-8"))
+
+    def test_bearer_stays_home(self):
+        """Guards: security refusal: the access token never follows a redirection to another server."""
+        other = self.other_server()
+        self.store("RT1", kind="caldav", server=self.server.base, user=EMAIL)
+        self.server.moved_to = other.base
+        self.configure(
+            f"[Calendar work]\nName=Work\nKind=caldav\nUrl={self.server.base}{OLD}\nUser={EMAIL}\n"
+        )
+        p = self.sync(program=SYNC_GOOGLE, ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertTrue(other.authorizations, "the redirection was not followed")
+        self.assertEqual(set(other.authorizations), {None})
+
+    def test_refresh_token_never_a_password(self):
+        """Guards: security refusal: a server asking for a password never gets the refresh token."""
+        self.server.bearer = "another token"
+        self.store("RT1", kind="caldav", server=self.server.base, user=EMAIL)
+        self.caldav(user=EMAIL)
+        p = self.sync(program=SYNC_GOOGLE, ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("401", p.stderr)
+        self.assertEqual(set(self.server.authorizations), {"Bearer AT2"})
 
 
 if __name__ == "__main__":
