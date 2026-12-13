@@ -578,6 +578,7 @@ typedef struct {
     GString *output;
     GtkWidget *again;
     char *signed_in, *email;
+    gboolean closing;
 } Account;
 
 static const char *
@@ -784,6 +785,8 @@ open_consent(Account *ac, const char *url)
         return;
     }
     gtk_link_button_set_uri(GTK_LINK_BUTTON(ac->again), url);
+    if (ac->closing)
+        return;
     gtk_widget_show(ac->again);
     GError *err = NULL;
     if (gtk_show_uri_on_window(GTK_WINDOW(ac->dialog), url, GDK_CURRENT_TIME, &err)) {
@@ -984,6 +987,14 @@ add_account(CcAccounts *a, Provider provider)
     gtk_widget_hide(ac.again);
     if (gtk_dialog_run(GTK_DIALOG(ac.dialog)) == GTK_RESPONSE_ACCEPT)
         add_found(&ac);
+    if (ac.out) {
+        /* the sign-in may have stored a token: what it printed and is not
+         * read yet names it, for forget_signed_in */
+        ac.closing = TRUE;
+        g_subprocess_force_exit(ac.discovery);
+        while (ac.out)
+            g_main_context_iteration(NULL, TRUE);
+    }
     g_cancellable_cancel(ac.cancel);
     if (ac.discovery) {
         g_subprocess_force_exit(ac.discovery);
