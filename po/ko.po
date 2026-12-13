@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:39-0300\n"
+"POT-Creation-Date: 2026-12-13 14:11-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -58,9 +58,9 @@ msgid "Synced on %s"
 msgstr "%s에 동기화됨"
 
 #: src/cc-accounts.c
-#, fuzzy, c-format
+#, c-format
 msgid "%s. The server replaced changes made here"
-msgstr "%s. 서버가 대체한 변경 사항은 %s에 보관되어 있습니다"
+msgstr "%s. 서버가 이곳에서 변경한 내용을 대체했습니다"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
@@ -69,7 +69,7 @@ msgstr "아직 동기화되지 않음"
 #: src/cc-accounts.c
 #, c-format
 msgid "Google · %s"
-msgstr ""
+msgstr "Google · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -123,12 +123,17 @@ msgstr "캘린더 이름"
 
 #: src/cc-accounts.c
 msgid "Review Changes…"
-msgstr ""
+msgstr "변경 사항 검토…"
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Delete “%s”"
 msgstr "“%s” 삭제"
+
+#: src/cc-accounts.c src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "%s을(를) 읽을 수 없습니다. 읽을 수 있을 때까지 그대로 둡니다"
 
 #: src/cc-accounts.c
 msgid "New Calendar"
@@ -182,20 +187,20 @@ msgstr "캘린더에 접근할 수 없습니다: %s"
 
 #: src/cc-accounts.c
 msgid "the sign-in stopped"
-msgstr ""
+msgstr "로그인이 중단됨"
 
 #: src/cc-accounts.c
 msgid "Sign in to Google in the browser, then come back here."
-msgstr ""
+msgstr "브라우저에서 Google에 로그인한 다음 이곳으로 돌아오십시오."
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Could not open the browser (%s). Open the sign-in page with the link."
-msgstr ""
+msgstr "브라우저를 열 수 없습니다(%s). 링크로 로그인 페이지를 여십시오."
 
 #: src/cc-accounts.c
 msgid "Opening Google’s sign-in page…"
-msgstr ""
+msgstr "Google 로그인 페이지를 여는 중…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -212,15 +217,15 @@ msgstr "암호를 키링에 보관할 수 없습니다"
 
 #: src/cc-accounts.c
 msgid "Connect Google"
-msgstr ""
+msgstr "Google 연결"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
-msgstr ""
+msgstr "Nextcloud 연결"
 
 #: src/cc-accounts.c
 msgid "Connect iCloud"
-msgstr ""
+msgstr "iCloud 연결"
 
 #: src/cc-accounts.c
 msgid "Add a CalDAV Account"
@@ -236,24 +241,29 @@ msgid ""
 "there: the keyring keeps only the permission to reach your calendars, which "
 "you can take back in your Google Account."
 msgstr ""
+"Google 로그인 페이지가 브라우저에서 열립니다. Google 암호는 그곳에만 입력되"
+"며, 키링에는 캘린더에 접근할 권한만 보관됩니다. 이 권한은 Google 계정에서 철"
+"회할 수 있습니다."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
-msgstr ""
+msgstr "Apple 계정(_U)"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr ""
+msgstr "앱 암호(_P)"
 
 #: src/cc-accounts.c
 msgid ""
 "Not your Apple Account password: create one at account.apple.com, under Sign-"
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
+"Apple 계정 암호가 아닙니다. account.apple.com의 로그인 및 보안 › 앱 암호에서 "
+"만드십시오. 이중 인증이 필요합니다."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
-msgstr ""
+msgstr "앱 암호를 만드는 방법"
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -264,9 +274,8 @@ msgid "_User"
 msgstr "사용자(_U)"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "App _Password"
-msgstr "암호(_P)"
+msgstr "앱 암호(_P)"
 
 #: src/cc-accounts.c
 msgid "_Password"
@@ -276,11 +285,11 @@ msgstr "암호(_P)"
 msgid ""
 "Create an app password in Nextcloud under Settings › Security › Devices & "
 "sessions."
-msgstr ""
+msgstr "Nextcloud의 설정 › 보안 › 디바이스 & 세션에서 앱 암호를 만드십시오."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"
-msgstr ""
+msgstr "Google로 로그인(_S)"
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -288,28 +297,27 @@ msgstr "캘린더 찾기(_F)"
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
-msgstr ""
+msgstr "로그인 페이지 다시 열기"
 
 #: src/cc-accounts.c
 msgid "_Google…"
-msgstr ""
+msgstr "_Google…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
-msgstr ""
+msgstr "_Nextcloud…"
 
 #: src/cc-accounts.c
 msgid "_iCloud…"
-msgstr ""
+msgstr "_iCloud…"
 
 #: src/cc-accounts.c
 msgid "Other _CalDAV Server…"
-msgstr ""
+msgstr "기타 CalDAV 서버(_C)…"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "Add _Account"
-msgstr "CalDAV 계정 추가(_A)…"
+msgstr "계정 추가(_A)"
 
 #: src/cc-accounts.c
 msgid "Calendars and Accounts"
@@ -336,11 +344,6 @@ msgctxt "event"
 msgid "all day"
 msgstr "종일"
 
-#: src/cc-app.c
-#, c-format
-msgid "%s could not be read; it is left as it is until it can"
-msgstr "%s을(를) 읽을 수 없습니다. 읽을 수 있을 때까지 그대로 둡니다"
-
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Time and calendar"
 msgstr "시간과 캘린더"
@@ -359,15 +362,15 @@ msgstr "전체"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Cyan LCD"
-msgstr ""
+msgstr "청록색 LCD"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Red LED"
-msgstr ""
+msgstr "빨간색 LED"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Monochrome"
-msgstr ""
+msgstr "흑백"
 
 #: src/cc-app.c
 msgid "Could not save the settings"
@@ -391,16 +394,15 @@ msgstr "레이아웃(_L)"
 
 #: src/cc-app.c
 msgid "S_tyle"
-msgstr ""
+msgstr "스타일(_T)"
 
 #: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "24시간제(_2)"
 
 #: src/cc-app.c
-#, fuzzy
 msgid "Blin_k seconds"
-msgstr "초 표시"
+msgstr "초 깜박임(_K)"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -423,18 +425,16 @@ msgid "Personal"
 msgstr "개인"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not drop the change"
-msgstr "캘린더를 내보낼 수 없습니다"
+msgstr "변경 사항을 버릴 수 없습니다"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not restore the change"
-msgstr "캘린더를 내보낼 수 없습니다"
+msgstr "변경 사항을 복원할 수 없습니다"
 
 #: src/cc-conflicts.c
 msgid "The change was restored, but its kept copy could not be removed"
-msgstr ""
+msgstr "변경 사항을 복원했지만 보관된 사본을 제거할 수 없습니다"
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c
@@ -444,67 +444,65 @@ msgstr "일정"
 
 #: src/cc-conflicts.c
 msgid "Made here"
-msgstr ""
+msgstr "이곳에서 변경"
 
 #: src/cc-conflicts.c
 msgid "Now, from the server"
-msgstr ""
+msgstr "현재: 서버 버전"
 
 #: src/cc-conflicts.c
 msgid "Now: deleted"
-msgstr ""
+msgstr "현재: 삭제됨"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Title"
-msgstr "제목(_I)"
+msgstr "제목"
 
 #: src/cc-conflicts.c
 msgid "When"
-msgstr ""
+msgstr "일시"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Repeats"
-msgstr "반복(_R)"
+msgstr "반복"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Place"
-msgstr "장소(_P)"
+msgstr "장소"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Notes"
-msgstr "메모(_O)"
+msgstr "메모"
 
 #: src/cc-conflicts.c
 msgid "Keep the Server’s"
-msgstr ""
+msgstr "서버 버전 유지"
 
 #: src/cc-conflicts.c
 msgid "Keep It Deleted"
-msgstr ""
+msgstr "삭제 상태 유지"
 
 #: src/cc-conflicts.c
 msgid "Use Mine"
-msgstr ""
+msgstr "내 버전 사용"
 
 #: src/cc-conflicts.c
 #, c-format
 msgid "Changes Replaced in “%s”"
-msgstr ""
+msgstr "“%s”에서 대체된 변경 사항"
 
 #: src/cc-conflicts.c
 msgid ""
 "These changes were made here while the server changed the same events. The "
 "server’s version is in the calendar now; choose which one stays."
 msgstr ""
+"서버에서 같은 일정이 변경되는 동안 이곳에서 이 변경 사항이 만들어졌습니다. 지"
+"금 캘린더에는 서버 버전이 있습니다. 남길 버전을 선택하십시오."
 
 #: src/cc-conflicts.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read %s: %s"
-msgstr "캘린더에 접근할 수 없습니다: %s"
+msgstr "%s을(를) 읽을 수 없습니다: %s"
 
 #: src/cc-dockapp.c
 msgid "Open Calendar"
@@ -520,16 +518,15 @@ msgstr "레이아웃"
 
 #: src/cc-dockapp.c
 msgid "Style"
-msgstr ""
+msgstr "스타일"
 
 #: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "24시간제"
 
 #: src/cc-dockapp.c
-#, fuzzy
 msgid "Blink seconds"
-msgstr "초 표시"
+msgstr "초 깜박임"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
@@ -755,36 +752,36 @@ msgstr[0] "+%d개"
 #, c-format
 msgctxt "face"
 msgid "Total: %d"
-msgstr ""
+msgstr "합계: %d"
 
 #. TRANSLATORS: time to go in days, hours and minutes on the 56 px
 #. * face, eg. "28d 03h 17m": one letter per unit
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh %02dm"
-msgstr "%d시간 %02d분 후"
+msgstr "%d일 %02d시간 %02d분"
 
 #. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh"
-msgstr "%d시간 %02d분 후"
+msgstr "%d일 %02d시간"
 
 #. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dh %02dm"
-msgstr "%d시간 %02d분 후"
+msgstr "%d시간 %02d분"
 
 #. TRANSLATORS: time to go in minutes, eg. "17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dm"
-msgstr "%d개 더"
+msgstr "%d분"
 
 #: src/cc-face.c
 msgctxt "face"
@@ -798,67 +795,69 @@ msgstr "일정"
 
 #: src/cc-google.c
 msgid "This page does not belong to the sign-in under way."
-msgstr ""
+msgstr "이 페이지는 진행 중인 로그인에 속하지 않습니다."
 
 #: src/cc-google.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
-msgstr ""
+msgstr "다른 로그인에서 돌아온 요청이 너무 많습니다. 다시 시도하십시오"
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
-msgstr ""
+msgstr "브라우저에서 로그인이 취소되었습니다"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google refused the sign-in: %s"
-msgstr ""
+msgstr "Google이 로그인을 거부했습니다: %s"
 
 #: src/cc-google.c
 msgid "no code"
-msgstr ""
+msgstr "승인 코드 없음"
 
 #: src/cc-google.c
 msgid "Signed in. You can close this page and go back to the calendar."
-msgstr ""
+msgstr "로그인했습니다. 이 페이지를 닫고 캘린더로 돌아가도 됩니다."
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
-msgstr ""
+msgstr "로그인이 %d분 안에 완료되지 않았습니다"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply does not name the account"
-msgstr ""
+msgstr "Google 응답에 계정이 나와 있지 않습니다"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google no longer accepts this sign-in (%s); sign in again"
 msgstr ""
+"Google이 더 이상 이 로그인을 허용하지 않습니다(%s). 다시 로그인하십시오"
 
 #: src/cc-google.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "%s: the server answered %u %s"
 msgid "Google answered %u %s"
-msgstr "%s: 서버 응답 %u %s"
+msgstr "Google 응답 %u %s"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no access token"
-msgstr ""
+msgstr "Google 응답에 액세스 토큰이 없습니다"
 
 #: src/cc-google.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr ""
+"로그인에서 캘린더 접근을 허용하지 않았습니다. 다시 로그인하여 허용하십시오"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no refresh token"
-msgstr ""
+msgstr "Google 응답에 새로 고침 토큰이 없습니다"
 
 #: src/cc-popup.c
 #, c-format
@@ -896,9 +895,8 @@ msgid "No events"
 msgstr "일정 없음"
 
 #: src/cc-popup.c
-#, fuzzy
 msgid "Close"
-msgstr "닫기(_C)"
+msgstr "닫기"
 
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
@@ -994,9 +992,9 @@ msgid "%s: no calendar of events there"
 msgstr "%s: 해당 위치에 일정 캘린더가 없습니다"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not move %s to %s: %s\n"
-msgstr "캘린더에 접근할 수 없습니다: %s"
+msgstr "%s을(를) %s(으)로 옮길 수 없습니다: %s\n"
 
 #: src/cc-sync.c
 #, c-format
@@ -1027,12 +1025,12 @@ msgstr[0] "서버의 일정 %u개를 읽을 수 없습니다"
 #: src/cc-sync.c
 #, c-format
 msgid "This build cannot sign in to Google: it has no client ID"
-msgstr ""
+msgstr "이 빌드는 Google에 로그인할 수 없습니다: 클라이언트 ID가 없습니다"
 
 #: src/cc-sync.c
 #, c-format
 msgid "Google sign-in of %s"
-msgstr ""
+msgstr "%s의 Google 로그인"
 
 #: src/cc-sync.c
 #, c-format
@@ -1040,10 +1038,10 @@ msgid "%s: %s; starting over\n"
 msgstr "%s: %s. 처음부터 다시 시작합니다\n"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "The password of %s is not in the keyring"
 msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "%s의 암호가 키링에 없습니다"
+msgstr "%s의 Google 로그인이 키링에 없습니다. 다시 로그인하십시오"
 
 #: src/cc-sync.c
 #, c-format
@@ -1084,7 +1082,7 @@ msgstr "이름"
 
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
-msgstr ""
+msgstr "브라우저에서 Google 계정에 로그인하고 해당 캘린더 목록 표시"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

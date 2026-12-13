@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:39-0300\n"
+"POT-Creation-Date: 2026-12-13 14:11-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -59,9 +59,9 @@ msgid "Synced on %s"
 msgstr "Szinkronizálva: %s"
 
 #: src/cc-accounts.c
-#, fuzzy, c-format
+#, c-format
 msgid "%s. The server replaced changes made here"
-msgstr "%s. A kiszolgáló által felülírt módosítások itt vannak megőrizve: %s"
+msgstr "%s. A kiszolgáló felülírta az itt végzett módosításokat"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
@@ -70,7 +70,7 @@ msgstr "Még nincs szinkronizálva"
 #: src/cc-accounts.c
 #, c-format
 msgid "Google · %s"
-msgstr ""
+msgstr "Google · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -125,12 +125,17 @@ msgstr "Naptár neve"
 
 #: src/cc-accounts.c
 msgid "Review Changes…"
-msgstr ""
+msgstr "Módosítások áttekintése…"
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Delete “%s”"
 msgstr "„%s” törlése"
+
+#: src/cc-accounts.c src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "%s nem olvasható; változatlan marad, amíg olvashatóvá nem válik"
 
 #: src/cc-accounts.c
 msgid "New Calendar"
@@ -184,20 +189,22 @@ msgstr "A naptárak nem érhetők el: %s"
 
 #: src/cc-accounts.c
 msgid "the sign-in stopped"
-msgstr ""
+msgstr "a bejelentkezés megszakadt"
 
 #: src/cc-accounts.c
 msgid "Sign in to Google in the browser, then come back here."
-msgstr ""
+msgstr "Jelentkezzen be a Google-ba a böngészőben, majd térjen vissza ide."
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Could not open the browser (%s). Open the sign-in page with the link."
 msgstr ""
+"Nem sikerült megnyitni a böngészőt (%s). Nyissa meg a bejelentkezési oldalt "
+"a hivatkozással."
 
 #: src/cc-accounts.c
 msgid "Opening Google’s sign-in page…"
-msgstr ""
+msgstr "A Google bejelentkezési oldalának megnyitása…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -214,15 +221,15 @@ msgstr "Nem sikerült a jelszót a kulcstartóban tárolni"
 
 #: src/cc-accounts.c
 msgid "Connect Google"
-msgstr ""
+msgstr "Google-fiók csatlakoztatása"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
-msgstr ""
+msgstr "Nextcloud-fiók csatlakoztatása"
 
 #: src/cc-accounts.c
 msgid "Connect iCloud"
-msgstr ""
+msgstr "iCloud-fiók csatlakoztatása"
 
 #: src/cc-accounts.c
 msgid "Add a CalDAV Account"
@@ -238,24 +245,30 @@ msgid ""
 "there: the keyring keeps only the permission to reach your calendars, which "
 "you can take back in your Google Account."
 msgstr ""
+"A Google bejelentkezési oldala a böngészőben nyílik meg. A Google-jelszava "
+"ott marad: a kulcstartó csak a naptárai elérésére szolgáló engedélyt "
+"tárolja, amelyet a Google-fiókjában visszavonhat."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
-msgstr ""
+msgstr "Apple-_fiók"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr ""
+msgstr "Alkalmazásspecifikus _jelszó"
 
 #: src/cc-accounts.c
 msgid ""
 "Not your Apple Account password: create one at account.apple.com, under Sign-"
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
+"Nem az Apple-fiókja jelszava: hozzon létre egyet az account.apple.com "
+"oldalon, a Bejelentkezés és biztonság › Alkalmazásspecifikus jelszavak "
+"részben. Kétlépéses hitelesítés szükséges hozzá."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
-msgstr ""
+msgstr "Alkalmazásspecifikus jelszó létrehozása"
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -266,9 +279,8 @@ msgid "_User"
 msgstr "_Felhasználó"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "App _Password"
-msgstr "_Jelszó"
+msgstr "Alkalmazás_jelszó"
 
 #: src/cc-accounts.c
 msgid "_Password"
@@ -279,10 +291,12 @@ msgid ""
 "Create an app password in Nextcloud under Settings › Security › Devices & "
 "sessions."
 msgstr ""
+"Hozzon létre egy alkalmazásjelszót a Nextcloudban: Beállítások › Biztonság › "
+"Eszközök és munkamenetek."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"
-msgstr ""
+msgstr "_Bejelentkezés Google-fiókkal"
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -290,28 +304,27 @@ msgstr "_Naptárak keresése"
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
-msgstr ""
+msgstr "Bejelentkezési oldal újbóli megnyitása"
 
 #: src/cc-accounts.c
 msgid "_Google…"
-msgstr ""
+msgstr "_Google…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
-msgstr ""
+msgstr "_Nextcloud…"
 
 #: src/cc-accounts.c
 msgid "_iCloud…"
-msgstr ""
+msgstr "_iCloud…"
 
 #: src/cc-accounts.c
 msgid "Other _CalDAV Server…"
-msgstr ""
+msgstr "Egyéb _CalDAV-kiszolgáló…"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "Add _Account"
-msgstr "_CalDAV-fiók hozzáadása…"
+msgstr "Fiók _hozzáadása"
 
 #: src/cc-accounts.c
 msgid "Calendars and Accounts"
@@ -338,11 +351,6 @@ msgctxt "event"
 msgid "all day"
 msgstr "egész nap"
 
-#: src/cc-app.c
-#, c-format
-msgid "%s could not be read; it is left as it is until it can"
-msgstr "%s nem olvasható; változatlan marad, amíg olvashatóvá nem válik"
-
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Time and calendar"
 msgstr "Idő és naptár"
@@ -361,15 +369,15 @@ msgstr "Teljes"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Cyan LCD"
-msgstr ""
+msgstr "Cián LCD"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Red LED"
-msgstr ""
+msgstr "Piros LED"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Monochrome"
-msgstr ""
+msgstr "Monokróm"
 
 #: src/cc-app.c
 msgid "Could not save the settings"
@@ -393,16 +401,15 @@ msgstr "E_lrendezés"
 
 #: src/cc-app.c
 msgid "S_tyle"
-msgstr ""
+msgstr "_Stílus"
 
 #: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "_24 órás formátum"
 
 #: src/cc-app.c
-#, fuzzy
 msgid "Blin_k seconds"
-msgstr "Másodpercek megjelenítése"
+msgstr "_Villogó másodpercek"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -425,18 +432,17 @@ msgid "Personal"
 msgstr "Személyes"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not drop the change"
-msgstr "Nem sikerült exportálni a naptárat"
+msgstr "Nem sikerült elvetni a módosítást"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not restore the change"
-msgstr "Nem sikerült exportálni a naptárat"
+msgstr "Nem sikerült visszaállítani a módosítást"
 
 #: src/cc-conflicts.c
 msgid "The change was restored, but its kept copy could not be removed"
 msgstr ""
+"A módosítás visszaállítva, de megőrzött másolatát nem sikerült eltávolítani"
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c
@@ -446,67 +452,66 @@ msgstr "Esemény"
 
 #: src/cc-conflicts.c
 msgid "Made here"
-msgstr ""
+msgstr "Itt készült"
 
 #: src/cc-conflicts.c
 msgid "Now, from the server"
-msgstr ""
+msgstr "Most, a kiszolgálóról"
 
 #: src/cc-conflicts.c
 msgid "Now: deleted"
-msgstr ""
+msgstr "Most: törölve"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Title"
-msgstr "_Cím"
+msgstr "Cím"
 
 #: src/cc-conflicts.c
 msgid "When"
-msgstr ""
+msgstr "Mikor"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Repeats"
-msgstr "_Ismétlődés"
+msgstr "Ismétlődés"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Place"
-msgstr "He_lyszín"
+msgstr "Helyszín"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Notes"
-msgstr "_Jegyzetek"
+msgstr "Jegyzetek"
 
 #: src/cc-conflicts.c
 msgid "Keep the Server’s"
-msgstr ""
+msgstr "Kiszolgálóverzió megtartása"
 
 #: src/cc-conflicts.c
 msgid "Keep It Deleted"
-msgstr ""
+msgstr "Törlés megtartása"
 
 #: src/cc-conflicts.c
 msgid "Use Mine"
-msgstr ""
+msgstr "Saját verzió használata"
 
 #: src/cc-conflicts.c
 #, c-format
 msgid "Changes Replaced in “%s”"
-msgstr ""
+msgstr "Felülírt módosítások a(z) „%s” naptárban"
 
 #: src/cc-conflicts.c
 msgid ""
 "These changes were made here while the server changed the same events. The "
 "server’s version is in the calendar now; choose which one stays."
 msgstr ""
+"Ezek a módosítások itt készültek, miközben a kiszolgáló ugyanazokat az "
+"eseményeket módosította. Most a kiszolgáló verziója van a naptárban; "
+"válassza ki, melyik maradjon."
 
 #: src/cc-conflicts.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read %s: %s"
-msgstr "A naptárak nem érhetők el: %s"
+msgstr "%s nem olvasható: %s"
 
 #: src/cc-dockapp.c
 msgid "Open Calendar"
@@ -522,16 +527,15 @@ msgstr "Elrendezés"
 
 #: src/cc-dockapp.c
 msgid "Style"
-msgstr ""
+msgstr "Stílus"
 
 #: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "24 órás formátum"
 
 #: src/cc-dockapp.c
-#, fuzzy
 msgid "Blink seconds"
-msgstr "Másodpercek megjelenítése"
+msgstr "Villogó másodpercek"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
@@ -759,36 +763,36 @@ msgstr[1] "+%d esemény"
 #, c-format
 msgctxt "face"
 msgid "Total: %d"
-msgstr ""
+msgstr "Össz.: %d"
 
 #. TRANSLATORS: time to go in days, hours and minutes on the 56 px
 #. * face, eg. "28d 03h 17m": one letter per unit
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh %02dm"
-msgstr "%d ó %02d múlva"
+msgstr "%dn %02dó %02dp"
 
 #. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh"
-msgstr "%d ó %02d múlva"
+msgstr "%dn %02dó"
 
 #. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dh %02dm"
-msgstr "%d ó %02d múlva"
+msgstr "%dó %02dp"
 
 #. TRANSLATORS: time to go in minutes, eg. "17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dm"
-msgstr "még %d"
+msgstr "%dp"
 
 #: src/cc-face.c
 msgctxt "face"
@@ -802,67 +806,71 @@ msgstr "NAPIREND"
 
 #: src/cc-google.c
 msgid "This page does not belong to the sign-in under way."
-msgstr ""
+msgstr "Ez az oldal nem a folyamatban lévő bejelentkezéshez tartozik."
 
 #: src/cc-google.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
-msgstr ""
+msgstr "Túl sok visszatérés egy másik bejelentkezésből; próbálja újra"
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
-msgstr ""
+msgstr "A bejelentkezést megszakították a böngészőben"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google refused the sign-in: %s"
-msgstr ""
+msgstr "A Google elutasította a bejelentkezést: %s"
 
 #: src/cc-google.c
 msgid "no code"
-msgstr ""
+msgstr "nincs engedélyezési kód"
 
 #: src/cc-google.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr ""
+"Sikeres bejelentkezés. Bezárhatja ezt az oldalt, és visszatérhet a naptárhoz."
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
-msgstr ""
+msgstr "A bejelentkezés nem fejeződött be %d percen belül"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply does not name the account"
-msgstr ""
+msgstr "A Google válasza nem nevezi meg a fiókot"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google no longer accepts this sign-in (%s); sign in again"
 msgstr ""
+"A Google már nem fogadja el ezt a bejelentkezést (%s); jelentkezzen be újra"
 
 #: src/cc-google.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "%s: the server answered %u %s"
 msgid "Google answered %u %s"
-msgstr "%s: a kiszolgáló válasza: %u %s"
+msgstr "A Google válasza: %u %s"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no access token"
-msgstr ""
+msgstr "A Google válasza nem tartalmaz hozzáférési tokent"
 
 #: src/cc-google.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr ""
+"A bejelentkezés nem engedélyezte a naptárak elérését; jelentkezzen be újra, "
+"és engedélyezze"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no refresh token"
-msgstr ""
+msgstr "A Google válasza nem tartalmaz frissítési tokent"
 
 #: src/cc-popup.c
 #, c-format
@@ -901,9 +909,8 @@ msgid "No events"
 msgstr "Nincs esemény"
 
 #: src/cc-popup.c
-#, fuzzy
 msgid "Close"
-msgstr "_Bezárás"
+msgstr "Bezárás"
 
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
@@ -1001,9 +1008,9 @@ msgid "%s: no calendar of events there"
 msgstr "%s: ott nincs eseménynaptár"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not move %s to %s: %s\n"
-msgstr "A naptárak nem érhetők el: %s"
+msgstr "%s nem helyezhető át ide: %s: %s\n"
 
 #: src/cc-sync.c
 #, c-format
@@ -1036,11 +1043,12 @@ msgstr[1] "A kiszolgálón %u esemény nem olvasható"
 #, c-format
 msgid "This build cannot sign in to Google: it has no client ID"
 msgstr ""
+"Ez a kiadás nem tud bejelentkezni a Google-ba: nincs ügyfél-azonosítója"
 
 #: src/cc-sync.c
 #, c-format
 msgid "Google sign-in of %s"
-msgstr ""
+msgstr "%s Google-bejelentkezése"
 
 #: src/cc-sync.c
 #, c-format
@@ -1048,10 +1056,10 @@ msgid "%s: %s; starting over\n"
 msgstr "%s: %s; újrakezdés\n"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "The password of %s is not in the keyring"
 msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "%s jelszava nincs a kulcstartóban"
+msgstr "%s Google-bejelentkezése nincs a kulcstartóban; jelentkezzen be újra"
 
 #: src/cc-sync.c
 #, c-format
@@ -1093,6 +1101,7 @@ msgstr "NÉV"
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr ""
+"Bejelentkezés egy Google-fiókba a böngészőben, és naptárainak listázása"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:39-0300\n"
+"POT-Creation-Date: 2026-12-13 14:11-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -60,9 +60,9 @@ msgid "Synced on %s"
 msgstr "Synchronizované %s"
 
 #: src/cc-accounts.c
-#, fuzzy, c-format
+#, c-format
 msgid "%s. The server replaced changes made here"
-msgstr "%s. Zmeny nahradené serverom sú uložené v %s"
+msgstr "%s. Server nahradil zmeny vykonané tu"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
@@ -71,7 +71,7 @@ msgstr "Zatiaľ nesynchronizované"
 #: src/cc-accounts.c
 #, c-format
 msgid "Google · %s"
-msgstr ""
+msgstr "Google · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -125,12 +125,18 @@ msgstr "Názov kalendára"
 
 #: src/cc-accounts.c
 msgid "Review Changes…"
-msgstr ""
+msgstr "Skontrolovať zmeny…"
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Delete “%s”"
 msgstr "Odstrániť „%s“"
+
+#: src/cc-accounts.c src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr ""
+"%s sa nepodarilo prečítať; zostane bez zmeny, kým ho nebude možné prečítať"
 
 #: src/cc-accounts.c
 msgid "New Calendar"
@@ -184,20 +190,22 @@ msgstr "Ku kalendárom sa nepodarilo pripojiť: %s"
 
 #: src/cc-accounts.c
 msgid "the sign-in stopped"
-msgstr ""
+msgstr "prihlásenie sa prerušilo"
 
 #: src/cc-accounts.c
 msgid "Sign in to Google in the browser, then come back here."
-msgstr ""
+msgstr "Prihláste sa v prehliadači do účtu Google a potom sa vráťte sem."
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Could not open the browser (%s). Open the sign-in page with the link."
 msgstr ""
+"Prehliadač sa nepodarilo otvoriť (%s). Otvorte prihlasovaciu stránku pomocou "
+"odkazu."
 
 #: src/cc-accounts.c
 msgid "Opening Google’s sign-in page…"
-msgstr ""
+msgstr "Otvára sa prihlasovacia stránka Google…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -214,15 +222,15 @@ msgstr "Heslo sa nepodarilo uložiť do zväzku kľúčov"
 
 #: src/cc-accounts.c
 msgid "Connect Google"
-msgstr ""
+msgstr "Pripojiť Google"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
-msgstr ""
+msgstr "Pripojiť Nextcloud"
 
 #: src/cc-accounts.c
 msgid "Connect iCloud"
-msgstr ""
+msgstr "Pripojiť iCloud"
 
 #: src/cc-accounts.c
 msgid "Add a CalDAV Account"
@@ -238,24 +246,30 @@ msgid ""
 "there: the keyring keeps only the permission to reach your calendars, which "
 "you can take back in your Google Account."
 msgstr ""
+"Prihlasovacia stránka Google sa otvorí v prehliadači. Vaše heslo Google "
+"zostáva tam: zväzok kľúčov uchováva iba povolenie na prístup k vašim "
+"kalendárom, ktoré môžete odvolať vo svojom účte Google."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
-msgstr ""
+msgstr "_Apple účet"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr ""
+msgstr "_Heslo pre konkrétnu aplikáciu"
 
 #: src/cc-accounts.c
 msgid ""
 "Not your Apple Account password: create one at account.apple.com, under Sign-"
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
+"Nie je to heslo k Apple účtu: vytvorte ho na account.apple.com v časti "
+"Prihlásenie a zabezpečenie › Heslá pre konkrétne aplikácie. Vyžaduje "
+"dvojfaktorovú autentifikáciu."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
-msgstr ""
+msgstr "Ako vytvoriť heslo pre konkrétnu aplikáciu"
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -266,9 +280,8 @@ msgid "_User"
 msgstr "_Používateľ"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "App _Password"
-msgstr "_Heslo"
+msgstr "_Heslo aplikácie"
 
 #: src/cc-accounts.c
 msgid "_Password"
@@ -279,10 +292,12 @@ msgid ""
 "Create an app password in Nextcloud under Settings › Security › Devices & "
 "sessions."
 msgstr ""
+"Vytvorte heslo aplikácie v Nextcloude v časti Nastavenia › Zabezpečenie › "
+"Zariadenia a relácie."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"
-msgstr ""
+msgstr "_Prihlásiť sa cez Google"
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -290,28 +305,27 @@ msgstr "_Nájsť kalendáre"
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
-msgstr ""
+msgstr "Znova otvoriť prihlasovaciu stránku"
 
 #: src/cc-accounts.c
 msgid "_Google…"
-msgstr ""
+msgstr "_Google…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
-msgstr ""
+msgstr "_Nextcloud…"
 
 #: src/cc-accounts.c
 msgid "_iCloud…"
-msgstr ""
+msgstr "_iCloud…"
 
 #: src/cc-accounts.c
 msgid "Other _CalDAV Server…"
-msgstr ""
+msgstr "Iný server _CalDAV…"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "Add _Account"
-msgstr "Pridať účet _CalDAV…"
+msgstr "_Pridať účet"
 
 #: src/cc-accounts.c
 msgid "Calendars and Accounts"
@@ -338,12 +352,6 @@ msgctxt "event"
 msgid "all day"
 msgstr "celý deň"
 
-#: src/cc-app.c
-#, c-format
-msgid "%s could not be read; it is left as it is until it can"
-msgstr ""
-"%s sa nepodarilo prečítať; zostane bez zmeny, kým ho nebude možné prečítať"
-
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Time and calendar"
 msgstr "Čas a kalendár"
@@ -362,15 +370,15 @@ msgstr "Úplné"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Cyan LCD"
-msgstr ""
+msgstr "Azúrový LCD"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Red LED"
-msgstr ""
+msgstr "Červený LED"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Monochrome"
-msgstr ""
+msgstr "Monochromatický"
 
 #: src/cc-app.c
 msgid "Could not save the settings"
@@ -394,16 +402,15 @@ msgstr "_Rozloženie"
 
 #: src/cc-app.c
 msgid "S_tyle"
-msgstr ""
+msgstr "_Štýl"
 
 #: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "_24-hodinový formát"
 
 #: src/cc-app.c
-#, fuzzy
 msgid "Blin_k seconds"
-msgstr "Zobrazovať sekundy"
+msgstr "_Blikanie sekúnd"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -426,18 +433,16 @@ msgid "Personal"
 msgstr "Osobný"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not drop the change"
-msgstr "Kalendár sa nepodarilo exportovať"
+msgstr "Zmenu sa nepodarilo zahodiť"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not restore the change"
-msgstr "Kalendár sa nepodarilo exportovať"
+msgstr "Zmenu sa nepodarilo obnoviť"
 
 #: src/cc-conflicts.c
 msgid "The change was restored, but its kept copy could not be removed"
-msgstr ""
+msgstr "Zmena sa obnovila, ale jej uloženú kópiu sa nepodarilo odstrániť"
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c
@@ -447,67 +452,65 @@ msgstr "Udalosť"
 
 #: src/cc-conflicts.c
 msgid "Made here"
-msgstr ""
+msgstr "Zmenené tu"
 
 #: src/cc-conflicts.c
 msgid "Now, from the server"
-msgstr ""
+msgstr "Teraz, zo servera"
 
 #: src/cc-conflicts.c
 msgid "Now: deleted"
-msgstr ""
+msgstr "Teraz: odstránené"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Title"
-msgstr "_Názov"
+msgstr "Názov"
 
 #: src/cc-conflicts.c
 msgid "When"
-msgstr ""
+msgstr "Kedy"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Repeats"
-msgstr "_Opakovanie"
+msgstr "Opakovanie"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Place"
-msgstr "Mies_to"
+msgstr "Miesto"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Notes"
-msgstr "_Poznámky"
+msgstr "Poznámky"
 
 #: src/cc-conflicts.c
 msgid "Keep the Server’s"
-msgstr ""
+msgstr "Ponechať verziu zo servera"
 
 #: src/cc-conflicts.c
 msgid "Keep It Deleted"
-msgstr ""
+msgstr "Ponechať odstránené"
 
 #: src/cc-conflicts.c
 msgid "Use Mine"
-msgstr ""
+msgstr "Použiť moju"
 
 #: src/cc-conflicts.c
 #, c-format
 msgid "Changes Replaced in “%s”"
-msgstr ""
+msgstr "Nahradené zmeny v „%s“"
 
 #: src/cc-conflicts.c
 msgid ""
 "These changes were made here while the server changed the same events. The "
 "server’s version is in the calendar now; choose which one stays."
 msgstr ""
+"Tieto zmeny boli vykonané tu, zatiaľ čo server menil tie isté udalosti. V "
+"kalendári je teraz verzia zo servera; vyberte, ktorá zostane."
 
 #: src/cc-conflicts.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read %s: %s"
-msgstr "Ku kalendárom sa nepodarilo pripojiť: %s"
+msgstr "%s sa nepodarilo prečítať: %s"
 
 #: src/cc-dockapp.c
 msgid "Open Calendar"
@@ -523,16 +526,15 @@ msgstr "Rozloženie"
 
 #: src/cc-dockapp.c
 msgid "Style"
-msgstr ""
+msgstr "Štýl"
 
 #: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "24-hodinový formát"
 
 #: src/cc-dockapp.c
-#, fuzzy
 msgid "Blink seconds"
-msgstr "Zobrazovať sekundy"
+msgstr "Blikanie sekúnd"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
@@ -762,36 +764,36 @@ msgstr[2] "+%d udalosti"
 #, c-format
 msgctxt "face"
 msgid "Total: %d"
-msgstr ""
+msgstr "Spolu: %d"
 
 #. TRANSLATORS: time to go in days, hours and minutes on the 56 px
 #. * face, eg. "28d 03h 17m": one letter per unit
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh %02dm"
-msgstr "o %d h %02d"
+msgstr "%dd %02dh %02dm"
 
 #. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh"
-msgstr "o %d h %02d"
+msgstr "%dd %02dh"
 
 #. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dh %02dm"
-msgstr "o %d h %02d"
+msgstr "%dh %02dm"
 
 #. TRANSLATORS: time to go in minutes, eg. "17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dm"
-msgstr "ešte %d"
+msgstr "%dm"
 
 #: src/cc-face.c
 msgctxt "face"
@@ -805,67 +807,69 @@ msgstr "PLÁN"
 
 #: src/cc-google.c
 msgid "This page does not belong to the sign-in under way."
-msgstr ""
+msgstr "Táto stránka nepatrí k prebiehajúcemu prihláseniu."
 
 #: src/cc-google.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
-msgstr ""
+msgstr "Príliš veľa návratov z iného prihlásenia; skúste to znova"
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
-msgstr ""
+msgstr "Prihlásenie bolo v prehliadači zrušené"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google refused the sign-in: %s"
-msgstr ""
+msgstr "Google odmietol prihlásenie: %s"
 
 #: src/cc-google.c
 msgid "no code"
-msgstr ""
+msgstr "chýba kód"
 
 #: src/cc-google.c
 msgid "Signed in. You can close this page and go back to the calendar."
-msgstr ""
+msgstr "Ste prihlásení. Túto stránku môžete zavrieť a vrátiť sa do kalendára."
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
-msgstr ""
+msgstr "Prihlásenie sa nedokončilo do %d minút"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply does not name the account"
-msgstr ""
+msgstr "Odpoveď Googlu neuvádza účet"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr ""
+msgstr "Google už toto prihlásenie neprijíma (%s); prihláste sa znova"
 
 #: src/cc-google.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "%s: the server answered %u %s"
 msgid "Google answered %u %s"
-msgstr "%s: server odpovedal %u %s"
+msgstr "Google odpovedal %u %s"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no access token"
-msgstr ""
+msgstr "Odpoveď Googlu neobsahuje prístupový token"
 
 #: src/cc-google.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr ""
+"Prihlásenie nepovolilo prístup ku kalendárom; prihláste sa znova a prístup "
+"povoľte"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no refresh token"
-msgstr ""
+msgstr "Odpoveď Googlu neobsahuje obnovovací token"
 
 #: src/cc-popup.c
 #, c-format
@@ -905,9 +909,8 @@ msgid "No events"
 msgstr "Žiadne udalosti"
 
 #: src/cc-popup.c
-#, fuzzy
 msgid "Close"
-msgstr "_Zavrieť"
+msgstr "Zavrieť"
 
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
@@ -1004,9 +1007,9 @@ msgid "%s: no calendar of events there"
 msgstr "%s: nie je tu žiadny kalendár udalostí"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not move %s to %s: %s\n"
-msgstr "Ku kalendárom sa nepodarilo pripojiť: %s"
+msgstr "%s sa nepodarilo presunúť do %s: %s\n"
 
 #: src/cc-sync.c
 #, c-format
@@ -1040,12 +1043,12 @@ msgstr[2] "%u udalosti na serveri sa nepodarilo prečítať"
 #: src/cc-sync.c
 #, c-format
 msgid "This build cannot sign in to Google: it has no client ID"
-msgstr ""
+msgstr "Toto zostavenie sa nemôže prihlásiť do Googlu: nemá ID klienta"
 
 #: src/cc-sync.c
 #, c-format
 msgid "Google sign-in of %s"
-msgstr ""
+msgstr "Prihlásenie Google pre %s"
 
 #: src/cc-sync.c
 #, c-format
@@ -1053,10 +1056,10 @@ msgid "%s: %s; starting over\n"
 msgstr "%s: %s; začína sa odznova\n"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "The password of %s is not in the keyring"
 msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "Heslo pre %s nie je vo zväzku kľúčov"
+msgstr "Prihlásenie Google pre %s nie je vo zväzku kľúčov; prihláste sa znova"
 
 #: src/cc-sync.c
 #, c-format
@@ -1095,7 +1098,7 @@ msgstr "MENO"
 
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
-msgstr ""
+msgstr "Prihlási sa do účtu Google v prehliadači a vypíše jeho kalendáre"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

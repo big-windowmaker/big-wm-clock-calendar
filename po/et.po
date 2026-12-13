@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:39-0300\n"
+"POT-Creation-Date: 2026-12-13 14:11-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -59,9 +59,9 @@ msgid "Synced on %s"
 msgstr "Sünkroonitud %s"
 
 #: src/cc-accounts.c
-#, fuzzy, c-format
+#, c-format
 msgid "%s. The server replaced changes made here"
-msgstr "%s. Muudatused, mille server asendas, on hoiul failis %s"
+msgstr "%s. Server asendas siin tehtud muudatusi"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
@@ -70,7 +70,7 @@ msgstr "Pole veel sünkroonitud"
 #: src/cc-accounts.c
 #, c-format
 msgid "Google · %s"
-msgstr ""
+msgstr "Google · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -125,12 +125,18 @@ msgstr "Kalendri nimi"
 
 #: src/cc-accounts.c
 msgid "Review Changes…"
-msgstr ""
+msgstr "Vaata muudatused üle…"
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Delete “%s”"
 msgstr "Kustuta „%s“"
+
+#: src/cc-accounts.c src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr ""
+"Faili %s ei saanud lugeda; see jäetakse muutmata, kuni seda saab lugeda"
 
 #: src/cc-accounts.c
 msgid "New Calendar"
@@ -184,20 +190,20 @@ msgstr "Kalendritega ei saadud ühendust: %s"
 
 #: src/cc-accounts.c
 msgid "the sign-in stopped"
-msgstr ""
+msgstr "sisselogimine katkes"
 
 #: src/cc-accounts.c
 msgid "Sign in to Google in the browser, then come back here."
-msgstr ""
+msgstr "Logi brauseris Google'isse sisse ja tule siis siia tagasi."
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Could not open the browser (%s). Open the sign-in page with the link."
-msgstr ""
+msgstr "Brauseri avamine nurjus (%s). Ava sisselogimisleht lingi kaudu."
 
 #: src/cc-accounts.c
 msgid "Opening Google’s sign-in page…"
-msgstr ""
+msgstr "Google'i sisselogimislehe avamine…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -214,15 +220,15 @@ msgstr "Parooli salvestamine võtmerõngasse nurjus"
 
 #: src/cc-accounts.c
 msgid "Connect Google"
-msgstr ""
+msgstr "Google'i ühendamine"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
-msgstr ""
+msgstr "Nextcloudi ühendamine"
 
 #: src/cc-accounts.c
 msgid "Connect iCloud"
-msgstr ""
+msgstr "iCloudi ühendamine"
 
 #: src/cc-accounts.c
 msgid "Add a CalDAV Account"
@@ -238,24 +244,30 @@ msgid ""
 "there: the keyring keeps only the permission to reach your calendars, which "
 "you can take back in your Google Account."
 msgstr ""
+"Google'i sisselogimisleht avaneb brauseris. Sinu Google'i parool jääb sinna: "
+"võtmerõngas hoiab ainult luba sinu kalendritele ligi pääseda ja selle saad "
+"oma Google'i kontol tagasi võtta."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
-msgstr ""
+msgstr "Apple'i _konto"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr ""
+msgstr "Rakenduspõhine _parool"
 
 #: src/cc-accounts.c
 msgid ""
 "Not your Apple Account password: create one at account.apple.com, under Sign-"
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
+"See pole sinu Apple'i konto parool: loo see aadressil account.apple.com "
+"jaotises Sign-In and Security › App-Specific Passwords. Selleks on vaja "
+"kaheastmelist autentimist."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
-msgstr ""
+msgstr "Kuidas luua rakenduspõhist parooli"
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -266,9 +278,8 @@ msgid "_User"
 msgstr "_Kasutaja"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "App _Password"
-msgstr "_Parool"
+msgstr "Rakenduse _parool"
 
 #: src/cc-accounts.c
 msgid "_Password"
@@ -279,10 +290,12 @@ msgid ""
 "Create an app password in Nextcloud under Settings › Security › Devices & "
 "sessions."
 msgstr ""
+"Loo Nextcloudis rakenduse parool: Seadistused › Turvalisus › Seadmed & "
+"sessioonid."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"
-msgstr ""
+msgstr "_Logi sisse Google'iga"
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -290,28 +303,27 @@ msgstr "_Otsi kalendreid"
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
-msgstr ""
+msgstr "Ava sisselogimisleht uuesti"
 
 #: src/cc-accounts.c
 msgid "_Google…"
-msgstr ""
+msgstr "_Google…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
-msgstr ""
+msgstr "_Nextcloud…"
 
 #: src/cc-accounts.c
 msgid "_iCloud…"
-msgstr ""
+msgstr "_iCloud…"
 
 #: src/cc-accounts.c
 msgid "Other _CalDAV Server…"
-msgstr ""
+msgstr "Muu _CalDAV-server…"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "Add _Account"
-msgstr "Lisa _CalDAV-konto…"
+msgstr "Lisa _konto"
 
 #: src/cc-accounts.c
 msgid "Calendars and Accounts"
@@ -338,12 +350,6 @@ msgctxt "event"
 msgid "all day"
 msgstr "kogu päev"
 
-#: src/cc-app.c
-#, c-format
-msgid "%s could not be read; it is left as it is until it can"
-msgstr ""
-"Faili %s ei saanud lugeda; see jäetakse muutmata, kuni seda saab lugeda"
-
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Time and calendar"
 msgstr "Kellaaeg ja kalender"
@@ -362,15 +368,15 @@ msgstr "Täielik"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Cyan LCD"
-msgstr ""
+msgstr "Tsüaan-LCD"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Red LED"
-msgstr ""
+msgstr "Punane LED"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Monochrome"
-msgstr ""
+msgstr "Ühevärviline"
 
 #: src/cc-app.c
 msgid "Could not save the settings"
@@ -394,16 +400,15 @@ msgstr "_Paigutus"
 
 #: src/cc-app.c
 msgid "S_tyle"
-msgstr ""
+msgstr "_Stiil"
 
 #: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "_24-tunnine kell"
 
 #: src/cc-app.c
-#, fuzzy
 msgid "Blin_k seconds"
-msgstr "Näita sekundeid"
+msgstr "_Vilkuvad sekundid"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -426,18 +431,16 @@ msgid "Personal"
 msgstr "Isiklik"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not drop the change"
-msgstr "Kalendri eksportimine nurjus"
+msgstr "Muudatuse hülgamine nurjus"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not restore the change"
-msgstr "Kalendri eksportimine nurjus"
+msgstr "Muudatuse taastamine nurjus"
 
 #: src/cc-conflicts.c
 msgid "The change was restored, but its kept copy could not be removed"
-msgstr ""
+msgstr "Muudatus taastati, kuid selle hoiule pandud koopia eemaldamine nurjus"
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c
@@ -447,67 +450,65 @@ msgstr "Sündmus"
 
 #: src/cc-conflicts.c
 msgid "Made here"
-msgstr ""
+msgstr "Tehtud siin"
 
 #: src/cc-conflicts.c
 msgid "Now, from the server"
-msgstr ""
+msgstr "Nüüd, serverist"
 
 #: src/cc-conflicts.c
 msgid "Now: deleted"
-msgstr ""
+msgstr "Nüüd: kustutatud"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Title"
-msgstr "_Pealkiri"
+msgstr "Pealkiri"
 
 #: src/cc-conflicts.c
 msgid "When"
-msgstr ""
+msgstr "Millal"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Repeats"
-msgstr "Ko_rdumine"
+msgstr "Kordumine"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Place"
-msgstr "K_oht"
+msgstr "Koht"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Notes"
-msgstr "M_ärkmed"
+msgstr "Märkmed"
 
 #: src/cc-conflicts.c
 msgid "Keep the Server’s"
-msgstr ""
+msgstr "Jäta serveri oma"
 
 #: src/cc-conflicts.c
 msgid "Keep It Deleted"
-msgstr ""
+msgstr "Jäta kustutatuks"
 
 #: src/cc-conflicts.c
 msgid "Use Mine"
-msgstr ""
+msgstr "Kasuta minu oma"
 
 #: src/cc-conflicts.c
 #, c-format
 msgid "Changes Replaced in “%s”"
-msgstr ""
+msgstr "Asendatud muudatused kalendris „%s“"
 
 #: src/cc-conflicts.c
 msgid ""
 "These changes were made here while the server changed the same events. The "
 "server’s version is in the calendar now; choose which one stays."
 msgstr ""
+"Need muudatused tehti siin ajal, kui server muutis samu sündmusi. Kalendris "
+"on nüüd serveri versioon; vali, kumb jääb."
 
 #: src/cc-conflicts.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read %s: %s"
-msgstr "Kalendritega ei saadud ühendust: %s"
+msgstr "Faili %s lugemine nurjus: %s"
 
 #: src/cc-dockapp.c
 msgid "Open Calendar"
@@ -523,16 +524,15 @@ msgstr "Paigutus"
 
 #: src/cc-dockapp.c
 msgid "Style"
-msgstr ""
+msgstr "Stiil"
 
 #: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "24-tunnine kell"
 
 #: src/cc-dockapp.c
-#, fuzzy
 msgid "Blink seconds"
-msgstr "Näita sekundeid"
+msgstr "Vilkuvad sekundid"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
@@ -760,36 +760,36 @@ msgstr[1] "+%d sündmust"
 #, c-format
 msgctxt "face"
 msgid "Total: %d"
-msgstr ""
+msgstr "Kokku: %d"
 
 #. TRANSLATORS: time to go in days, hours and minutes on the 56 px
 #. * face, eg. "28d 03h 17m": one letter per unit
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh %02dm"
-msgstr "%d h %02d pärast"
+msgstr "%dp %02dh %02dm"
 
 #. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh"
-msgstr "%d h %02d pärast"
+msgstr "%dp %02dh"
 
 #. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dh %02dm"
-msgstr "%d h %02d pärast"
+msgstr "%dh %02dm"
 
 #. TRANSLATORS: time to go in minutes, eg. "17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dm"
-msgstr "veel %d"
+msgstr "%dm"
 
 #: src/cc-face.c
 msgctxt "face"
@@ -803,67 +803,69 @@ msgstr "AJAKAVA"
 
 #: src/cc-google.c
 msgid "This page does not belong to the sign-in under way."
-msgstr ""
+msgstr "See leht ei kuulu käimasoleva sisselogimise juurde."
 
 #: src/cc-google.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
-msgstr ""
+msgstr "Liiga palju tagasipöördumisi teisest sisselogimisest; proovi uuesti"
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
-msgstr ""
+msgstr "Sisselogimine tühistati brauseris"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google refused the sign-in: %s"
-msgstr ""
+msgstr "Google keeldus sisselogimisest: %s"
 
 #: src/cc-google.c
 msgid "no code"
-msgstr ""
+msgstr "autoriseerimiskood puudub"
 
 #: src/cc-google.c
 msgid "Signed in. You can close this page and go back to the calendar."
-msgstr ""
+msgstr "Sisse logitud. Võid selle lehe sulgeda ja kalendrisse naasta."
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
-msgstr ""
+msgstr "Sisselogimine ei lõppenud %d minutiga"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply does not name the account"
-msgstr ""
+msgstr "Google'i vastus ei nimeta kontot"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr ""
+msgstr "Google ei aktsepteeri enam seda sisselogimist (%s); logi uuesti sisse"
 
 #: src/cc-google.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "%s: the server answered %u %s"
 msgid "Google answered %u %s"
-msgstr "%s: server vastas %u %s"
+msgstr "Google vastas %u %s"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no access token"
-msgstr ""
+msgstr "Google'i vastuses pole juurdepääsutõendit"
 
 #: src/cc-google.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr ""
+"Sisselogimine ei andnud kalendritele juurdepääsu; logi uuesti sisse ja luba "
+"see"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no refresh token"
-msgstr ""
+msgstr "Google'i vastuses pole värskendustõendit"
 
 #: src/cc-popup.c
 #, c-format
@@ -902,9 +904,8 @@ msgid "No events"
 msgstr "Sündmusi pole"
 
 #: src/cc-popup.c
-#, fuzzy
 msgid "Close"
-msgstr "Sul_ge"
+msgstr "Sulge"
 
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
@@ -1001,9 +1002,9 @@ msgid "%s: no calendar of events there"
 msgstr "%s: seal pole sündmuste kalendrit"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not move %s to %s: %s\n"
-msgstr "Kalendritega ei saadud ühendust: %s"
+msgstr "Faili %s teisaldamine asukohta %s nurjus: %s\n"
 
 #: src/cc-sync.c
 #, c-format
@@ -1035,12 +1036,12 @@ msgstr[1] "Serveris olevat %u sündmust ei saanud lugeda"
 #: src/cc-sync.c
 #, c-format
 msgid "This build cannot sign in to Google: it has no client ID"
-msgstr ""
+msgstr "See järk ei saa Google'isse sisse logida: sel puudub kliendi ID"
 
 #: src/cc-sync.c
 #, c-format
 msgid "Google sign-in of %s"
-msgstr ""
+msgstr "Kasutaja %s Google'i sisselogimine"
 
 #: src/cc-sync.c
 #, c-format
@@ -1048,10 +1049,10 @@ msgid "%s: %s; starting over\n"
 msgstr "%s: %s; alustatakse otsast peale\n"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "The password of %s is not in the keyring"
 msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "Kasutaja %s parooli pole võtmerõngas"
+msgstr "Kasutaja %s Google'i sisselogimist pole võtmerõngas; logi uuesti sisse"
 
 #: src/cc-sync.c
 #, c-format
@@ -1091,7 +1092,7 @@ msgstr "NIMI"
 
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
-msgstr ""
+msgstr "Logi brauseris Google'i kontole sisse ja loetle selle kalendrid"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

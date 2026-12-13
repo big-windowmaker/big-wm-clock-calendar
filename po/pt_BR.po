@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:39-0300\n"
+"POT-Creation-Date: 2026-12-13 14:11-0300\n"
 "PO-Revision-Date: 2026-12-11 19:11-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -131,6 +131,11 @@ msgstr "Revisar alterações…"
 #, c-format
 msgid "Delete “%s”"
 msgstr "Excluir “%s”"
+
+#: src/cc-accounts.c src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "%s não pôde ser lido; fica como está até poder ser lido"
 
 #: src/cc-accounts.c
 msgid "New Calendar"
@@ -345,11 +350,6 @@ msgstr "Sincronizar agora"
 msgctxt "event"
 msgid "all day"
 msgstr "dia inteiro"
-
-#: src/cc-app.c
-#, c-format
-msgid "%s could not be read; it is left as it is until it can"
-msgstr "%s não pôde ser lido; fica como está até poder ser lido"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Time and calendar"

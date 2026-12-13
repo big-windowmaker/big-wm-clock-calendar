@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:39-0300\n"
+"POT-Creation-Date: 2026-12-13 14:11-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -59,9 +59,9 @@ msgid "Synced on %s"
 msgstr "%s に同期しました"
 
 #: src/cc-accounts.c
-#, fuzzy, c-format
+#, c-format
 msgid "%s. The server replaced changes made here"
-msgstr "%s。サーバーによって置き換えられた変更は %s に保存されています"
+msgstr "%s。ここで行った変更はサーバーによって置き換えられました"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
@@ -70,7 +70,7 @@ msgstr "まだ同期していません"
 #: src/cc-accounts.c
 #, c-format
 msgid "Google · %s"
-msgstr ""
+msgstr "Google · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -124,12 +124,17 @@ msgstr "カレンダー名"
 
 #: src/cc-accounts.c
 msgid "Review Changes…"
-msgstr ""
+msgstr "変更を確認…"
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Delete “%s”"
 msgstr "「%s」を削除"
+
+#: src/cc-accounts.c src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "%s を読み込めませんでした。読み込めるようになるまでそのままにします"
 
 #: src/cc-accounts.c
 msgid "New Calendar"
@@ -183,20 +188,21 @@ msgstr "カレンダーにアクセスできませんでした: %s"
 
 #: src/cc-accounts.c
 msgid "the sign-in stopped"
-msgstr ""
+msgstr "ログインが中断されました"
 
 #: src/cc-accounts.c
 msgid "Sign in to Google in the browser, then come back here."
-msgstr ""
+msgstr "ブラウザーで Google にログインしてから、ここに戻ってください。"
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Could not open the browser (%s). Open the sign-in page with the link."
 msgstr ""
+"ブラウザーを開けませんでした (%s)。リンクからログインページを開いてください。"
 
 #: src/cc-accounts.c
 msgid "Opening Google’s sign-in page…"
-msgstr ""
+msgstr "Google のログインページを開いています…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -213,15 +219,15 @@ msgstr "パスワードをキーリングに保存できませんでした"
 
 #: src/cc-accounts.c
 msgid "Connect Google"
-msgstr ""
+msgstr "Google に接続"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
-msgstr ""
+msgstr "Nextcloud に接続"
 
 #: src/cc-accounts.c
 msgid "Connect iCloud"
-msgstr ""
+msgstr "iCloud に接続"
 
 #: src/cc-accounts.c
 msgid "Add a CalDAV Account"
@@ -237,24 +243,30 @@ msgid ""
 "there: the keyring keeps only the permission to reach your calendars, which "
 "you can take back in your Google Account."
 msgstr ""
+"Google のログインページがブラウザーで開きます。Google のパスワードはブラウ"
+"ザー側にとどまり、キーリングにはカレンダーへのアクセス許可だけが保存されま"
+"す。この許可は Google アカウントで取り消せます。"
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
-msgstr ""
+msgstr "Apple Account(_U)"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr ""
+msgstr "アプリ用パスワード(_P)"
 
 #: src/cc-accounts.c
 msgid ""
 "Not your Apple Account password: create one at account.apple.com, under Sign-"
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
+"Apple Account のパスワードではありません。account.apple.com の「サインインと"
+"セキュリティ」›「アプリ用パスワード」で作成してください。2ファクタ認証が必要"
+"です。"
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
-msgstr ""
+msgstr "アプリ用パスワードの作成方法"
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -265,9 +277,8 @@ msgid "_User"
 msgstr "ユーザー(_U)"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "App _Password"
-msgstr "パスワード(_P)"
+msgstr "アプリパスワード(_P)"
 
 #: src/cc-accounts.c
 msgid "_Password"
@@ -278,10 +289,12 @@ msgid ""
 "Create an app password in Nextcloud under Settings › Security › Devices & "
 "sessions."
 msgstr ""
+"Nextcloud の「設定」›「セキュリティ」›「デバイスとセッション」でアプリパス"
+"ワードを作成してください。"
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"
-msgstr ""
+msgstr "Google でログイン(_S)"
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -289,28 +302,27 @@ msgstr "カレンダーを検索(_F)"
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
-msgstr ""
+msgstr "ログインページをもう一度開く"
 
 #: src/cc-accounts.c
 msgid "_Google…"
-msgstr ""
+msgstr "_Google…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
-msgstr ""
+msgstr "_Nextcloud…"
 
 #: src/cc-accounts.c
 msgid "_iCloud…"
-msgstr ""
+msgstr "_iCloud…"
 
 #: src/cc-accounts.c
 msgid "Other _CalDAV Server…"
-msgstr ""
+msgstr "その他の CalDAV サーバー(_C)…"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "Add _Account"
-msgstr "CalDAV アカウントを追加(_A)…"
+msgstr "アカウントを追加(_A)"
 
 #: src/cc-accounts.c
 msgid "Calendars and Accounts"
@@ -337,11 +349,6 @@ msgctxt "event"
 msgid "all day"
 msgstr "終日"
 
-#: src/cc-app.c
-#, c-format
-msgid "%s could not be read; it is left as it is until it can"
-msgstr "%s を読み込めませんでした。読み込めるようになるまでそのままにします"
-
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Time and calendar"
 msgstr "時刻とカレンダー"
@@ -360,15 +367,15 @@ msgstr "すべて"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Cyan LCD"
-msgstr ""
+msgstr "シアン LCD"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Red LED"
-msgstr ""
+msgstr "赤色 LED"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Monochrome"
-msgstr ""
+msgstr "モノクロ"
 
 #: src/cc-app.c
 msgid "Could not save the settings"
@@ -392,16 +399,15 @@ msgstr "レイアウト(_L)"
 
 #: src/cc-app.c
 msgid "S_tyle"
-msgstr ""
+msgstr "スタイル(_T)"
 
 #: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "24 時間表示(_2)"
 
 #: src/cc-app.c
-#, fuzzy
 msgid "Blin_k seconds"
-msgstr "秒を表示"
+msgstr "秒を点滅(_K)"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -424,18 +430,16 @@ msgid "Personal"
 msgstr "個人"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not drop the change"
-msgstr "カレンダーをエクスポートできませんでした"
+msgstr "変更を破棄できませんでした"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not restore the change"
-msgstr "カレンダーをエクスポートできませんでした"
+msgstr "変更を復元できませんでした"
 
 #: src/cc-conflicts.c
 msgid "The change was restored, but its kept copy could not be removed"
-msgstr ""
+msgstr "変更は復元されましたが、保管していたコピーを削除できませんでした"
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c
@@ -445,67 +449,66 @@ msgstr "予定"
 
 #: src/cc-conflicts.c
 msgid "Made here"
-msgstr ""
+msgstr "ここでの変更"
 
 #: src/cc-conflicts.c
 msgid "Now, from the server"
-msgstr ""
+msgstr "現在: サーバーの内容"
 
 #: src/cc-conflicts.c
 msgid "Now: deleted"
-msgstr ""
+msgstr "現在: 削除済み"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Title"
-msgstr "タイトル(_I)"
+msgstr "タイトル"
 
 #: src/cc-conflicts.c
 msgid "When"
-msgstr ""
+msgstr "日時"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Repeats"
-msgstr "繰り返し(_R)"
+msgstr "繰り返し"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Place"
-msgstr "場所(_P)"
+msgstr "場所"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Notes"
-msgstr "メモ(_O)"
+msgstr "メモ"
 
 #: src/cc-conflicts.c
 msgid "Keep the Server’s"
-msgstr ""
+msgstr "サーバー側を残す"
 
 #: src/cc-conflicts.c
 msgid "Keep It Deleted"
-msgstr ""
+msgstr "削除したままにする"
 
 #: src/cc-conflicts.c
 msgid "Use Mine"
-msgstr ""
+msgstr "自分の変更を使用"
 
 #: src/cc-conflicts.c
 #, c-format
 msgid "Changes Replaced in “%s”"
-msgstr ""
+msgstr "カレンダー「%s」で置き換えられた変更"
 
 #: src/cc-conflicts.c
 msgid ""
 "These changes were made here while the server changed the same events. The "
 "server’s version is in the calendar now; choose which one stays."
 msgstr ""
+"これらの変更は、サーバー側で同じ予定が変更されている間にここで行われました。"
+"現在カレンダーにはサーバー側の内容が入っています。どちらを残すか選択してくだ"
+"さい。"
 
 #: src/cc-conflicts.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read %s: %s"
-msgstr "カレンダーにアクセスできませんでした: %s"
+msgstr "%s を読み込めませんでした: %s"
 
 #: src/cc-dockapp.c
 msgid "Open Calendar"
@@ -521,16 +524,15 @@ msgstr "レイアウト"
 
 #: src/cc-dockapp.c
 msgid "Style"
-msgstr ""
+msgstr "スタイル"
 
 #: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "24 時間表示"
 
 #: src/cc-dockapp.c
-#, fuzzy
 msgid "Blink seconds"
-msgstr "秒を表示"
+msgstr "秒を点滅"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
@@ -756,36 +758,36 @@ msgstr[0] "+%d 件"
 #, c-format
 msgctxt "face"
 msgid "Total: %d"
-msgstr ""
+msgstr "合計: %d"
 
 #. TRANSLATORS: time to go in days, hours and minutes on the 56 px
 #. * face, eg. "28d 03h 17m": one letter per unit
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh %02dm"
-msgstr "%d時間%02d分後"
+msgstr "%d日%02d時%02d分"
 
 #. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh"
-msgstr "%d時間%02d分後"
+msgstr "%d日%02d時間"
 
 #. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dh %02dm"
-msgstr "%d時間%02d分後"
+msgstr "%d時間%02d分"
 
 #. TRANSLATORS: time to go in minutes, eg. "17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dm"
-msgstr "ほか %d 件"
+msgstr "%d分"
 
 #: src/cc-face.c
 msgctxt "face"
@@ -799,67 +801,71 @@ msgstr "予定"
 
 #: src/cc-google.c
 msgid "This page does not belong to the sign-in under way."
-msgstr ""
+msgstr "このページは進行中のログインのものではありません。"
 
 #: src/cc-google.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
-msgstr ""
+msgstr "別のログインからの応答が多すぎます。もう一度お試しください"
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
-msgstr ""
+msgstr "ブラウザーでログインがキャンセルされました"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google refused the sign-in: %s"
-msgstr ""
+msgstr "Google がログインを拒否しました: %s"
 
 #: src/cc-google.c
 msgid "no code"
-msgstr ""
+msgstr "認可コードなし"
 
 #: src/cc-google.c
 msgid "Signed in. You can close this page and go back to the calendar."
-msgstr ""
+msgstr "ログインしました。このページを閉じてカレンダーに戻れます。"
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
-msgstr ""
+msgstr "ログインが %d 分以内に完了しませんでした"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply does not name the account"
-msgstr ""
+msgstr "Google の応答にアカウントが示されていません"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google no longer accepts this sign-in (%s); sign in again"
 msgstr ""
+"Google はこのログインを受け付けなくなりました (%s)。もう一度ログインしてくだ"
+"さい"
 
 #: src/cc-google.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "%s: the server answered %u %s"
 msgid "Google answered %u %s"
-msgstr "%s: サーバーの応答: %u %s"
+msgstr "Google の応答: %u %s"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no access token"
-msgstr ""
+msgstr "Google の応答にアクセストークンが含まれていません"
 
 #: src/cc-google.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr ""
+"ログインでカレンダーへのアクセスが許可されませんでした。もう一度ログインして"
+"許可してください"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no refresh token"
-msgstr ""
+msgstr "Google の応答にリフレッシュトークンが含まれていません"
 
 #: src/cc-popup.c
 #, c-format
@@ -897,9 +903,8 @@ msgid "No events"
 msgstr "予定はありません"
 
 #: src/cc-popup.c
-#, fuzzy
 msgid "Close"
-msgstr "閉じる(_C)"
+msgstr "閉じる"
 
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
@@ -996,9 +1001,9 @@ msgid "%s: no calendar of events there"
 msgstr "%s: そこには予定のカレンダーがありません"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not move %s to %s: %s\n"
-msgstr "カレンダーにアクセスできませんでした: %s"
+msgstr "%s を %s に移動できませんでした: %s\n"
 
 #: src/cc-sync.c
 #, c-format
@@ -1029,12 +1034,12 @@ msgstr[0] "サーバー上の %u 件の予定を読み込めませんでした"
 #: src/cc-sync.c
 #, c-format
 msgid "This build cannot sign in to Google: it has no client ID"
-msgstr ""
+msgstr "このビルドは Google にログインできません: クライアント ID がありません"
 
 #: src/cc-sync.c
 #, c-format
 msgid "Google sign-in of %s"
-msgstr ""
+msgstr "%s の Google ログイン"
 
 #: src/cc-sync.c
 #, c-format
@@ -1042,10 +1047,11 @@ msgid "%s: %s; starting over\n"
 msgstr "%s: %s。最初からやり直します\n"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "The password of %s is not in the keyring"
 msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "%s のパスワードがキーリングにありません"
+msgstr ""
+"%s の Google ログインがキーリングにありません。もう一度ログインしてください"
 
 #: src/cc-sync.c
 #, c-format
@@ -1087,6 +1093,7 @@ msgstr "名前"
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr ""
+"ブラウザーで Google アカウントにログインし、そのカレンダーを一覧表示する"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"
