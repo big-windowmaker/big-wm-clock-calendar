@@ -1045,9 +1045,9 @@ act_import(GSimpleAction *a, GVariant *p, gpointer data)
             cc_app_error(w->win, _("Could not import the events"), err);
             g_error_free(err);
         } else {
-            GtkWidget *m = gtk_message_dialog_new(GTK_WINDOW(w->win), GTK_DIALOG_MODAL, GTK_MESSAGE_INFO,
-                                                  GTK_BUTTONS_CLOSE,
-                                                  g_dngettext(NULL, "%d event imported.", "%d events imported.", n), n);
+            char *text = g_strdup_printf(g_dngettext(NULL, "%d event imported.", "%d events imported.", n), n);
+            GtkWidget *m = cc_app_message_new(GTK_WINDOW(w->win), GTK_MESSAGE_INFO, GTK_BUTTONS_CLOSE, text);
+            g_free(text);
             gtk_dialog_run(GTK_DIALOG(m));
             gtk_widget_destroy(m);
             cc_app_changed(w->app, id);

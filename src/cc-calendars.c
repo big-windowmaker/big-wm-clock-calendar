@@ -69,7 +69,7 @@ by_name(gconstpointer a, gconstpointer b)
     int r = g_utf8_collate(fx, fy);
     g_free(fx);
     g_free(fy);
-    return r;
+    return r ? r : strcmp(x->id, y->id);
 }
 
 gboolean
@@ -210,6 +210,8 @@ cc_calendars_add(GPtrArray *list, const char *name)
     char *id = cc_calendars_new_id(list, name);
     CcCalendar *c = calendar_new(list, id, name);
     g_free(id);
+    /* in the order the file is read back in */
+    g_ptr_array_sort(list, by_name);
     return c;
 }
 

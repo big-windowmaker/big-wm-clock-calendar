@@ -139,8 +139,7 @@ on_name_focus_out(GtkWidget *e, GdkEvent *ev, CcAccounts *a)
 static gboolean
 ask(GtkWidget *parent, const char *question, const char *detail, const char *action)
 {
-    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(parent), GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
-                                          GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, "%s", question);
+    GtkWidget *d = cc_app_message_new(GTK_WINDOW(parent), GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, question);
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s", detail);
     gtk_dialog_add_button(GTK_DIALOG(d), _("_Cancel"), GTK_RESPONSE_CANCEL);
     GtkWidget *b = gtk_dialog_add_button(GTK_DIALOG(d), action, GTK_RESPONSE_ACCEPT);
@@ -308,6 +307,22 @@ signature(CcAccounts *a)
     return g_string_free(s, FALSE);
 }
 
+static GtkWidget *
+name_entry(CcAccounts *a, const char *id)
+{
+    GtkWidget *found = NULL;
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(a->list));
+    for (GList *r = rows; r && !found; r = r->next) {
+        GtkWidget *name = g_object_get_data(G_OBJECT(gtk_bin_get_child(GTK_BIN(r->data))), "name");
+        if (name && g_strcmp0(g_object_get_data(G_OBJECT(name), "calendar"), id) == 0)
+            found = name;
+    }
+    g_list_free(rows);
+    return found;
+}
+
+/* A name being typed survives a rebuild: a sync finishing while it is typed,
+ * or the list read back in another order. */
 static void
 build_rows(CcAccounts *a)
 {
@@ -318,6 +333,16 @@ build_rows(CcAccounts *a)
     }
     g_free(a->shown);
     a->shown = now;
+    GtkWidget *focus = gtk_window_get_focus(GTK_WINDOW(a->dialog));
+    char *editing = NULL, *typed = NULL;
+    int position = 0;
+    if (focus && GTK_IS_ENTRY(focus) && gtk_widget_is_ancestor(focus, a->list)) {
+        editing = g_strdup(g_object_get_data(G_OBJECT(focus), "calendar"));
+        typed = g_strdup(gtk_entry_get_text(GTK_ENTRY(focus)));
+        position = gtk_editable_get_position(GTK_EDITABLE(focus));
+        /* not applied as it goes away */
+        g_signal_handlers_disconnect_by_func(focus, on_name_focus_out, a);
+    }
     cc_clear(a->list);
     gboolean remote = FALSE;
     for (guint i = 0; i < a->app->calendars->len; i++) {
@@ -327,6 +352,14 @@ build_rows(CcAccounts *a)
     }
     gtk_widget_set_sensitive(a->sync, remote);
     gtk_widget_show_all(a->list);
+    GtkWidget *name = editing ? name_entry(a, editing) : NULL;
+    if (name) {
+        gtk_entry_set_text(GTK_ENTRY(name), typed);
+        gtk_widget_grab_focus(name);
+        gtk_editable_set_position(GTK_EDITABLE(name), position);
+    }
+    g_free(editing);
+    g_free(typed);
 }
 
 void
@@ -344,14 +377,10 @@ on_new_local(GtkButton *b, CcAccounts *a)
     char *id = g_strdup(c->id);
     save_or_warn(a);
     build_rows(a);
-    GList *rows = gtk_container_get_children(GTK_CONTAINER(a->list));
-    for (GList *r = rows; r; r = r->next) {
-        GtkWidget *box = gtk_bin_get_child(GTK_BIN(r->data));
-        GtkWidget *name = g_object_get_data(G_OBJECT(box), "name");
-        if (name && g_strcmp0(g_object_get_data(G_OBJECT(name), "calendar"), id) == 0)
-            gtk_widget_grab_focus(name);
-    }
-    g_list_free(rows);
+    /* focused with its text selected: typing names it */
+    GtkWidget *name = name_entry(a, id);
+    if (name)
+        gtk_widget_grab_focus(name);
     g_free(id);
 }
 
@@ -687,8 +716,10 @@ cc_accounts_present(CcApp *app, GtkWindow *parent)
     CcAccounts *a = g_new0(CcAccounts, 1);
     a->app = app;
     app->accounts = a;
+    /* modal, as the event editor */
     a->dialog = gtk_dialog_new_with_buttons(_("Calendars and Accounts"), parent,
-                                            GTK_DIALOG_DESTROY_WITH_PARENT, _("_Close"), GTK_RESPONSE_CLOSE, NULL);
+                                            GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT, _("_Close"),
+                                            GTK_RESPONSE_CLOSE, NULL);
     gtk_window_set_default_size(GTK_WINDOW(a->dialog), 560, 460);
     gtk_application_add_window(app->app, GTK_WINDOW(a->dialog));
     g_signal_connect(a->dialog, "destroy", G_CALLBACK(on_destroy), a);

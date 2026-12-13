@@ -49,6 +49,9 @@ gboolean cc_app_save_calendars(CcApp *app, GError **error);
 gboolean cc_app_save_settings(CcApp *app, GError **error);
 /* Shows an error in a dialog over parent. */
 void cc_app_error(GtkWidget *parent, const char *what, const GError *error);
+/* A message dialog titled with the program's name: an untitled window shows
+ * as an unnamed one in Window Maker's title bar. */
+GtkWidget *cc_app_message_new(GtkWindow *parent, GtkMessageType type, GtkButtonsType buttons, const char *text);
 /* Occurrences of the visible calendars in [from, to). */
 GPtrArray *cc_app_events(CcApp *app, GDateTime *from, GDateTime *to);
 const CcCalendar *cc_app_calendar(CcApp *app, const char *id);

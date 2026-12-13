@@ -76,12 +76,20 @@ cc_app_dot(CcApp *app, const char *calendar)
     return g_strdup_printf("<span foreground=\"%s\">●</span>", c ? c->color : "#888888");
 }
 
+GtkWidget *
+cc_app_message_new(GtkWindow *parent, GtkMessageType type, GtkButtonsType buttons, const char *text)
+{
+    GtkWidget *d = gtk_message_dialog_new(parent, GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT, type, buttons,
+                                          "%s", text);
+    gtk_window_set_title(GTK_WINDOW(d), g_get_application_name());
+    return d;
+}
+
 void
 cc_app_error(GtkWidget *parent, const char *what, const GError *error)
 {
-    GtkWidget *d = gtk_message_dialog_new(parent ? GTK_WINDOW(gtk_widget_get_toplevel(parent)) : NULL,
-                                          GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT, GTK_MESSAGE_ERROR,
-                                          GTK_BUTTONS_CLOSE, "%s", what);
+    GtkWidget *d = cc_app_message_new(parent ? GTK_WINDOW(gtk_widget_get_toplevel(parent)) : NULL,
+                                      GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE, what);
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s", error ? error->message : "");
     gtk_dialog_run(GTK_DIALOG(d));
     gtk_widget_destroy(d);

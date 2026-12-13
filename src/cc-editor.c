@@ -207,8 +207,7 @@ on_changed(GtkWidget *w, Editor *ed)
 static int
 ask_scope(Editor *ed, const char *question, const char *this_label, const char *all_label)
 {
-    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(ed->dialog), GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
-                                          GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, "%s", question);
+    GtkWidget *d = cc_app_message_new(GTK_WINDOW(ed->dialog), GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, question);
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s",
                                              _("The event repeats. The change can be only for this day, or for "
                                                "every repetition."));
@@ -223,8 +222,7 @@ ask_scope(Editor *ed, const char *question, const char *this_label, const char *
 static gboolean
 confirm(Editor *ed, const char *question, const char *action)
 {
-    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(ed->dialog), GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
-                                          GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, "%s", question);
+    GtkWidget *d = cc_app_message_new(GTK_WINDOW(ed->dialog), GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, question);
     gtk_dialog_add_buttons(GTK_DIALOG(d), _("_Cancel"), GTK_RESPONSE_CANCEL, action, GTK_RESPONSE_ACCEPT, NULL);
     GtkWidget *b = gtk_dialog_get_widget_for_response(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT);
     gtk_style_context_add_class(gtk_widget_get_style_context(b), "destructive-action");
@@ -485,8 +483,12 @@ cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *st
     gtk_window_set_title(GTK_WINDOW(ed->dialog), event ? (ed->read_only ? _("Event") : _("Edit Event"))
                                                        : _("New Event"));
     gtk_window_set_default_size(GTK_WINDOW(ed->dialog), 460, -1);
-    if (parent)
+    /* modal: wlmaker shows a transient X11 window that is not modal as a
+     * popup, without a frame or the keyboard */
+    if (parent) {
         gtk_window_set_transient_for(GTK_WINDOW(ed->dialog), parent);
+        gtk_window_set_modal(GTK_WINDOW(ed->dialog), TRUE);
+    }
     gtk_application_add_window(app->app, GTK_WINDOW(ed->dialog));
     if (ed->old && !ed->read_only) {
         GtkWidget *del = gtk_dialog_add_button(GTK_DIALOG(ed->dialog), _("_Delete"), RESPONSE_DELETE);
