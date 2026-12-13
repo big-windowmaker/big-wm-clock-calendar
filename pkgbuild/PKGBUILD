@@ -11,7 +11,7 @@
 # Contas Google: o cliente OAuth do projeto (docs/google-oauth.md) em
 # GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET; sem eles, o menu não oferece Google.
 pkgname=big-wm-clock-calendar
-pkgver=0.1.1
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Big WindowMaker: dock-app Relógio e Calendário, com agenda, lembretes e calendários Google, CalDAV e ICS"
 arch=('x86_64')
