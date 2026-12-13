@@ -20,7 +20,7 @@
 
 struct _CcAccounts {
     CcApp *app;
-    GtkWidget *dialog, *list, *sync;
+    GtkWidget *dialog, *list, *adding, *sync;
     char *shown; /* what the rows show, to rebuild them only on a change */
 };
 
@@ -170,7 +170,8 @@ forget_secrets(CcAccounts *a, CcKind kind, const char *id, const char *url, cons
                                    NULL);
         return;
     }
-    if (kind != CC_KIND_CALDAV || !url || !user)
+    /* a list that could not be read does not say which passwords are in use */
+    if (kind != CC_KIND_CALDAV || !url || !user || a->app->calendars_unread)
         return;
     char *server = cc_secret_server(url);
     gboolean used = FALSE;
@@ -406,7 +407,8 @@ build_rows(CcAccounts *a)
     }
     cc_clear(a->list);
     if (a->app->calendars_unread) {
-        /* the list shown is not the one on disk: saying so before an edit fails */
+        /* the list shown is not the one on disk: saying so before an edit
+         * fails, and nothing is added to it */
         char *text = g_strdup_printf(_("%s could not be read; it is left as it is until it can"),
                                      a->app->calendars_path);
         GtkWidget *l = gtk_label_new(text);
@@ -424,6 +426,7 @@ build_rows(CcAccounts *a)
         remote = remote || c->kind != CC_KIND_LOCAL;
     }
     gtk_widget_set_sensitive(a->sync, remote);
+    gtk_widget_set_sensitive(a->adding, !a->app->calendars_unread);
     gtk_widget_show_all(a->list);
     GtkWidget *name = editing ? name_entry(a, editing) : NULL;
     if (name) {
@@ -1140,9 +1143,11 @@ cc_accounts_present(CcApp *app, GtkWindow *parent)
     gtk_container_add(GTK_CONTAINER(content), sw);
     GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     g_object_set(bar, "margin", 8, NULL);
-    button(bar, _("_New Calendar"), G_CALLBACK(on_new_local), a);
-    button(bar, _("_Subscribe…"), G_CALLBACK(on_subscribe), a);
-    add_account_menu(bar, a);
+    a->adding = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    button(a->adding, _("_New Calendar"), G_CALLBACK(on_new_local), a);
+    button(a->adding, _("_Subscribe…"), G_CALLBACK(on_subscribe), a);
+    add_account_menu(a->adding, a);
+    gtk_container_add(GTK_CONTAINER(bar), a->adding);
     a->sync = gtk_button_new_from_icon_name("view-refresh-symbolic", GTK_ICON_SIZE_BUTTON);
     gtk_widget_set_tooltip_text(a->sync, _("Sync Now"));
     atk_object_set_name(gtk_widget_get_accessible(a->sync), _("Sync Now"));

@@ -195,8 +195,10 @@ reload(gpointer data)
         app->calendars = list;
         app->calendars_unread = FALSE;
     } else {
+        /* kept as it was, never written over the edit that broke it */
         g_warning("%s: %s", app->calendars_path, err->message);
         g_error_free(err);
+        app->calendars_unread = TRUE;
     }
     g_free(dir);
     cc_app_refresh(app);
