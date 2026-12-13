@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:07-0300\n"
+"POT-Creation-Date: 2026-12-13 12:39-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -164,6 +164,10 @@ msgid "Could not keep the address in the keyring"
 msgstr ""
 
 #: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr ""
+
+#: src/cc-accounts.c
 msgid "Choose the calendars to add:"
 msgstr ""
 
@@ -279,10 +283,6 @@ msgstr ""
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
-msgstr ""
-
-#: src/cc-accounts.c
-msgid "The password is kept in the keyring."
 msgstr ""
 
 #: src/cc-accounts.c
@@ -425,6 +425,10 @@ msgstr ""
 
 #: src/cc-conflicts.c
 msgid "Could not restore the change"
+msgstr ""
+
+#: src/cc-conflicts.c
+msgid "The change was restored, but its kept copy could not be removed"
 msgstr ""
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c

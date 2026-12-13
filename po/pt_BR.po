@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:07-0300\n"
+"POT-Creation-Date: 2026-12-13 12:39-0300\n"
 "PO-Revision-Date: 2026-12-11 19:11-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -167,6 +167,10 @@ msgid "Could not keep the address in the keyring"
 msgstr "Não foi possível guardar o endereço no chaveiro"
 
 #: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "A senha fica guardada no chaveiro."
+
+#: src/cc-accounts.c
 msgid "Choose the calendars to add:"
 msgstr "Escolha os calendários a adicionar:"
 
@@ -292,10 +296,6 @@ msgstr "_Entrar com o Google"
 #: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "_Procurar calendários"
-
-#: src/cc-accounts.c
-msgid "The password is kept in the keyring."
-msgstr "A senha fica guardada no chaveiro."
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
@@ -438,6 +438,10 @@ msgstr "Não foi possível descartar a alteração"
 #: src/cc-conflicts.c
 msgid "Could not restore the change"
 msgstr "Não foi possível restaurar a alteração"
+
+#: src/cc-conflicts.c
+msgid "The change was restored, but its kept copy could not be removed"
+msgstr "A alteração foi restaurada, mas a cópia guardada não pôde ser apagada"
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c

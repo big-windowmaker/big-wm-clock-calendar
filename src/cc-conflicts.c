@@ -141,15 +141,19 @@ on_use_mine(GtkButton *b, Conflicts *x)
     const char *file = g_object_get_data(G_OBJECT(b), "file"), *uid = g_object_get_data(G_OBJECT(b), "uid");
     char *path = cc_store_path(x->kept, file);
     GError *err = NULL;
-    gboolean ok = cc_store_take(x->app->store, x->calendar, path, uid, &err) && forget(x, file, uid, &err);
+    gboolean taken = cc_store_take(x->app->store, x->calendar, path, uid, &err);
     g_free(path);
-    if (ok) {
-        cc_app_changed(x->app, x->calendar);
-        row_done(x, GTK_WIDGET(b));
-    } else {
+    if (!taken) {
         cc_app_error(x->dialog, _("Could not restore the change"), err);
         g_error_free(err);
+        return;
     }
+    cc_app_changed(x->app, x->calendar);
+    if (!forget(x, file, uid, &err)) {
+        cc_app_error(x->dialog, _("The change was restored, but its kept copy could not be removed"), err);
+        g_error_free(err);
+    }
+    row_done(x, GTK_WIDGET(b));
 }
 
 static GtkWidget *

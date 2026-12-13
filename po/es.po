@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:07-0300\n"
+"POT-Creation-Date: 2026-12-13 12:39-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -167,6 +167,10 @@ msgid "Could not keep the address in the keyring"
 msgstr "No se pudo guardar la dirección en el depósito de claves"
 
 #: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "La contraseña se guarda en el depósito de claves."
+
+#: src/cc-accounts.c
 msgid "Choose the calendars to add:"
 msgstr "Elija los calendarios que añadir:"
 
@@ -284,10 +288,6 @@ msgstr ""
 #: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "_Buscar calendarios"
-
-#: src/cc-accounts.c
-msgid "The password is kept in the keyring."
-msgstr "La contraseña se guarda en el depósito de claves."
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
@@ -434,6 +434,10 @@ msgstr "No se pudo exportar el calendario"
 #, fuzzy
 msgid "Could not restore the change"
 msgstr "No se pudo exportar el calendario"
+
+#: src/cc-conflicts.c
+msgid "The change was restored, but its kept copy could not be removed"
+msgstr ""
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c

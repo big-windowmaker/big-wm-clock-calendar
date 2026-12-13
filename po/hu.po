@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:07-0300\n"
+"POT-Creation-Date: 2026-12-13 12:39-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -166,6 +166,10 @@ msgid "Could not keep the address in the keyring"
 msgstr "Nem sikerült a címet a kulcstartóban tárolni"
 
 #: src/cc-accounts.c
+msgid "The password is kept in the keyring."
+msgstr "A jelszó a kulcstartóban van tárolva."
+
+#: src/cc-accounts.c
 msgid "Choose the calendars to add:"
 msgstr "Válassza ki a hozzáadandó naptárakat:"
 
@@ -283,10 +287,6 @@ msgstr ""
 #: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "_Naptárak keresése"
-
-#: src/cc-accounts.c
-msgid "The password is kept in the keyring."
-msgstr "A jelszó a kulcstartóban van tárolva."
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
@@ -433,6 +433,10 @@ msgstr "Nem sikerült exportálni a naptárat"
 #, fuzzy
 msgid "Could not restore the change"
 msgstr "Nem sikerült exportálni a naptárat"
+
+#: src/cc-conflicts.c
+msgid "The change was restored, but its kept copy could not be removed"
+msgstr ""
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c
