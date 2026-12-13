@@ -76,21 +76,21 @@ away_check(gpointer data)
     GdkDevice *pointer = gdk_seat_get_pointer(gdk_display_get_default_seat(gdk_display_get_default()));
     int x = 0, y = 0;
     gdk_device_get_position(pointer, NULL, &x, &y);
-    /* On X11 another client's grab (a WM menu, a screenshot) sends a leave
-     * with the pointer still here: wait for it to go. Under XWayland the
-     * position goes stale once the pointer reaches a Wayland window. */
-    GdkRectangle win;
-    gdk_window_get_frame_extents(gtk_widget_get_window(p->win), &win);
-    if (!g_getenv("WAYLAND_DISPLAY") && inside(&win, x, y)) {
-        p->away_id = g_timeout_add(AWAY_MS, away_check, p);
-        return G_SOURCE_REMOVE;
+    gboolean stay;
+    if (g_getenv("WAYLAND_DISPLAY")) {
+        gint64 wait = (gint64)(p->app->settings.hover_ms + AWAY_MS) * G_TIME_SPAN_MILLISECOND;
+        stay = !p->left_tile && inside(&p->tile, x, y) && g_get_monotonic_time() - p->away_since < wait;
+    } else {
+        /* X11 reports the real position; another client's grab (a WM menu, a
+         * screenshot) sends a leave with the pointer still on the popup. */
+        GdkRectangle win;
+        gdk_window_get_frame_extents(gtk_widget_get_window(p->win), &win);
+        stay = inside(&win, x, y) || inside(&p->tile, x, y);
     }
-    gint64 wait = (gint64)(p->app->settings.hover_ms + AWAY_MS) * G_TIME_SPAN_MILLISECOND;
-    if (!p->left_tile && inside(&p->tile, x, y) && g_get_monotonic_time() - p->away_since < wait) {
+    if (stay)
         p->away_id = g_timeout_add(AWAY_MS, away_check, p);
-        return G_SOURCE_REMOVE;
-    }
-    cc_popup_hide(p);
+    else
+        cc_popup_hide(p);
     return G_SOURCE_REMOVE;
 }
 
