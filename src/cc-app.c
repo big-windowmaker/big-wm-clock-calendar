@@ -206,7 +206,8 @@ reload(gpointer data)
 static void
 on_files_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent e, CcApp *app)
 {
-    if (e == G_FILE_MONITOR_EVENT_ATTRIBUTE_CHANGED)
+    /* a mode change can make an unread list readable */
+    if (e == G_FILE_MONITOR_EVENT_ATTRIBUTE_CHANGED && !app->calendars_unread)
         return;
     if (app->reload_id)
         g_source_remove(app->reload_id);

@@ -351,7 +351,7 @@ row_new(CcAccounts *a, const CcCalendar *c)
 static char *
 signature(CcAccounts *a)
 {
-    GString *s = g_string_new(NULL);
+    GString *s = g_string_new(a->app->calendars_unread ? "unread\n" : NULL);
     for (guint i = 0; i < a->app->calendars->len; i++) {
         CcCalendar *c = a->app->calendars->pdata[i];
         gboolean failed;
@@ -399,6 +399,18 @@ build_rows(CcAccounts *a)
         g_signal_handlers_disconnect_by_func(focus, on_name_focus_out, a);
     }
     cc_clear(a->list);
+    if (a->app->calendars_unread) {
+        /* the list shown is not the one on disk: saying so before an edit fails */
+        char *text = g_strdup_printf(_("%s could not be read; it is left as it is until it can"),
+                                     a->app->calendars_path);
+        GtkWidget *l = gtk_label_new(text);
+        g_free(text);
+        gtk_label_set_line_wrap(GTK_LABEL(l), TRUE);
+        gtk_label_set_xalign(GTK_LABEL(l), 0);
+        gtk_label_set_selectable(GTK_LABEL(l), TRUE);
+        g_object_set(l, "margin", 12, NULL);
+        gtk_container_add(GTK_CONTAINER(a->list), l);
+    }
     gboolean remote = FALSE;
     for (guint i = 0; i < a->app->calendars->len; i++) {
         CcCalendar *c = a->app->calendars->pdata[i];
