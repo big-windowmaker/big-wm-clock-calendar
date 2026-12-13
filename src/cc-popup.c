@@ -133,7 +133,6 @@ void
 cc_popup_show(CcPopup *p, const GdkRectangle *tile)
 {
     g_clear_handle_id(&p->away_id, g_source_remove);
-    g_clear_handle_id(&p->idle_id, g_source_remove);
     p->tile = *tile;
     if (gtk_widget_get_visible(p->win))
         return;
