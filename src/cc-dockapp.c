@@ -10,7 +10,8 @@
  * the calendar application (big-wm-calendar, started by D-Bus on the first
  * use), so this process stays small: Xlib, cairo and the calendar files. It
  * also shows the reminders and starts big-wm-calendar-sync on the refresh
- * interval of the remote calendars, since it runs for the whole session.
+ * interval of the remote calendars, since it runs for the whole session:
+ * sooner after a failed run, a resume from sleep or the network coming back.
  */
 #include <cairo-xlib.h>
 #include <errno.h>
@@ -45,7 +46,11 @@
 #define RELOAD_MS 400
 #define NOTIFIED_KEEP (2 * 24 * 3600)
 #define FIRST_SYNC_S 60 /* after login, once the network is up */
-#define RETRY_SYNC_S 300 /* after a failed run (no network, a server down) */
+#define WAKE_SYNC_S 15  /* after a resume or the network coming back, once it settles */
+
+/* The waits after failed runs in a row (no network, a server down), the
+ * last one repeating; a wait as long as the refresh interval is none. */
+static const guint retry_s[] = { 5 * 60, 15 * 60, 60 * 60 };
 
 /* The titles of wlmaker's menu of the dock-app (Dockapps.d/big-wm-clock-calendar.plist,
  * TextDomain big-wm-clock-calendar): listed here so xgettext puts them in the catalog. */
@@ -89,7 +94,8 @@ typedef struct {
     GDateTime *events_day;
     guint sync_id, sync_minutes;
     GPid sync_pid;
-    gboolean retried; /* the next or running sync retries a failed one */
+    guint failures; /* failed runs in a row */
+    gboolean online;
 
     int timer_fd;
     GHashTable *notified; /* reminder key -> its trigger (Unix seconds) */
@@ -377,13 +383,15 @@ on_sync_exit(GPid pid, int status, gpointer data)
     Clock *c = data;
     g_spawn_close_pid(pid);
     c->sync_pid = 0;
-    /* one retry per failed run, so a refused password is not tried every
-     * few minutes */
-    gboolean retry = !g_spawn_check_wait_status(status, NULL) && !c->retried && c->sync_minutes * 60 > RETRY_SYNC_S;
-    c->retried = retry;
-    if (retry) {
+    if (g_spawn_check_wait_status(status, NULL)) {
+        c->failures = 0;
+        return;
+    }
+    guint wait = retry_s[MIN(c->failures, G_N_ELEMENTS(retry_s) - 1)];
+    c->failures++;
+    if (wait < c->sync_minutes * 60) {
         g_clear_handle_id(&c->sync_id, g_source_remove);
-        c->sync_id = g_timeout_add_seconds(RETRY_SYNC_S, on_sync_timer, c);
+        c->sync_id = g_timeout_add_seconds(wait, on_sync_timer, c);
     }
 }
 
@@ -423,6 +431,37 @@ schedule_sync(Clock *c)
     c->sync_minutes = minutes;
     if (minutes)
         c->sync_id = g_timeout_add_seconds(first ? FIRST_SYNC_S : minutes * 60, on_sync_timer, c);
+}
+
+/* The timers stood still during sleep, and a run may have failed without the
+ * network: one soon catches up, with the calendars that are due. */
+static void
+sync_soon(Clock *c)
+{
+    if (!c->sync_minutes)
+        return;
+    g_clear_handle_id(&c->sync_id, g_source_remove);
+    c->sync_id = g_timeout_add_seconds(WAKE_SYNC_S, on_sync_timer, c);
+}
+
+static void
+on_network_changed(GNetworkMonitor *monitor, gboolean available, gpointer data)
+{
+    Clock *c = data;
+    if (available && !c->online)
+        sync_soon(c);
+    c->online = available;
+}
+
+/* logind's PrepareForSleep(false): the machine woke up. */
+static void
+on_prepare_for_sleep(GDBusConnection *bus, const char *sender, const char *path, const char *interface,
+                     const char *signal, GVariant *params, gpointer data)
+{
+    gboolean sleeping;
+    g_variant_get(params, "(b)", &sleeping);
+    if (!sleeping)
+        sync_soon(data);
 }
 
 static gboolean
@@ -1044,6 +1083,18 @@ main(int argc, char **argv)
     if (!c->calendars)
         c->calendars = g_ptr_array_new();
     c->calendars_monitor = watch(c->calendars_path, FALSE, G_CALLBACK(on_store_changed), c);
+    GNetworkMonitor *network = g_network_monitor_get_default();
+    c->online = g_network_monitor_get_network_available(network);
+    g_signal_connect(network, "network-changed", G_CALLBACK(on_network_changed), c);
+    GError *err = NULL;
+    GDBusConnection *system = g_bus_get_sync(G_BUS_TYPE_SYSTEM, NULL, &err);
+    if (system)
+        g_dbus_connection_signal_subscribe(system, "org.freedesktop.login1", "org.freedesktop.login1.Manager",
+                                           "PrepareForSleep", "/org/freedesktop/login1", NULL,
+                                           G_DBUS_SIGNAL_FLAGS_NONE, on_prepare_for_sleep, c, NULL);
+    else
+        g_warning("D-Bus: %s; no sync after a resume", err->message);
+    g_clear_error(&err);
 
     c->notified = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
     c->notifications = g_hash_table_new_full(NULL, NULL, NULL, g_free);
