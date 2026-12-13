@@ -79,6 +79,8 @@ class Server(http.server.ThreadingHTTPServer):
         self.tokens = []  # the token endpoint's requests, as forms
         self.token = None  # form → (status, reply) of the token endpoint
         self.hold = None  # an Event every PROPFIND waits for
+        self.depths = []  # the Depth of every PROPFIND of the calendar
+        self.token_prop = None  # "sync-token" or "getctag": the calendar has one
         self.base = f"http://{host}:{self.server_address[1]}"
         self.untagged = False  # PUT answered without an ETag (RFC 4791 5.3.4)
         self.foreign = []  # hrefs the collection lists outside itself
@@ -106,7 +108,8 @@ def response(href, props, status="200 OK"):
 def multistatus(body):
     return (
         '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" '
-        f'xmlns:a="http://apple.com/ns/ical/">{body}</d:multistatus>'
+        'xmlns:a="http://apple.com/ns/ical/" xmlns:cs="http://calendarserver.org/ns/">'
+        f"{body}</d:multistatus>"
     )
 
 
@@ -196,7 +199,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 body += response(TASKS, TASKS_PROPS)
             self.send(207, multistatus(body))
         elif self.path == CAL:
-            body = response(CAL, CALENDAR_PROPS)
+            self.server.depths.append(depth)
+            props = CALENDAR_PROPS
+            if self.server.token_prop:
+                # changes with any change of the collection (RFC 6578 4)
+                state = repr(sorted(self.server.items.items())).encode()
+                token = "http://example.com/sync/" + sha1(state).hexdigest()
+                ns = "d" if self.server.token_prop == "sync-token" else "cs"
+                props += f"<{ns}:{self.server.token_prop}>{token}</{ns}:{self.server.token_prop}>"
+            body = response(CAL, props)
             if depth == "1":
                 for path, (etag, _) in sorted(self.server.items.items()):
                     body += response(
@@ -436,6 +447,48 @@ class SyncTest(Base):
         self.sync()
         self.assertEqual(self.on_server(), {"c.ics": "C2", "d.ics": "D-server"})
         self.assertEqual(self.read_local(), {"c": "C2", "d": "D-server"})
+
+    def test_unchanged_collection(self):
+        """A calendar whose token stays the same is not listed again."""
+        for prop in ("sync-token", "getctag"):
+            with self.subTest(prop):
+                s = self.server
+                s.items.clear()
+                s.token_prop = prop
+                s.put(CAL + "a.ics", calendar(event("a", "A1")))
+                s.put(CAL + "b.ics", calendar(event("b", "B1")))
+                self.caldav()
+                self.local.unlink(missing_ok=True)
+                self.state.unlink(missing_ok=True)
+                self.sync()
+                self.assertEqual(self.read_local(), {"a": "A1", "b": "B1"})
+
+                s.depths.clear()
+                before = self.local.stat().st_mtime_ns
+                self.sync()
+                self.assertEqual(s.depths, ["0"])
+                self.assertEqual(self.methods(), ["PROPFIND"])
+                self.assertEqual(self.local.stat().st_mtime_ns, before)
+
+                # changed on the server: a new token, the listing, the change
+                s.put(CAL + "a.ics", calendar(event("a", "A2")))
+                s.depths.clear()
+                self.sync()
+                self.assertEqual(s.depths, ["0", "1"])
+                self.assertEqual(self.read_local(), {"a": "A2", "b": "B1"})
+
+                # changed here under the same token: sent, then listed once
+                self.edit_local(lambda t: t.replace("SUMMARY:B1", "SUMMARY:B2"))
+                self.sync()
+                self.assertIn("PUT", self.methods())
+                self.assertEqual(self.on_server(), {"a.ics": "A2", "b.ics": "B2"})
+                s.depths.clear()
+                self.sync()
+                self.assertEqual(s.depths, ["1"])
+                s.depths.clear()
+                self.sync()
+                self.assertEqual(s.depths, ["0"])
+                self.assertEqual(self.read_local(), {"a": "A2", "b": "B2"})
 
     def test_file_lost(self):
         """Guards: persisted data: a missing local file is never read as everything deleted here."""
