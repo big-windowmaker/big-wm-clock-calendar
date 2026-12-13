@@ -12,8 +12,10 @@
     { Key = Layout; Title = "Layout"; Default = clock;
       Choices = ((calendar, "Calendar"), (clock, "Time and calendar"), (day, "Calendar and agenda"),
                  (agenda, "Agenda"), (full, "Complete")); },
+    { Key = Style; Title = "Style"; Default = cyan;
+      Choices = ((cyan, "Cyan LCD"), (red, "Red LED"), (mono, "Monochrome")); },
     { Key = Hours24; Title = "24-hour clock"; Type = Bool; Default = Yes; },
-    { Key = Seconds; Title = "Show seconds"; Type = Bool; Default = No; },
+    { Key = Seconds; Title = "Blink seconds"; Type = Bool; Default = No; },
     { Key = Discreet; Title = "Discreet (hide event titles)"; Type = Bool; Default = No; }
   );
 }

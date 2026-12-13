@@ -32,6 +32,7 @@
 #include "cc-face.h"
 #include "cc-settings.h"
 #include "cc-store.h"
+#include "cc-sun.h"
 
 #define NAME "big-wm-clock-calendar"
 #define APP_ID "io.github.big_windowmaker.ClockCalendar"
@@ -39,6 +40,8 @@
 #define SELF_BUS_NAME APP_ID ".DockApp"
 #define DRAG_THRESHOLD 4
 #define HORIZON_DAYS 8 /* the events kept for the face and the reminders */
+#define LOOKAHEAD_DAYS 366 /* where the agenda layout stops looking for the next event */
+#define SUN_WINDOW_S (30 * 60) /* the sunrise and sunset signs, before and after */
 #define RELOAD_MS 400
 #define NOTIFIED_KEEP (2 * 24 * 3600)
 #define FIRST_SYNC_S 60 /* after login, once the network is up */
@@ -49,7 +52,8 @@
 static const char *const wlmaker_titles[] G_GNUC_UNUSED = {
     N_("Open Calendar"), N_("New Event..."),  N_("Layout"),        N_("Calendar"),
     N_("Time and calendar"), N_("Calendar and agenda"), N_("Agenda"), N_("Complete"),
-    N_("24-hour clock"), N_("Show seconds"), N_("Discreet (hide event titles)"), NULL,
+    N_("Style"), N_("Cyan LCD"), N_("Red LED"), N_("Monochrome"),
+    N_("24-hour clock"), N_("Blink seconds"), N_("Discreet (hide event titles)"), NULL,
 };
 
 typedef struct {
@@ -59,12 +63,19 @@ typedef struct {
     int depth;
     Visual *visual;
     Pixmap pixmap;
+    /* Xorg shows the face's transparent pixels black: the shape leaves them
+     * out, as they were last drawn. */
+    gboolean shape_follows_face;
+    unsigned char shape[CC_TILE * CC_TILE / 8];
 
     CcSettings settings;
     char *settings_path;
     GFileMonitor *settings_monitor;
-    gboolean dark;
-    GFileMonitor *theme_monitor;
+
+    /* the time zone's city; sunrise and sunset on events_day */
+    gboolean located, sun_known;
+    double latitude, longitude;
+    gint64 sunrise, sunset;
 
     char *calendars_dir;
     GFileMonitor *store_monitor;
@@ -72,7 +83,9 @@ typedef struct {
     char *calendars_path;
     GFileMonitor *calendars_monitor;
     guint reload_id;
-    GPtrArray *events; /* occurrences from events_day for HORIZON_DAYS */
+    /* occurrences from events_day for HORIZON_DAYS; when none starts after
+     * that day, the first one later, for the agenda layout */
+    GPtrArray *events;
     GDateTime *events_day;
     guint sync_id, sync_minutes;
     GPid sync_pid;
@@ -152,13 +165,73 @@ today_events(Clock *c, GDateTime *now)
     return today;
 }
 
-static void
-redraw(Clock *c, GDateTime *now)
+/* The first event starting after now, any day. */
+static const CcEvent *
+next_event(Clock *c, GDateTime *now)
 {
-    CcFaceInfo info = { .now = now, .h24 = c->settings.h24, .seconds = c->settings.seconds, .dark = c->dark,
-                        .discreet = c->settings.discreet };
+    for (guint i = 0; c->events && i < c->events->len; i++) {
+        const CcEvent *e = c->events->pdata[i];
+        if (g_date_time_compare(e->start, now) > 0)
+            return e;
+    }
+    return NULL;
+}
+
+/* The sign by the clock, the first that holds: a reminder rang for an
+ * event still to start, a timed event in progress, the hour around sunrise
+ * or sunset, the night. */
+static CcIndicator
+indicator(Clock *c, GDateTime *now, GPtrArray *today, GArray *due, gboolean *night)
+{
+    const gint64 t = g_date_time_to_unix(now);
+    *night = c->sun_known && (t < c->sunrise - SUN_WINDOW_S || t >= c->sunset + SUN_WINDOW_S);
+    for (guint i = 0; due && i < due->len; i++)
+        if (g_date_time_compare(g_array_index(due, CcAlarm, i).event->start, now) > 0)
+            return CC_INDICATOR_ALARM;
+    for (guint i = 0; i < today->len; i++) {
+        const CcEvent *e = today->pdata[i];
+        if (!e->all_day && g_date_time_compare(e->start, now) <= 0 && g_date_time_compare(e->end, now) > 0)
+            return CC_INDICATOR_EVENT;
+    }
+    if (c->sun_known && ABS(t - c->sunrise) < SUN_WINDOW_S)
+        return CC_INDICATOR_SUNRISE;
+    if (c->sun_known && ABS(t - c->sunset) < SUN_WINDOW_S)
+        return CC_INDICATOR_SUNSET;
+    return *night ? CC_INDICATOR_NIGHT : CC_INDICATOR_NONE;
+}
+
+/* The window's shape: the face's pixels that are not transparent. */
+static void
+shape_to_face(Clock *c, cairo_surface_t *face)
+{
+    unsigned char bits[sizeof c->shape] = { 0 };
+    const unsigned char *d = cairo_image_surface_get_data(face);
+    const int stride = cairo_image_surface_get_stride(face);
+    for (int y = 0; y < CC_TILE; y++) {
+        const guint32 *row = (const guint32 *)(d + y * stride);
+        for (int x = 0; x < CC_TILE; x++)
+            if (row[x] >> 24)
+                bits[(y * CC_TILE + x) / 8] |= 1 << x % 8;
+    }
+    if (memcmp(bits, c->shape, sizeof bits) == 0)
+        return;
+    memcpy(c->shape, bits, sizeof bits);
+    Pixmap mask = XCreateBitmapFromData(c->dpy, c->icon, (const char *)bits, CC_TILE, CC_TILE);
+    XShapeCombineMask(c->dpy, c->icon, ShapeBounding, 0, 0, mask, ShapeSet);
+    XFreePixmap(c->dpy, mask);
+}
+
+static void
+redraw(Clock *c, GDateTime *now, GArray *due)
+{
+    CcFaceInfo info = { .now = now, .h24 = c->settings.h24, .seconds = c->settings.seconds,
+                        .style = c->settings.style, .discreet = c->settings.discreet };
     GPtrArray *today = today_events(c, now);
+    info.total = (int)today->len;
+    info.indicator = indicator(c, now, today, due, &info.night);
     const CcEvent *focus = cc_agenda_focus(today, now, &info.more);
+    if (!focus && c->settings.layout == CC_LAYOUT_AGENDA)
+        focus = next_event(c, now);
     if (focus) {
         info.title = focus->summary && *focus->summary ? focus->summary : C_("face", "Event");
         info.start = focus->start;
@@ -166,22 +239,32 @@ redraw(Clock *c, GDateTime *now)
         info.all_day = focus->all_day;
         info.in_progress = !focus->all_day && g_date_time_compare(focus->start, now) <= 0;
     }
+    cairo_surface_t *face = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, CC_TILE, CC_TILE);
+    cairo_t *cr = cairo_create(face);
+    cc_face_draw(cr, c->settings.layout, &info);
+    cairo_destroy(cr);
+    cairo_surface_flush(face);
+    g_ptr_array_unref(today);
+    if (c->shape_follows_face)
+        shape_to_face(c, face);
     if (!c->pixmap)
         c->pixmap = XCreatePixmap(c->dpy, c->icon, CC_TILE, CC_TILE, c->depth);
     cairo_surface_t *s = cairo_xlib_surface_create(c->dpy, c->pixmap, c->visual, CC_TILE, CC_TILE);
-    cairo_t *cr = cairo_create(s);
-    cc_face_draw(cr, c->settings.layout, &info);
+    cr = cairo_create(s);
+    cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+    cairo_set_source_surface(cr, face, 0, 0);
+    cairo_paint(cr);
     cairo_destroy(cr);
     cairo_surface_flush(s);
     cairo_surface_destroy(s);
-    g_ptr_array_unref(today);
+    cairo_surface_destroy(face);
     /* the window keeps it as its background: nothing to do on Expose */
     XSetWindowBackgroundPixmap(c->dpy, c->icon, c->pixmap);
     XClearWindow(c->dpy, c->icon);
     XFlush(c->dpy);
 }
 
-/* ---- the clock: one wakeup per minute (per second with seconds shown) ---- */
+/* ---- the clock: one wakeup per minute (per second while the colon blinks) -- */
 
 static gboolean
 shows_seconds(const CcSettings *s)
@@ -239,16 +322,33 @@ refresh_events(Clock *c, GDateTime *now)
     g_clear_pointer(&c->events, g_ptr_array_unref);
     g_clear_pointer(&c->events_day, g_date_time_unref);
     c->events_day = cc_day_start(now);
-    GDateTime *to = g_date_time_add_days(c->events_day, HORIZON_DAYS);
+    c->sun_known = c->located && cc_sun_times(now, c->latitude, c->longitude, &c->sunrise, &c->sunset);
+    GDateTime *tomorrow = g_date_time_add_days(c->events_day, 1);
+    GDateTime *horizon = g_date_time_add_days(c->events_day, HORIZON_DAYS);
     /* parsed only for this: a calendar holds about ten times its file in
      * memory, and the files are read again on any change anyway; glibc
      * keeps what is freed until malloc_trim hands it back */
     CcStore *store = cc_store_new(c->calendars_dir);
     cc_store_load_all(store);
-    c->events = cc_store_events(store, c->events_day, to, cc_calendars_visible, c->calendars);
+    c->events = cc_store_events(store, c->events_day, horizon, cc_calendars_visible, c->calendars);
+    /* a year of a busy calendar takes 20 times the horizon's time and memory:
+     * looked into only when the horizon holds nothing after today */
+    if (!c->events->len ||
+        g_date_time_compare(((CcEvent *)c->events->pdata[c->events->len - 1])->start, tomorrow) < 0) {
+        GDateTime *to = g_date_time_add_days(c->events_day, LOOKAHEAD_DAYS);
+        GPtrArray *later = cc_store_events(store, horizon, to, cc_calendars_visible, c->calendars);
+        for (guint i = 0; i < later->len; i++)
+            if (g_date_time_compare(((CcEvent *)later->pdata[i])->start, horizon) >= 0) {
+                g_ptr_array_add(c->events, g_ptr_array_steal_index(later, i));
+                break;
+            }
+        g_ptr_array_unref(later);
+        g_date_time_unref(to);
+    }
     cc_store_free(store);
     malloc_trim(0);
-    g_date_time_unref(to);
+    g_date_time_unref(horizon);
+    g_date_time_unref(tomorrow);
 }
 
 static void
@@ -493,11 +593,10 @@ on_notification_closed(GDBusConnection *bus, const char *sender, const char *pat
 }
 
 static void
-remind(Clock *c, GDateTime *now)
+remind(Clock *c, GArray *due, GDateTime *now)
 {
-    if (!c->bus || !c->events)
+    if (!c->bus || !due)
         return;
-    GArray *due = cc_agenda_alarms_due(c->events, now);
     gboolean changed = FALSE;
     for (guint i = 0; i < due->len; i++) {
         CcAlarm *a = &g_array_index(due, CcAlarm, i);
@@ -510,7 +609,6 @@ remind(Clock *c, GDateTime *now)
         g_hash_table_insert(c->notified, key, g_memdup2(&a->trigger, sizeof a->trigger));
         changed = TRUE;
     }
-    g_array_unref(due);
     if (changed)
         notified_save(c, g_date_time_to_unix(now));
 }
@@ -521,13 +619,16 @@ tick(Clock *c)
     GDateTime *now = g_date_time_new_now_local();
     if (!c->events_day || !cc_same_day(now, c->events_day))
         refresh_events(c, now);
-    remind(c, now);
-    redraw(c, now);
+    GArray *due = c->events ? cc_agenda_alarms_due(c->events, now) : NULL;
+    remind(c, due, now);
+    redraw(c, now, due);
+    if (due)
+        g_array_unref(due);
     arm(c, next_wake(c, now));
     g_date_time_unref(now);
 }
 
-/* ---- settings and theme ------------------------------------------------------ */
+/* ---- settings -------------------------------------------------------------- */
 
 static void
 wlm_write(Clock *c)
@@ -602,29 +703,6 @@ on_wlm_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent e, Clock *
     g_free(text);
 }
 
-static gboolean
-read_dark(void)
-{
-    char *path = g_build_filename(g_get_user_config_dir(), "big-wm", "theme", NULL);
-    char *data = NULL;
-    gboolean dark = FALSE;
-    if (g_file_get_contents(path, &data, NULL, NULL))
-        dark = g_str_has_prefix(g_strstrip(data), "dark");
-    g_free(data);
-    g_free(path);
-    return dark;
-}
-
-static void
-on_theme_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent e, Clock *c)
-{
-    gboolean dark = read_dark();
-    if (dark != c->dark) {
-        c->dark = dark;
-        tick(c);
-    }
-}
-
 static GFileMonitor *
 watch(const char *path, gboolean directory, GCallback cb, Clock *c)
 {
@@ -635,6 +713,18 @@ watch(const char *path, gboolean directory, GCallback cb, Clock *c)
     if (m)
         g_signal_connect(m, "changed", cb, c);
     return m;
+}
+
+/* The city of the time zone, for sunrise and sunset; a zone tzdata places
+ * nowhere (UTC) shows neither. */
+static void
+locate(Clock *c)
+{
+    GTimeZone *tz = g_time_zone_new_local();
+    const char *dir = g_getenv("TZDIR");
+    c->located = cc_sun_zone_position(dir ? dir : "/usr/share/zoneinfo", g_time_zone_get_identifier(tz),
+                                      &c->latitude, &c->longitude);
+    g_time_zone_unref(tz);
 }
 
 /* ---- pointer ---------------------------------------------------------------- */
@@ -844,13 +934,25 @@ create_windows(Clock *c, int argc, char **argv)
 {
     int scr = DefaultScreen(c->dpy);
     c->root = RootWindow(c->dpy, scr);
-    c->depth = DefaultDepth(c->dpy, scr);
-    c->visual = DefaultVisual(c->dpy, scr);
     XSetWindowAttributes a = { .background_pixel = BlackPixel(c->dpy, scr) };
     c->leader = XCreateWindow(c->dpy, c->root, 0, 0, 1, 1, 0, CopyFromParent, InputOutput, CopyFromParent,
                               CWBackPixel, &a);
-    c->icon = XCreateWindow(c->dpy, c->root, 0, 0, CC_TILE, CC_TILE, 0, CopyFromParent, InputOutput,
-                            CopyFromParent, CWBackPixel, &a);
+    /* 32 bits: the face's alpha reaches a compositor, as Xwayland's */
+    XVisualInfo argb;
+    if (XMatchVisualInfo(c->dpy, scr, 32, TrueColor, &argb)) {
+        c->depth = argb.depth;
+        c->visual = argb.visual;
+        a.colormap = XCreateColormap(c->dpy, c->root, c->visual, AllocNone);
+        a.background_pixel = a.border_pixel = 0;
+        c->icon = XCreateWindow(c->dpy, c->root, 0, 0, CC_TILE, CC_TILE, 0, c->depth, InputOutput, c->visual,
+                                CWBackPixel | CWBorderPixel | CWColormap, &a);
+    } else {
+        g_warning("No 32-bit visual: a compositor shows the face's transparent parts black");
+        c->depth = DefaultDepth(c->dpy, scr);
+        c->visual = DefaultVisual(c->dpy, scr);
+        c->icon = XCreateWindow(c->dpy, c->root, 0, 0, CC_TILE, CC_TILE, 0, CopyFromParent, InputOutput,
+                                CopyFromParent, CWBackPixel, &a);
+    }
     XClassHint ch = { NAME, "DockApp" };
     XSetClassHint(c->dpy, c->leader, &ch);
     XSetClassHint(c->dpy, c->icon, &ch);
@@ -864,7 +966,11 @@ create_windows(Clock *c, int argc, char **argv)
     XSetCommand(c->dpy, c->leader, argv, argc); /* the Command Window Maker stores */
     XSelectInput(c->dpy, c->icon,
                  ButtonPressMask | ButtonReleaseMask | Button1MotionMask | EnterWindowMask | LeaveWindowMask);
-    /* the margin around the face shows the Dock's tile */
+    /* The margin around the face shows the Dock's tile. Xwayland's compositor
+     * blends the face's alpha, but may read the shape only once, as the window
+     * maps (wlmaker does): there the shape stays the face's square. */
+    int opcode, event, error;
+    c->shape_follows_face = !XQueryExtension(c->dpy, "XWAYLAND", &opcode, &event, &error);
     XRectangle face = { CC_FACE_X, CC_FACE_X, CC_FACE_SIZE, CC_FACE_SIZE };
     XShapeCombineRectangles(c->dpy, c->icon, ShapeBounding, 0, 0, &face, 1, ShapeSet, Unsorted);
 }
@@ -918,10 +1024,7 @@ main(int argc, char **argv)
 
     c->settings_path = cc_settings_path();
     load_settings(c);
-    c->dark = read_dark();
-    char *theme = g_build_filename(g_get_user_config_dir(), "big-wm", "theme", NULL);
-    c->theme_monitor = watch(theme, FALSE, G_CALLBACK(on_theme_changed), c);
-    g_free(theme);
+    locate(c);
     c->settings_monitor = watch(c->settings_path, FALSE, G_CALLBACK(on_settings_changed), c);
     if (c->wlmaker) {
         char *dir = g_build_filename(g_get_user_config_dir(), "wlmaker", NULL);

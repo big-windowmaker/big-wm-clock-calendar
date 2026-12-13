@@ -21,13 +21,14 @@ cairo = dependency('cairo')
 pangocairo = dependency('pangocairo')
 gio = dependency('gio-2.0', version: '>= 2.76')
 libical = dependency('libical', version: '>= 4.0')
+libm = cc.find_library('m')
 
 core_lib = static_library('cccore',
   files('src/cc-face.c', 'src/cc-store.c', 'src/cc-agenda.c', 'src/cc-settings.c', 'src/cc-calendars.c',
-        'src/cc-rule.c'),
-  dependencies: [glib, gio, libical, cairo, pangocairo])
+        'src/cc-rule.c', 'src/cc-sun.c'),
+  dependencies: [glib, gio, libical, cairo, pangocairo, libm])
 core_dep = declare_dependency(link_with: core_lib, include_directories: include_directories('src'),
-                              dependencies: [glib, gio, libical, cairo, pangocairo])
+                              dependencies: [glib, gio, libical, cairo, pangocairo, libm])
 
 x11 = dependency('x11')
 xext = dependency('xext')

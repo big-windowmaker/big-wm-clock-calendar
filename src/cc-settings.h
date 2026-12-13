@@ -9,6 +9,7 @@
  * and the calendar's preferences, followed by the dock-app. */
 typedef struct {
     CcLayout layout;
+    CcStyle style;
     gboolean h24;
     gboolean seconds;
     gboolean discreet;

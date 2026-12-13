@@ -5,6 +5,8 @@ test('face', executable('test-face', 'test-face.c', dependencies: core_dep), env
 test('store', executable('test-store', 'test-store.c', dependencies: core_dep), env: test_env)
 test('agenda', executable('test-agenda', 'test-agenda.c', dependencies: core_dep), env: test_env)
 test('calendars', executable('test-calendars', 'test-calendars.c', dependencies: core_dep), env: test_env)
+test('settings', executable('test-settings', 'test-settings.c', dependencies: core_dep), env: test_env)
+test('sun', executable('test-sun', 'test-sun.c', dependencies: core_dep), env: test_env)
 test('rule', executable('test-rule', 'test-rule.c', dependencies: core_dep), env: test_env)
 test('dav', executable('test-dav', 'test-dav.c', '../src/cc-dav.c', dependencies: core_dep), env: test_env)
 test('secret', executable('test-secret', 'test-secret.c', '../src/cc-secret.c', dependencies: [core_dep, libsecret]),
