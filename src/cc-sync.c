@@ -21,8 +21,9 @@
  * fetches the server's version and keeps the change here as a conflict.
  * Without a state, or without the local file, the run starts over:
  * everything on the server is taken, nothing is deleted. The state also keeps
- * the collection's token after a run that changed nothing: while the server
- * answers the same one, the collection is not listed again.
+ * the collection's token after a run that left every resource listed
+ * remembered with its ETag: a scheduled run (--due) that gets the same token
+ * does not list the collection again, for a day at most.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -53,6 +54,9 @@
 /* what changes with any change of a collection: RFC 6578's sync-token, or
  * the CTag of Apple's calendar server, which servers without one keep */
 #define TOKEN_PROPS "<d:sync-token/><cs:getctag/>"
+/* how long an unchanged token stands for the listing: bounds a server whose
+ * token misses a change */
+#define LIST_EVERY_S (24 * 60 * 60)
 #define CAL_HEAD "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Big WindowMaker//Clock and Calendar//EN\r\n"
 #define CAL_TAIL "END:VCALENDAR\r\n"
 
@@ -871,16 +875,19 @@ list_collection(Http *h, const char *base, char **at_out, char **token, GError *
     return server;
 }
 
-/* The resources remembered, when the collection's token is the one of the
- * last run that changed nothing and some are remembered, none waiting for
- * its ETag (no file means none: the run starts over); NULL otherwise, with
- * an error only when the server could not be asked. */
+/* The resources remembered, on a scheduled run, when the collection's token
+ * is the one stored after its last listing of less than a day ago and some
+ * are remembered, none waiting for its ETag (no file means none: the run
+ * starts over); NULL otherwise, with an error only when the server could not
+ * be asked. */
 static GHashTable *
-unchanged_collection(Http *h, const char *base, GKeyFile *state, GPtrArray *known, char **at, char **token,
-                     GError **error)
+unchanged_collection(Http *h, const char *base, GKeyFile *state, gboolean scheduled, GPtrArray *known, char **at,
+                     char **token, GError **error)
 {
-    char *last = g_key_file_get_string(state, "Calendar", "Token", NULL);
-    gboolean tagged = last != NULL;
+    char *last = scheduled ? g_key_file_get_string(state, "Calendar", "Token", NULL) : NULL;
+    /* a listing dated ahead, by a clock set back since, does not count */
+    const gint64 age = g_get_real_time() / G_USEC_PER_SEC - g_key_file_get_int64(state, "Calendar", "Listed", NULL);
+    gboolean tagged = last != NULL && age >= 0 && age < LIST_EVERY_S;
     for (guint i = 0; i < known->len && tagged; i++)
         tagged = *((Resource *)known->pdata[i])->etag != '\0';
     GHashTable *server = NULL;
@@ -898,6 +905,23 @@ unchanged_collection(Http *h, const char *base, GKeyFile *state, GPtrArray *know
     }
     g_free(last);
     return server;
+}
+
+/* Whether next remembers exactly the resources listed, each with its ETag. */
+static gboolean
+remembered_all(GHashTable *server, GHashTable *next)
+{
+    if (g_hash_table_size(server) != g_hash_table_size(next))
+        return FALSE;
+    GHashTableIter it;
+    gpointer k, v;
+    g_hash_table_iter_init(&it, server);
+    while (g_hash_table_iter_next(&it, &k, &v)) {
+        const Resource *r = g_hash_table_lookup(next, k);
+        if (!r || g_strcmp0(r->etag, v) != 0)
+            return FALSE;
+    }
+    return TRUE;
 }
 
 /* The calendar data of the addresses, by calendar-multiget in batches. */
@@ -1183,16 +1207,17 @@ send_changes(Http *h, GPtrArray *changes, GHashTable *next, gboolean *untagged, 
 }
 
 static gboolean
-sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, char **conflicts, gboolean *untagged,
-            GError **error)
+sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, gboolean scheduled, char **conflicts,
+            gboolean *untagged, GError **error)
 {
     char *base = g_str_has_suffix(c->url, "/") ? g_strdup(c->url) : g_strconcat(c->url, "/", NULL), *at = NULL;
     char *path = cc_store_path(store, c->id), *token = NULL;
     GPtrArray *known = g_file_test(path, G_FILE_TEST_EXISTS) ? read_resources(state)
                                                              : g_ptr_array_new_with_free_func((GDestroyNotify)resource_free);
     g_free(path);
-    GHashTable *server = unchanged_collection(h, base, state, known, &at, &token, error);
-    if (!server && !*error)
+    GHashTable *server = unchanged_collection(h, base, state, scheduled, known, &at, &token, error);
+    const gboolean listed = !server && !*error;
+    if (listed)
         server = list_collection(h, base, &at, &token, error);
     if (!server) {
         g_ptr_array_unref(known);
@@ -1218,18 +1243,19 @@ sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, char 
     g_free(to);
     /* a collection that moved (a redirection): its resources, the ones
      * remembered and the new ones are all under the address it moved to */
-    if (!same_collection(at, base)) {
-        char *moved = g_str_has_suffix(at, "/") ? g_strdup(at) : g_strconcat(at, "/", NULL);
+    const gboolean moved = !same_collection(at, base);
+    if (moved) {
+        char *now_at = g_str_has_suffix(at, "/") ? g_strdup(at) : g_strconcat(at, "/", NULL);
         for (guint i = 0; i < known->len; i++) {
             Resource *r = known->pdata[i];
             if (g_str_has_prefix(r->href, base)) {
-                char *href = g_strconcat(moved, r->href + strlen(base), NULL);
+                char *href = g_strconcat(now_at, r->href + strlen(base), NULL);
                 g_free(r->href);
                 r->href = href;
             }
         }
         g_free(base);
-        base = moved;
+        base = now_at;
     }
     g_free(at);
     GHashTable *etags = g_hash_table_new(g_str_hash, g_str_equal);
@@ -1265,12 +1291,16 @@ sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, char 
         GPtrArray *list = g_hash_table_get_values_as_ptr_array(next);
         write_resources(state, list);
         g_ptr_array_unref(list);
-        /* a change sent moves the token, and an unreadable event is fetched
-         * again: either way the next run lists the collection */
-        if (ok && token && !changes->len && !unreadable)
+        /* the token stands for the listing only while every resource listed
+         * is remembered with its ETag: after a change sent, an event left
+         * unread or not fetched, or a redirection, the next run lists */
+        if (ok && token && !moved && !changes->len && !unreadable && remembered_all(server, next)) {
             g_key_file_set_string(state, "Calendar", "Token", token);
-        else
+            if (listed)
+                g_key_file_set_int64(state, "Calendar", "Listed", g_get_real_time() / G_USEC_PER_SEC);
+        } else {
             g_key_file_remove_key(state, "Calendar", "Token", NULL);
+        }
     }
     if (ok && unreadable) {
         g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
@@ -1403,7 +1433,7 @@ google_sign_in(Http *h, GError **error)
 /* ---- the program ----------------------------------------------------------- */
 
 static gboolean
-sync_calendar(Http *h, CcStore *store, const CcCalendar *c)
+sync_calendar(Http *h, CcStore *store, const CcCalendar *c, gboolean scheduled)
 {
     char *path = cc_calendars_sync_state(c->id);
     GKeyFile *state = g_key_file_new();
@@ -1449,11 +1479,11 @@ sync_calendar(Http *h, CcStore *store, const CcCalendar *c)
     }
     gboolean untagged = FALSE;
     if (ok && c->kind == CC_KIND_CALDAV) {
-        ok = sync_caldav(h, store, c, state, &conflicts, &untagged, &e);
+        ok = sync_caldav(h, store, c, state, scheduled, &conflicts, &untagged, &e);
         /* a PUT answered without an ETag: a second pass takes the server's
          * version and ETag now, before a change here would read as a conflict */
         if (ok && untagged)
-            ok = sync_caldav(h, store, c, state, &conflicts, &untagged, &e);
+            ok = sync_caldav(h, store, c, state, scheduled, &conflicts, &untagged, &e);
     } else if (ok) {
         ok = sync_subscription(h, store, c, state, &e);
     }
@@ -1594,7 +1624,8 @@ main(int argc, char **argv)
             gboolean asked = argc < 2;
             for (int a = 1; a < argc; a++)
                 asked = asked || g_str_equal(argv[a], c->id);
-            if (asked && c->kind != CC_KIND_LOCAL && (!only_due || due(c)) && !sync_calendar(&h, store, c))
+            if (asked && c->kind != CC_KIND_LOCAL && (!only_due || due(c)) &&
+                !sync_calendar(&h, store, c, only_due))
                 status = 1;
         }
         cc_store_free(store);

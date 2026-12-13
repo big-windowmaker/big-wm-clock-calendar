@@ -250,7 +250,9 @@ No menu do calendário, **Calendários e contas…**:
   os calendários da conta e você escolhe quais adicionar. Mudanças feitas aqui e no servidor vão para os
   dois lados. A senha só segue por https (ou para o próprio computador). Passo a passo de cada conta em
   [docs/contas.md](docs/contas.md).
-- **Sincronizar agora** (o botão de atualizar): roda a sincronização na hora.
+- **Sincronizar agora** (o botão de atualizar): roda a sincronização na hora e relê a lista inteira de
+  eventos de cada conta; as rodadas automáticas só a releem quando o servidor diz que o calendário mudou, e
+  ao menos uma vez por dia.
 
 Quando o mesmo evento muda aqui e no servidor, vale a versão do servidor e a sua fica guardada em
 `~/.local/state/big-wm-clock-calendar/conflicts/`; a linha da conta mostra **Revisar alterações…**, que põe
