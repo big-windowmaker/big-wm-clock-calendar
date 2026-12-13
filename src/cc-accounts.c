@@ -585,6 +585,27 @@ on_account_changed(GtkWidget *w, Account *ac)
     account_check(ac);
 }
 
+/* Calendars found belong to the account and password they were found with:
+ * an edit or a new search drops them. */
+static void
+drop_found(Account *ac)
+{
+    cc_clear(ac->found);
+    gtk_widget_hide(ac->found);
+    account_check(ac);
+}
+
+static void
+on_account_edited(GtkWidget *w, Account *ac)
+{
+    if (ac->discovery) {
+        g_subprocess_force_exit(ac->discovery);
+        g_clear_object(&ac->discovery);
+    }
+    drop_found(ac);
+    gtk_label_set_text(GTK_LABEL(ac->status), _("The password is kept in the keyring."));
+}
+
 static gboolean
 added(CcAccounts *a, const char *url)
 {
@@ -644,6 +665,12 @@ on_discovered(GObject *source, GAsyncResult *res, gpointer data)
     if (g_error_matches(err, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
         g_error_free(err);
         return; /* the dialog is gone */
+    }
+    if (G_SUBPROCESS(source) != ac->discovery) {
+        g_clear_error(&err); /* a search for what was typed before an edit */
+        g_free(out);
+        g_free(err_text);
+        return;
     }
     g_clear_object(&ac->discovery);
     if (ok && g_subprocess_get_successful(G_SUBPROCESS(source))) {
@@ -785,6 +812,7 @@ sign_in(Account *ac)
         g_error_free(err);
         return;
     }
+    drop_found(ac);
     gtk_label_set_text(GTK_LABEL(ac->status), _("Opening Google’s sign-in page…"));
     gtk_link_button_set_uri(GTK_LINK_BUTTON(ac->again), "");
     g_string_truncate(ac->output, 0);
@@ -810,6 +838,7 @@ on_find(GtkButton *b, Account *ac)
         g_error_free(err);
         return;
     }
+    drop_found(ac);
     gtk_label_set_text(GTK_LABEL(ac->status), _("Looking for calendars…"));
     char *input = g_strconcat(gtk_entry_get_text(GTK_ENTRY(ac->password)), "\n", NULL);
     g_subprocess_communicate_utf8_async(ac->discovery, input, ac->cancel, on_discovered, ac);
@@ -897,7 +926,7 @@ add_account(CcAccounts *a, Provider provider)
         ac.address = field(grid, row++, _("_Server"), gtk_entry_new());
         gtk_entry_set_placeholder_text(GTK_ENTRY(ac.address), "https://cloud.example.com");
         gtk_entry_set_input_purpose(GTK_ENTRY(ac.address), GTK_INPUT_PURPOSE_URL);
-        g_signal_connect(ac.address, "changed", G_CALLBACK(on_account_changed), &ac);
+        g_signal_connect(ac.address, "changed", G_CALLBACK(on_account_edited), &ac);
         ac.user = field(grid, row++, _("_User"), gtk_entry_new());
         ac.password = field(grid, row++, provider == PROVIDER_NEXTCLOUD ? _("App _Password") : _("_Password"),
                             gtk_entry_new());
@@ -908,7 +937,8 @@ add_account(CcAccounts *a, Provider provider)
     if (ac.password) {
         gtk_entry_set_visibility(GTK_ENTRY(ac.password), FALSE);
         gtk_entry_set_input_purpose(GTK_ENTRY(ac.password), GTK_INPUT_PURPOSE_PASSWORD);
-        g_signal_connect(ac.user, "changed", G_CALLBACK(on_account_changed), &ac);
+        g_signal_connect(ac.user, "changed", G_CALLBACK(on_account_edited), &ac);
+        g_signal_connect(ac.password, "changed", G_CALLBACK(on_account_edited), &ac);
     }
     ac.find = gtk_button_new_with_mnemonic(provider == PROVIDER_GOOGLE ? _("_Sign In with Google")
                                                                        : _("_Find Calendars"));
