@@ -696,24 +696,34 @@ on_signed_in(GObject *source, GAsyncResult *res, gpointer data)
     }
     gtk_widget_hide(ac->again);
     char **lines = g_strsplit(ac->output->str, "\n", -1);
-    char **account = g_strsplit(lines[0] ? lines[0] : "", "\t", 2);
-    if (exited && g_subprocess_get_successful(G_SUBPROCESS(source)) && g_strv_length(account) == 2) {
-        if (g_strcmp0(ac->signed_in, account[0]) != 0 || g_strcmp0(ac->email, account[1]) != 0)
-            forget_signed_in(ac);
-        ac->signed_in = g_strdup(account[0]);
-        ac->email = g_strdup(account[1]);
+    if (exited && g_subprocess_get_successful(G_SUBPROCESS(source)) && ac->email) {
         show_found(ac, lines + 1);
     } else {
         char *why = err ? g_strdup(err->message) : sign_in_errors(G_SUBPROCESS(source));
         show_failure(ac, *why ? why : _("the sign-in stopped"));
         g_free(why);
     }
-    g_strfreev(account);
     g_strfreev(lines);
     g_clear_error(&err);
     g_clear_object(&ac->out);
     g_clear_object(&ac->discovery);
     account_check(ac);
+}
+
+/* The account the sign-in stored, from the line it prints right after: taken
+ * at once, so it is forgotten even when the search for calendars fails or the
+ * dialog closes first. */
+static void
+signed_in_as(Account *ac, const char *line)
+{
+    char **account = g_strsplit(line, "\t", 2);
+    if (g_strv_length(account) == 2 &&
+        (g_strcmp0(ac->signed_in, account[0]) != 0 || g_strcmp0(ac->email, account[1]) != 0)) {
+        forget_signed_in(ac);
+        ac->signed_in = g_strdup(account[0]);
+        ac->email = g_strdup(account[1]);
+    }
+    g_strfreev(account);
 }
 
 /* Opens the consent page, whose address the sign-in prints first. */
@@ -750,10 +760,13 @@ on_sign_in_line(GObject *source, GAsyncResult *res, gpointer data)
         return; /* the dialog is gone */
     }
     g_clear_error(&err);
-    if (line && !gtk_link_button_get_uri(GTK_LINK_BUTTON(ac->again))[0])
+    if (line && !gtk_link_button_get_uri(GTK_LINK_BUTTON(ac->again))[0]) {
         open_consent(ac, line);
-    else if (line)
+    } else if (line) {
+        if (!ac->output->len)
+            signed_in_as(ac, line);
         g_string_append_printf(ac->output, "%s\n", line);
+    }
     if (line)
         g_data_input_stream_read_line_async(ac->out, G_PRIORITY_DEFAULT, ac->cancel, on_sign_in_line, ac);
     else
