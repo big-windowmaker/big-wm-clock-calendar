@@ -212,7 +212,7 @@ No menu do calendário, **Calendários e contas…**:
 
 - **Novo calendário**: fica só neste computador.
 - **Assinar…**: um endereço `https://`, `http://`, `webcal://` ou `webcals://`; somente leitura, baixado de
-  novo a cada hora (de 5 minutos a uma semana, chave `Refresh` em `calendars.conf`). Os endereços
+  novo a cada hora (de 5 minutos a uma semana, chave `Refresh` em `calendars.conf`, em minutos). Os endereços
   `webcal://` e `webcals://` são baixados por https: um calendário que só existe em http usa o `http://`.
 - **Adicionar conta CalDAV…**: servidor, usuário e senha; o programa procura os calendários da conta e
   você escolhe quais adicionar. Mudanças feitas aqui e no servidor vão para os dois lados. A senha só
