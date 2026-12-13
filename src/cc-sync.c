@@ -997,6 +997,7 @@ merge(CcStore *store, const CcCalendar *c, const char *base, GHashTable *server,
 {
     char *path = cc_store_path(store, c->id), *text = NULL;
     GError *e = NULL;
+    guint remembered = known->len;
     if (!g_file_get_contents(path, &text, NULL, &e)) {
         if (!g_error_matches(e, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
             g_propagate_error(error, e);
@@ -1005,6 +1006,9 @@ merge(CcStore *store, const CcCalendar *c, const char *base, GHashTable *server,
         }
         g_clear_error(&e);
         text = g_strdup(CAL_HEAD CAL_TAIL);
+        /* a missing file deleted nothing here: without the resources
+         * remembered, the events left unfetched come back on the next run */
+        remembered = 0;
     }
     icalcomponent *cal = parse_calendar(text);
     g_free(text);
@@ -1020,7 +1024,7 @@ merge(CcStore *store, const CcCalendar *c, const char *base, GHashTable *server,
 
     GHashTable *by_uid = g_hash_table_new(g_str_hash, g_str_equal), *refetched = g_hash_table_new(g_str_hash, g_str_equal);
     GHashTable *by_href = g_hash_table_new(g_str_hash, g_str_equal), *done = g_hash_table_new(g_str_hash, g_str_equal);
-    for (guint i = 0; i < known->len; i++) {
+    for (guint i = 0; i < remembered; i++) {
         Resource *r = known->pdata[i];
         if (*r->uid)
             g_hash_table_insert(by_uid, r->uid, r);
@@ -1063,7 +1067,7 @@ merge(CcStore *store, const CcCalendar *c, const char *base, GHashTable *server,
         g_hash_table_add(done, f->uid);
     }
     /* unchanged or deleted on the server */
-    for (guint i = 0; i < known->len; i++) {
+    for (guint i = 0; i < remembered; i++) {
         Resource *s = known->pdata[i];
         if (g_hash_table_contains(refetched, s->href))
             continue;

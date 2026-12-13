@@ -88,6 +88,7 @@ class Server(http.server.ThreadingHTTPServer):
         self.refuse_put = False  # every PUT with If-Match answered 412
         self.put_elsewhere = None  # address a PUT is redirected to
         self.on_report = None  # called before a REPORT is answered
+        self.on_listing = None  # called before the calendar's listing is answered
         self.on_feed = None  # called before the feed is answered
         self.moved_to = ""  # server OLD is redirected to
         self.home_at = ""  # server the principal places the home on
@@ -209,6 +210,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 props += f"<{ns}:{self.server.token_prop}>{token}</{ns}:{self.server.token_prop}>"
             body = response(CAL, props)
             if depth == "1":
+                if self.server.on_listing:
+                    self.server.on_listing()
                 for path, (etag, _) in sorted(self.server.items.items()):
                     body += response(
                         path, f"<d:resourcetype/><d:getetag>{escape(etag)}</d:getetag>"
@@ -561,6 +564,24 @@ class SyncTest(Base):
         self.local.unlink()
         self.sync()
         self.assertNotIn("DELETE", self.methods())
+        self.assertEqual(self.on_server(), {"a.ics": "A", "b.ics": "B"})
+        self.assertEqual(self.read_local(), {"a": "A", "b": "B"})
+
+    def test_file_lost_while_listing(self):
+        """Guards: persisted data: a local file removed during a run deletes nothing on the server."""
+        for uid in "ab":
+            self.server.put(CAL + uid + ".ics", calendar(event(uid, uid.upper())))
+        self.caldav()
+        self.sync()
+
+        def lost_once():
+            self.local.unlink()
+            self.server.on_listing = None
+
+        self.server.on_listing = lost_once
+        self.sync()
+        self.assertNotIn("DELETE", self.methods())
+        self.sync()
         self.assertEqual(self.on_server(), {"a.ics": "A", "b.ics": "B"})
         self.assertEqual(self.read_local(), {"a": "A", "b": "B"})
 
