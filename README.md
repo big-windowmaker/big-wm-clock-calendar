@@ -18,9 +18,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/popup.png" width="100%" alt="Big WindowMaker no X11: o ponteiro parado sobre o ladrilho do Dock (sábado, 12 de dezembro de 2026, até 23:00, mais um evento) abre a agenda com o mês e os compromissos Agora (22:00 a 23:00) e Mais tarde hoje (23:30, Backup semanal), e os botões Novo evento e Abrir calendário">
+  <img src="docs/screenshots/popup.png" width="100%" alt="Big WindowMaker no X11: o ponteiro parado sobre o ladrilho do Dock (14:19, domingo, 13 de dezembro) abre a agenda com o mês e os compromissos Agora (14:00 a 15:30, Revisão do projeto), Mais tarde hoje (19:30, Jantar com a família; 22:00, Backup semanal) e Amanhã (09:00, Reunião de equipe), e os botões Novo evento e Abrir calendário">
 </p>
-<p align="center"><sub>O ponteiro parado sobre o ladrilho mostra o mês e o que falta hoje (captura da versão 0.1).</sub></p>
+<p align="center"><sub>O ponteiro parado sobre o ladrilho mostra o mês, o que falta hoje e o que vem amanhã.</sub></p>
 
 ## 📑 Sumário
 
@@ -56,16 +56,15 @@ hora, a data e o próximo compromisso num ladrilho de 64 px e abre um calendári
 
 ## 📸 Capturas
 
-Capturas de uma VM com o Big WindowMaker instalado (1280×800, sessão X11), versão 0.1.0. Na 0.2.0, o ladrilho ganhou o
-visual novo e o menu, *Estilo* e *Piscar os segundos* (no lugar de *Mostrar segundos*).
+Capturas da versão 0.2.0 no Big WindowMaker (1280×800, sessão X11).
 
 | | |
 |---|---|
-| ![Calendário na vista Mês de dezembro de 2026: o dia 12 marcado em vermelho, reuniões às segundas, Natal nos dias 24 e 25, e à esquerda o mês pequeno e a lista Calendários com Pessoal](docs/screenshots/calendar.png) | ![Calendário na vista Semana de 6 a 12 de dezembro: a linha vermelha da hora atual e o compromisso Jantar com a família das 22:00 às 23:00 no sábado](docs/screenshots/calendar-week.png) |
+| ![Calendário na vista Mês de dezembro de 2026: o dia 13 marcado em vermelho, reuniões às segundas, a entrega e o dentista no dia 16, a ceia e o Natal nos dias 24 e 25, e à esquerda o mês pequeno e a lista Calendários com Pessoal e Trabalho](docs/screenshots/calendar.png) | ![Calendário na vista Semana de 13 a 19 de dezembro: a linha vermelha da hora atual sobre a Revisão do projeto no domingo, a Reunião de equipe na segunda, e a Entrega da versão e o Dentista na quarta](docs/screenshots/calendar-week.png) |
 | Vista Mês: os compromissos em cada dia | Vista Semana: a linha da hora atual |
 
 <p align="center">
-  <img src="docs/screenshots/menu.png" width="80%" alt="Menu do botão direito sobre o ladrilho: Relógio e Calendário, Abrir calendário, Novo evento, Layout, Relógio de 24 horas marcado, Mostrar segundos, Discreto (ocultar títulos dos eventos), Opções do Window Maker e Sobre">
+  <img src="docs/screenshots/menu.png" width="80%" alt="Menu do botão direito sobre o ladrilho: Relógio e Calendário, Abrir calendário, Novo evento, Layout, Estilo, Relógio de 24 horas marcado, Piscar os segundos, Discreto (ocultar títulos dos eventos), Opções do Window Maker e Sobre">
 </p>
 <p align="center"><sub>O botão direito no X11: abrir, novo evento, layout e as opções do ladrilho.</sub></p>
 
