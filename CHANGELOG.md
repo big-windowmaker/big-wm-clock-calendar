@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- O menu do ladrilho fecha a agenda que estava aberta: com o clique direito
+  sobre o ladrilho, ela ficava embaixo do menu.
+- Na sessão Wayland, a agenda fecha quando o ponteiro sai do ladrilho ou
+  dela, também depois de um clique nela; antes ficava aberta até um clique
+  fora ou o Esc.
+
 ## 0.1.0
 
 - Primeira versão: o dock-app de 64 px com cinco layouts (relógio, dia,

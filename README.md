@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/big-windowmaker/big-wm-clock-calendar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/big-windowmaker/big-wm-clock-calendar/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Versão 0.1.0" src="https://img.shields.io/badge/vers%C3%A3o-0.1.0-4a5a8a">
+  <img alt="Versão 0.1.1" src="https://img.shields.io/badge/vers%C3%A3o-0.1.1-4a5a8a">
   <img alt="Licença GPL-2.0-or-later" src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-4a5a8a">
   <img alt="X11 e Wayland" src="https://img.shields.io/badge/sess%C3%B5es-X11%20%C2%B7%20Wayland-4a5a8a">
 </p>
