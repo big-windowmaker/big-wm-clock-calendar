@@ -522,6 +522,7 @@ on_startup(GApplication *gapp, CcApp *app)
     app->store_monitor = watch(dir, TRUE, G_CALLBACK(on_files_changed), app);
     app->calendars_monitor = watch(app->calendars_path, FALSE, G_CALLBACK(on_files_changed), app);
     app->settings_monitor = watch(app->settings_path, FALSE, G_CALLBACK(on_settings_changed), app);
+    app->zone_monitor = watch("/etc/localtime", FALSE, G_CALLBACK(on_files_changed), app);
     g_free(dir);
 
     static const GActionEntry actions[] = {

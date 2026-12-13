@@ -78,6 +78,7 @@ typedef struct {
     GFileMonitor *settings_monitor;
 
     /* the time zone's city; sunrise and sunset on events_day */
+    GFileMonitor *zone_monitor;
     gboolean located;
     CcSunDay sun;
     double latitude, longitude;
@@ -783,6 +784,18 @@ locate(Clock *c)
     g_time_zone_unref(tz);
 }
 
+/* A new local time zone, set while running: GLib reads /etc/localtime again
+ * on its own, but the city and the day's events were taken in the old one. */
+static void
+on_zone_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent e, Clock *c)
+{
+    if (e == G_FILE_MONITOR_EVENT_ATTRIBUTE_CHANGED)
+        return;
+    locate(c);
+    g_clear_pointer(&c->events_day, g_date_time_unref); /* tick() refreshes */
+    tick(c);
+}
+
 /* ---- pointer ---------------------------------------------------------------- */
 
 /* The Window Maker icon our window sits in; None under wlmaker or with no
@@ -1081,6 +1094,7 @@ main(int argc, char **argv)
     c->settings_path = cc_settings_path();
     load_settings(c);
     locate(c);
+    c->zone_monitor = watch("/etc/localtime", FALSE, G_CALLBACK(on_zone_changed), c);
     c->settings_monitor = watch(c->settings_path, FALSE, G_CALLBACK(on_settings_changed), c);
     if (c->wlmaker) {
         char *dir = g_build_filename(g_get_user_config_dir(), "wlmaker", NULL);

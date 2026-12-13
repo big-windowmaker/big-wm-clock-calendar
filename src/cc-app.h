@@ -25,6 +25,7 @@ typedef struct {
     CcSettings settings;
     char *settings_path;
     GFileMonitor *store_monitor, *calendars_monitor, *settings_monitor;
+    GFileMonitor *zone_monitor; /* floating times are read in the local zone */
     guint reload_id;
     CcPopup *popup;
     CcWindow *window;
