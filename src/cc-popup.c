@@ -24,6 +24,9 @@ struct _CcPopup {
     GPtrArray *events; /* what the list shows */
     GDateTime *day;    /* the day picked in the month; NULL: today */
     guint away_id;
+    gint64 away_since;  /* when the pointer left (monotonic) */
+    gboolean left_tile; /* the last leave: the tile's, or the popup's */
+    gboolean over;      /* the pointer is on the popup, by its crossing events */
     gboolean grabbed, held, syncing;
 };
 
@@ -43,6 +46,7 @@ cc_popup_hide(CcPopup *p)
         p->grabbed = FALSE;
     }
     gtk_widget_hide(p->win);
+    p->over = FALSE;
     if (p->held) {
         p->held = FALSE;
         g_application_release(G_APPLICATION(p->app->app));
@@ -55,21 +59,33 @@ inside(const GdkRectangle *r, int x, int y)
     return x >= r->x && y >= r->y && x < r->x + r->width && y < r->y + r->height;
 }
 
-/* Still over the tile: look again later (the dock-app tells only when the
- * popup was asked, after its delay). Over the popup: its leave event will. */
+/* Under XWayland, with the pointer over a Wayland surface, the X server still
+ * reports the last position over an X window. Whether the pointer is on the
+ * popup comes from its crossing events; the position only tells the tile,
+ * and only for the hover delay: the dock-app asks for the popup again after
+ * it, and past it the position is that stale one, at the edge of a tile the
+ * pointer left. */
 static gboolean
 away_check(gpointer data)
 {
     CcPopup *p = data;
     p->away_id = 0;
+    if (p->over)
+        return G_SOURCE_REMOVE;
     GdkDevice *pointer = gdk_seat_get_pointer(gdk_display_get_default_seat(gdk_display_get_default()));
     int x = 0, y = 0;
     gdk_device_get_position(pointer, NULL, &x, &y);
+    /* On X11 another client's grab (a WM menu, a screenshot) sends a leave
+     * with the pointer still here: wait for it to go. Under XWayland the
+     * position goes stale once the pointer reaches a Wayland window. */
     GdkRectangle win;
     gdk_window_get_frame_extents(gtk_widget_get_window(p->win), &win);
-    if (inside(&win, x, y))
+    if (!g_getenv("WAYLAND_DISPLAY") && inside(&win, x, y)) {
+        p->away_id = g_timeout_add(AWAY_MS, away_check, p);
         return G_SOURCE_REMOVE;
-    if (inside(&p->tile, x, y)) {
+    }
+    gint64 wait = (gint64)(p->app->settings.hover_ms + AWAY_MS) * G_TIME_SPAN_MILLISECOND;
+    if (!p->left_tile && inside(&p->tile, x, y) && g_get_monotonic_time() - p->away_since < wait) {
         p->away_id = g_timeout_add(AWAY_MS, away_check, p);
         return G_SOURCE_REMOVE;
     }
@@ -77,12 +93,21 @@ away_check(gpointer data)
     return G_SOURCE_REMOVE;
 }
 
+static void
+away(CcPopup *p, gboolean left_tile)
+{
+    if (!gtk_widget_get_visible(p->win) || p->grabbed)
+        return;
+    p->left_tile = left_tile;
+    p->away_since = g_get_monotonic_time();
+    if (!p->away_id)
+        p->away_id = g_timeout_add(AWAY_MS, away_check, p);
+}
+
 void
 cc_popup_away(CcPopup *p)
 {
-    if (!gtk_widget_get_visible(p->win) || p->grabbed || p->away_id)
-        return;
-    p->away_id = g_timeout_add(AWAY_MS, away_check, p);
+    away(p, TRUE);
 }
 
 static void
@@ -165,15 +190,16 @@ on_key(GtkWidget *w, GdkEventKey *ev, CcPopup *p)
 static gboolean
 on_crossing(GtkWidget *w, GdkEventCrossing *ev, CcPopup *p)
 {
-    if (ev->detail == GDK_NOTIFY_INFERIOR)
+    if (ev->detail == GDK_NOTIFY_INFERIOR || !gtk_widget_get_visible(p->win))
         return GDK_EVENT_PROPAGATE;
-    if (ev->type == GDK_ENTER_NOTIFY) {
+    p->over = ev->type == GDK_ENTER_NOTIFY;
+    if (p->over) {
         if (p->away_id) {
             g_source_remove(p->away_id);
             p->away_id = 0;
         }
     } else {
-        cc_popup_away(p);
+        away(p, FALSE);
     }
     return GDK_EVENT_PROPAGATE;
 }
@@ -182,6 +208,8 @@ static gboolean
 on_grab_broken(GtkWidget *w, GdkEventGrabBroken *ev, CcPopup *p)
 {
     p->grabbed = FALSE;
+    if (!p->over)
+        away(p, FALSE); /* taken by another client (a locker, the WM) with the pointer outside */
     return GDK_EVENT_PROPAGATE;
 }
 
