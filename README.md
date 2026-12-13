@@ -1,79 +1,301 @@
-# Relógio e Calendário (big-wm-clock-calendar)
+<p align="center">
+  <img src="data/big-wm-clock-calendar.svg" width="96" alt="Ícone do Relógio e Calendário">
+</p>
 
-Hora, data e próximo compromisso num ladrilho do Dock do Window Maker, com um calendário completo a um clique.
+<h1 align="center">Relógio e Calendário</h1>
 
-![Os cinco layouts do dock-app: relógio, dia, agenda, completo e calendário, com o compromisso Reunião em 28 minutos](docs/screenshots/layouts.png)
+<p align="center">
+  <b>Hora, data e próximo compromisso num ladrilho do Dock, com um calendário completo a um clique.</b><br>
+  Lembretes, calendários locais, assinaturas ICS/WebCal e contas CalDAV.
+  Parte do <a href="https://github.com/big-windowmaker">Big WindowMaker</a>.
+</p>
+
+<p align="center">
+  <a href="https://github.com/big-windowmaker/big-wm-clock-calendar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/big-windowmaker/big-wm-clock-calendar/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Versão 0.1.0" src="https://img.shields.io/badge/vers%C3%A3o-0.1.0-4a5a8a">
+  <img alt="Licença GPL-2.0-or-later" src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-4a5a8a">
+  <img alt="X11 e Wayland" src="https://img.shields.io/badge/sess%C3%B5es-X11%20%C2%B7%20Wayland-4a5a8a">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/popup.png" width="100%" alt="Big WindowMaker no X11: o ponteiro parado sobre o ladrilho do Dock (sábado, 12 de dezembro de 2026, até 23:00, mais um evento) abre a agenda com o mês e os compromissos Agora (22:00 a 23:00) e Mais tarde hoje (23:30, Backup semanal), e os botões Novo evento e Abrir calendário">
+</p>
+<p align="center"><sub>O ponteiro parado sobre o ladrilho mostra o mês e o que falta hoje.</sub></p>
+
+## 📑 Sumário
+
+- [O que é](#-o-que-é)
+- [Capturas](#-capturas)
+- [X11 e Wayland](#-x11-e-wayland)
+- [Instalar](#-instalar)
+- [Compilar](#-compilar)
+- [Usar](#-usar): [o ladrilho](#o-ladrilho), [o calendário](#o-calendário), [calendários e contas](#calendários-e-contas), [arquivos](#arquivos)
+- [Ajuda e problemas](#-ajuda-e-problemas)
+- [Contribuir](#-contribuir) · [Créditos](#-créditos) · [Licença](#-licença) · [In English](#-in-english)
+
+## ✨ O que é
+
+O Relógio e Calendário (`big-wm-clock-calendar`) é o relógio do Dock do Big WindowMaker. Ele mostra a
+hora, a data e o próximo compromisso num ladrilho de 64 px e abre um calendário completo
+(`big-wm-calendar`) quando você precisa de mais.
 
 - Veja a hora, a data e o próximo compromisso sem abrir nada; escolha entre cinco layouts.
 - Pare o ponteiro sobre o ladrilho para ver o mês e o que falta hoje.
-- Receba lembretes pelas notificações da sessão.
-- Use calendários locais, assine calendários ICS/WebCal e sincronize contas CalDAV.
-- Senhas e endereços de assinatura ficam no chaveiro, nunca em arquivo de texto.
+- Receba lembretes pelas notificações da sessão; clicar na notificação abre o calendário naquele dia.
+- Organize o dia nas vistas Dia, Semana, Mês, Ano e Agenda; eventos com repetição e lembrete.
+- Use calendários locais, assine calendários ICS/WebCal e sincronize contas CalDAV (RFC 4791) nos dois
+  sentidos.
+- Senhas e endereços de assinatura ficam no chaveiro (Secret Service), nunca em arquivo de texto.
+- Leve: o ladrilho é um processo pequeno (Xlib e cairo) que acorda uma vez por minuto (por segundo só
+  com os segundos à mostra) e quando um compromisso começa, termina ou tem lembrete; o calendário, a
+  agenda e o menu são outro programa, iniciado pelo D-Bus no primeiro uso.
+- Traduzido em 29 idiomas.
 
-Parte do [Big WindowMaker](https://github.com/big-windowmaker).
+![Os cinco layouts do ladrilho: Hora e calendário, Calendário e agenda, Agenda (Reunião em 28 min), Completo e Calendário](docs/screenshots/layouts.png)
 
-## Install
+## 📸 Capturas
 
-Ainda não está no repositório `[big-wm]`: compile o pacote com o [PKGBUILD](pkgbuild/PKGBUILD) e instale-o.
+Capturas de uma VM com o Big WindowMaker instalado (1280×800, sessão X11), versão 0.1.0.
+
+| | |
+|---|---|
+| ![Calendário na vista Mês de dezembro de 2026: o dia 12 marcado em vermelho, reuniões às segundas, Natal nos dias 24 e 25, e à esquerda o mês pequeno e a lista Calendários com Pessoal](docs/screenshots/calendar.png) | ![Calendário na vista Semana de 6 a 12 de dezembro: a linha vermelha da hora atual e o compromisso Jantar com a família das 22:00 às 23:00 no sábado](docs/screenshots/calendar-week.png) |
+| Vista Mês: os compromissos em cada dia | Vista Semana: a linha da hora atual |
+
+<p align="center">
+  <img src="docs/screenshots/menu.png" width="80%" alt="Menu do botão direito sobre o ladrilho: Relógio e Calendário, Abrir calendário, Novo evento, Layout, Relógio de 24 horas marcado, Mostrar segundos, Discreto (ocultar títulos dos eventos), Opções do Window Maker e Sobre">
+</p>
+<p align="center"><sub>O botão direito no X11: abrir, novo evento, layout e as opções do ladrilho.</sub></p>
+
+## 💻 X11 e Wayland
+
+O ladrilho é um dock-app do X11: no Wayland ele roda pelo XWayland no Dock do wlmaker, e o calendário
+também abre pelo XWayland. Muda só quem desenha o menu do botão direito.
+
+| | X11 (Window Maker) | Wayland (wlmaker) |
+|---|---|---|
+| Ladrilho no Dock, cinco layouts, lembretes | ✅ | ✅ (pelo XWayland) |
+| Clique esquerdo, roda e botão do meio | ✅ | ✅ |
+| Menu do botão direito | o do próprio programa, com *Opções do Window Maker…* e *Sobre* | o do wlmaker (`/usr/share/wlmaker/Dockapps.d/big-wm-clock-calendar.plist`): abrir, novo evento, layout, 24 horas, segundos e discreto |
+| Onde o menu guarda as opções | `~/.config/big-wm/clock-calendar.conf` | `~/.config/wlmaker/big-wm-clock-calendar.plist`, copiado para o mesmo `clock-calendar.conf` |
+| Calendário (`big-wm-calendar`) | ✅ | ✅ (pelo XWayland) |
+
+## 📥 Instalar
+
+**No Big WindowMaker ele já vem instalado** pela ISO e fica no Dock das duas sessões, no lugar do
+`wmclock`.
+
+Em outro Manjaro ou BigLinux, ative o repositório assinado `[big-wm]` (o passo a passo completo está no
+[README do repositório](https://github.com/big-windowmaker/repo#ativar)):
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/big-windowmaker/repo/main/keys/big-wm.asc
+gpg --show-keys big-wm.asc      # 2F36 D64F 633B BA80 052F  4893 4AF5 FC29 61C2 E4AF
+sudo pacman-key --add big-wm.asc
+sudo pacman-key --lsign-key 2F36D64F633BBA80052F48934AF5FC2961C2E4AF
+```
+
+Em `/etc/pacman.conf`, **antes** do primeiro repositório (`[core]`, ou `[biglinux-priority]` no
+BigLinux):
+
+```ini
+[big-wm]
+SigLevel = Required
+Server = https://github.com/big-windowmaker/repo/releases/download/$arch
+```
+
+Depois:
+
+```sh
+sudo pacman -Syu big-wm-keyring
+sudo pacman -S big-wm-clock-calendar
+```
+
+| Pacote | Para quê |
+|---|---|
+| `libx11`, `libxext`, `cairo`, `pango`, `ttf-dejavu` | o ladrilho |
+| `gtk3` | o calendário, a agenda e o menu |
+| `glib2`, `libical` (4 ou mais) | eventos e repetições (iCalendar, RFC 5545) |
+| `libsoup3` | assinaturas e contas CalDAV (traz o `glib-networking`, para o https) |
+| `libsecret` | senhas e endereços no chaveiro |
+| `glibc`, `hicolor-icon-theme` | base e ícone |
+| `gnome-keyring` (opcional) | o chaveiro, ou outro Secret Service |
+| `big-wm-session` (opcional) | a sessão do Big WindowMaker, com o ladrilho no Dock |
+| `wlmaker` (opcional) | o menu do botão direito no wlmaker |
+
+Remover, fora do Big WindowMaker: `sudo pacman -R big-wm-clock-calendar` (no Big WindowMaker o
+`big-wm-session` depende dele; veja [Ajuda](#-ajuda-e-problemas) para voltar ao `wmclock`). Os calendários ficam em `~/.local/share/big-wm-clock-calendar/`
+(veja [Arquivos](#arquivos)).
+
+## 🔧 Compilar
+
+Para compilar: `meson`, `gcc`, `pkgconf`, `gettext` e as bibliotecas de [Instalar](#-instalar).
+
+```sh
+git clone https://github.com/big-windowmaker/big-wm-clock-calendar.git
+cd big-wm-clock-calendar
+meson setup build --prefix=/usr
+meson compile -C build      # build/big-wm-clock-calendar, build/big-wm-calendar e build/big-wm-calendar-sync
+meson test -C build
+sudo meson install -C build
+```
+
+| Teste | O que cobre |
+|---|---|
+| `face` | os cinco layouts do ladrilho |
+| `store`, `agenda`, `calendars`, `rule` | arquivos `.ics`, a agenda do dia, a lista de calendários e as repetições |
+| `dav`, `secret` | as respostas do CalDAV e o chaveiro |
+| `sync` | a sincronização contra um servidor CalDAV de teste em Python, com um chaveiro num barramento próprio |
+| `desktop` | o `.desktop` (`desktop-file-validate`) |
+
+Para o teste `sync`: `python`, `python-gobject`, `dbus` e `gnome-keyring`; para o `desktop`,
+`desktop-file-utils` (sem ele, o teste não entra).
+
+**Pacote do Arch/Manjaro.** O [PKGBUILD](pkgbuild/PKGBUILD) compila a tag da versão;
+`CLOCK_CALENDAR_SOURCE` troca a fonte, por exemplo para a cópia local (o makepkg leva só o que já foi
+**commitado**):
 
 ```sh
 cd pkgbuild
 CLOCK_CALENDAR_SOURCE="git+file://$PWD/.." makepkg -si
 ```
 
-## Use
+## 🚀 Usar
 
-Rode `big-wm-clock-calendar` numa sessão Window Maker, arraste o ícone para o Dock e marque-o para iniciar com a sessão.
+No Big WindowMaker o ladrilho já está no Dock. Em outra sessão Window Maker, rode `big-wm-clock-calendar`,
+arraste o ícone para o Dock e marque-o para iniciar com a sessão. Um segundo `big-wm-clock-calendar` na
+mesma sessão sai sem abrir outro ladrilho.
+
+### O ladrilho
 
 | No ladrilho | Faz |
 |---|---|
-| Clique esquerdo, roda do mouse | Troca o layout (o escolhido é lembrado) |
-| Botão do meio | Abre o calendário |
-| Botão direito | Menu: abrir o calendário, novo evento, layout, relógio de 24 horas, segundos, modo discreto |
-| Ponteiro parado | Mês e agenda do dia |
+| Clique esquerdo, roda do mouse | troca o layout (o escolhido é lembrado) |
+| Arrastar com o botão esquerdo | move o ladrilho, como nos outros dock-apps |
+| Botão do meio | abre o calendário |
+| Botão direito | o menu: *Abrir calendário*, *Novo evento…*, *Layout*, *Relógio de 24 horas*, *Mostrar segundos*, *Discreto (ocultar títulos dos eventos)*, *Opções do Window Maker…* e *Sobre* |
+| Ponteiro parado (0,6 s) | a agenda: o mês, *Agora*, *Mais tarde hoje* (ou *Nada mais hoje*), *Amanhã* quando há compromissos, *Novo evento* e *Abrir calendário*; depois de um clique nela, Esc ou um clique fora a fecham |
 
-![Agenda ao parar o ponteiro sobre o ladrilho: o mês e os três compromissos de hoje](docs/screenshots/popup.png)
+Os layouts, na ordem do clique: *Calendário*, *Hora e calendário* (o padrão), *Calendário e agenda*,
+*Agenda* e *Completo*. Os segundos aparecem em *Hora e calendário* e em *Completo*. O padrão do relógio
+de 24 horas vem do idioma. *Discreto* esconde os títulos dos compromissos, para quem
+compartilha a tela.
 
-O calendário (`big-wm-calendar`) tem as vistas Dia, Semana, Mês, Ano e Agenda (Ctrl+1 a Ctrl+5), novo evento com Ctrl+N, hoje com Ctrl+T, e importa e exporta arquivos iCalendar. Eventos podem se repetir (todo dia, dia útil, semana, mês, ano), com fim por data ou número de vezes, e ter lembrete.
+Os lembretes chegam pelas notificações da sessão; clicar na notificação abre o calendário no dia do
+compromisso. O ladrilho guarda os lembretes já mostrados, e reiniciar a sessão não os repete.
 
-![Calendário na vista Semana, com o dia de hoje marcado e um compromisso à noite](docs/screenshots/calendar.png)
+### O calendário
+
+`big-wm-calendar` (no menu de aplicativos, **Calendário**) abre o calendário; `big-wm-calendar
+--new-event` abre direto o editor de um evento novo.
+
+| Tecla | Faz |
+|---|---|
+| Ctrl+1 a Ctrl+5 | vistas Dia, Semana, Mês, Ano e Agenda |
+| Page Up, Page Down (ou Alt+setas) | período anterior e seguinte |
+| Ctrl+T ou Home | hoje |
+| Ctrl+N | novo evento |
+| Ctrl+O | importar eventos (arquivo iCalendar) |
+| Ctrl+W | fechar a janela |
+| Ctrl+Q | sair |
+
+O menu da janela (☰) tem *Importar eventos…*, *Exportar um calendário…* e *Calendários e contas…*.
+Um evento tem título, calendário, dia inteiro ou horário, local, link, notas, lembrete (no início, 5, 10,
+15 ou 30 minutos, 1 hora ou 1 dia antes) e repetição: todos os dias, todo dia útil (segunda a sexta),
+toda semana, todo mês ou todo ano, para sempre, até uma data ou um número de vezes. Ao mudar ou excluir
+um evento que se repete, você escolhe entre só aquele dia e todas as repetições.
 
 ### Calendários e contas
 
 No menu do calendário, **Calendários e contas…**:
 
 - **Novo calendário**: fica só neste computador.
-- **Assinar…**: um endereço `https://`, `webcal://` ou `webcals://`; somente leitura, baixado de novo a cada hora.
-- **Adicionar conta CalDAV…**: servidor, usuário e senha; o programa procura os calendários da conta e você escolhe quais adicionar. Mudanças feitas aqui e no servidor vão para os dois lados.
+- **Assinar…**: um endereço `https://`, `http://`, `webcal://` ou `webcals://`; somente leitura, baixado de
+  novo a cada hora (de 5 minutos a uma semana, chave `Refresh` em `calendars.conf`).
+- **Adicionar conta CalDAV…**: servidor, usuário e senha; o programa procura os calendários da conta e
+  você escolhe quais adicionar. Mudanças feitas aqui e no servidor vão para os dois lados. A senha só
+  segue por https (ou para o próprio computador).
+- **Sincronizar agora** (o botão de atualizar): roda a sincronização na hora.
 
-Quando o mesmo evento muda aqui e no servidor, vale a versão do servidor e a sua fica guardada em `~/.local/state/big-wm-clock-calendar/conflicts/`; a mensagem de estado da conta diz o arquivo. Excluir um calendário manda os eventos para a lixeira.
+Quando o mesmo evento muda aqui e no servidor, vale a versão do servidor e a sua fica guardada em
+`~/.local/state/big-wm-clock-calendar/conflicts/`; a mensagem de estado da conta diz o arquivo. Excluir um
+calendário manda o arquivo dele para a lixeira (de uma conta CalDAV, só a cópia deste computador; o
+servidor mantém os eventos).
 
-A sincronização roda pelo dock-app (um minuto depois de entrar na sessão, depois no intervalo da assinatura ou conta, e uma vez cinco minutos depois de uma falha) e ao abrir o calendário; `big-wm-calendar-sync` também roda à mão.
+A sincronização roda pelo ladrilho (um minuto depois de entrar na sessão, depois no intervalo de cada
+assinatura ou conta, e uma vez cinco minutos depois de uma falha) e ao abrir o calendário. À mão:
+
+```sh
+big-wm-calendar-sync                  # todos os calendários remotos
+big-wm-calendar-sync --due            # só os que já passaram do intervalo
+big-wm-calendar-sync --discover=https://cloud.example.com --user=NOME   # lista os calendários; senha na entrada padrão
+```
 
 ### Arquivos
 
 | Caminho | Guarda |
 |---|---|
-| `~/.config/big-wm/clock-calendar.conf` | Layout e opções do dock-app |
-| `~/.config/big-wm/calendars.conf` | Nome, cor, tipo e servidor de cada calendário |
-| `~/.local/share/big-wm-clock-calendar/calendars/` | Um arquivo `.ics` por calendário |
-| `~/.local/state/big-wm-clock-calendar/sync/` | Estado da sincronização e conflitos |
+| `~/.config/big-wm/clock-calendar.conf` | layout e opções do ladrilho (`Layout`, `Hours24`, `Seconds`, `Discreet`, `HoverDelay` em ms, de 0 a 5000; 0 desliga a agenda ao parar o ponteiro) |
+| `~/.config/big-wm/calendars.conf` | nome, cor, tipo e servidor de cada calendário |
+| `~/.local/share/big-wm-clock-calendar/calendars/` | um arquivo `.ics` por calendário |
+| `~/.local/state/big-wm-clock-calendar/sync/` | estado da sincronização |
+| `~/.local/state/big-wm-clock-calendar/conflicts/` | as suas versões de eventos que mudaram também no servidor |
+| `~/.local/state/big-wm-clock-calendar/reminded` | os lembretes já mostrados |
 
-## Help
+O tema claro ou escuro do ladrilho segue o do Big WindowMaker (`~/.config/big-wm/theme`).
 
-Problemas e sugestões: [issues do projeto](https://github.com/big-windowmaker/big-wm-clock-calendar/issues).
+## 🆘 Ajuda e problemas
 
-## Contributing
+- **A agenda não aparece ao parar o ponteiro:** veja `HoverDelay` em `clock-calendar.conf` (0 desliga).
+- **Os lembretes não aparecem:** precisam de um servidor de notificações na sessão (o Big WindowMaker já
+  tem um).
+- **A conta CalDAV não salva a senha:** precisa de um chaveiro (Secret Service), como o `gnome-keyring`.
+- **Um evento mudou sozinho depois de sincronizar:** foi mudado também no servidor; a sua versão está em
+  `~/.local/state/big-wm-clock-calendar/conflicts/`, e a mensagem da conta em *Calendários e contas…*
+  diz o arquivo.
+- **Quero o `wmclock` de volta no Big WindowMaker:** `/usr/lib/big-wm/big-wm-dock-clock --undo` (vale no
+  próximo login).
 
-Compilar e testar (precisa de meson, gtk3, libical, libsoup3 e libsecret):
+Ainda com problema? Abra uma [issue](https://github.com/big-windowmaker/big-wm-clock-calendar/issues) com a
+sessão (X11 ou Wayland) e, se puder, uma captura.
 
-```sh
-meson setup build
-meson test -C build
-```
+## 🤝 Contribuir
 
-Mudanças vão por pull request ao `main`; o CI compila, testa e empacota.
+- Código: um *pull request* ao `main` com `meson test -C build` passando; o CI compila, testa e empacota.
+  Leia o [guia de contribuição](https://github.com/big-windowmaker/.github/blob/main/CONTRIBUTING.md).
+- Tradução: os catálogos ficam em `po/` (29 idiomas em `po/LINGUAS`); `meson compile -C build
+  big-wm-clock-calendar-pot` regenera o `.pot` e `meson compile -C build big-wm-clock-calendar-update-po`
+  atualiza os `.po`.
+- Mudanças de cada versão: [CHANGELOG](CHANGELOG.md).
 
-## License
+## 🙏 Créditos
 
-GPL-2.0-or-later, ver [LICENSE](LICENSE).
+**Mantenedores do Big WindowMaker:** Rafael Ruscher <rruscher@gmail.com> e
+Barnabé Di Kartola <barnabedikartola@gmail.com>.
+
+**Agradecimentos especiais:** Alfredo Kojima (pelo [Window Maker](https://www.windowmaker.org/)),
+Philipp Kaeser (pelo [wlmaker](https://github.com/phkaeser/wlmaker)), Bruno Gonçalves (pelo
+[BigLinux](https://www.biglinux.com.br/)) e Tales A. Mendonça (pela [BigCommunity](https://communitybig.org)).
+
+## 📄 Licença
+
+GPL-2.0-or-later. Veja [LICENSE](LICENSE).
+
+## 🌐 In English
+
+**Clock & Calendar** (`big-wm-clock-calendar`) is the Big WindowMaker Dock clock: a 64 px tile with the
+time, the date and the next event in five layouts, an agenda when the pointer rests on it, reminders
+through the session's notifications, and a full calendar (`big-wm-calendar`) with Day, Week, Month, Year
+and Agenda views, recurring events, iCalendar import and export, local calendars, ICS/WebCal subscriptions
+and two-way CalDAV sync. Passwords and subscription addresses stay in the keyring. It runs on X11 and, through
+XWayland, in the wlmaker Dock.
+
+- **Install:** it ships with the Big WindowMaker ISO. On another Manjaro or BigLinux, enable the signed
+  [`[big-wm]` repository](https://github.com/big-windowmaker/repo#ativar), then run
+  `sudo pacman -S big-wm-clock-calendar`.
+- **Build:** `meson setup build --prefix=/usr && meson compile -C build && meson test -C build`; the
+  PKGBUILD is in [`pkgbuild/`](pkgbuild/PKGBUILD).
+- **Use:** left click or the wheel changes the layout, the middle button opens the calendar, the right
+  button opens the menu; in the calendar, Ctrl+1 to Ctrl+5 switch views and Ctrl+N creates an event.
+
+Maintainers: Rafael Ruscher and Barnabé Di Kartola. License: GPL-2.0-or-later.
