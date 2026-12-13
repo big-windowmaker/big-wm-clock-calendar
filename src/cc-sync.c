@@ -1286,9 +1286,8 @@ google_access(Http *h, const char *user, GError **error)
 static gboolean
 google_sign_in(Http *h, GError **error)
 {
-    if (!google_built_in(error)) {
+    if (!google_built_in(error))
         return FALSE;
-    }
     CcGoogleSignIn *s = cc_google_sign_in_new(error);
     if (!s)
         return FALSE;

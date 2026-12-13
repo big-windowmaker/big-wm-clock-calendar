@@ -362,13 +362,14 @@ cc_google_tokens_read(guint status, GBytes *body, gboolean sign_in, CcGoogleToke
     JsonObject *o = json_object(parser, text, n);
     const char *refused = text_member(o, "error"), *why = text_member(o, "error_description");
     const char *type = text_member(o, "token_type");
+    const char *reason = why ? why : refused;
     if (status != 200) {
         if (g_strcmp0(refused, "invalid_grant") == 0)
             g_set_error(error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED,
-                        _("Google no longer accepts this sign-in (%s); sign in again"), why ? why : refused);
+                        _("Google no longer accepts this sign-in (%s); sign in again"), reason);
         else
             g_set_error(error, G_IO_ERROR, G_IO_ERROR_FAILED, _("Google answered %u %s"), status,
-                        why ? why : refused ? refused : "");
+                        reason ? reason : "");
     } else if (!text_member(o, "access_token") || !type || g_ascii_strcasecmp(type, "Bearer") != 0) {
         g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, _("Google’s reply holds no access token"));
     } else if (!calendar_allowed(text_member(o, "scope"))) {
