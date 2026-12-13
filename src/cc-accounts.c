@@ -186,6 +186,25 @@ forget_secrets(CcAccounts *a, CcKind kind, const char *id, const char *url, cons
     g_free(server);
 }
 
+/* Saves the calendars added from index FROM on, or takes them back: kept only
+ * in memory, they would be gone at the next start and leave their secrets in
+ * the keyring. */
+static gboolean
+save_added(CcAccounts *a, guint from)
+{
+    GError *err = NULL;
+    if (cc_app_save_calendars(a->app, &err))
+        return TRUE;
+    cc_app_error(a->dialog, _("Could not save the calendars"), err);
+    g_error_free(err);
+    while (a->app->calendars->len > from) {
+        CcCalendar *c = g_ptr_array_steal_index(a->app->calendars, a->app->calendars->len - 1);
+        forget_secrets(a, c->kind, c->id, c->url, c->user);
+        cc_calendar_free(c);
+    }
+    return FALSE;
+}
+
 static void
 on_delete(GtkButton *b, CcAccounts *a)
 {
@@ -409,9 +428,10 @@ cc_accounts_refresh(CcAccounts *a)
 static void
 on_new_local(GtkButton *b, CcAccounts *a)
 {
+    guint from = a->app->calendars->len;
     CcCalendar *c = cc_calendars_add(a->app->calendars, _("New Calendar"));
     char *id = g_strdup(c->id);
-    save_or_warn(a);
+    save_added(a, from);
     build_rows(a);
     /* focused with its text selected: typing names it */
     GtkWidget *name = name_entry(a, id);
@@ -508,6 +528,7 @@ on_subscribe(GtkButton *b, CcAccounts *a)
         char *server = cc_secret_server(url);
         const char *typed = gtk_entry_get_text(GTK_ENTRY(name));
         char *title = g_strstrip(g_strdup(*typed ? typed : (server ? server : url)));
+        guint from = a->app->calendars->len;
         CcCalendar *c = cc_calendars_add(a->app->calendars, title);
         char *label = g_strdup_printf(_("Calendar subscription “%s”"), title);
         GError *err = NULL;
@@ -515,8 +536,8 @@ on_subscribe(GtkButton *b, CcAccounts *a)
                                        "kind", CC_SECRET_SUBSCRIPTION, "calendar", c->id, NULL)) {
             c->kind = CC_KIND_SUBSCRIPTION;
             c->url = g_strdup(server);
-            save_or_warn(a);
-            cc_app_sync(a->app, c->id);
+            if (save_added(a, from))
+                cc_app_sync(a->app, c->id);
             done = TRUE;
         } else {
             g_ptr_array_remove(a->app->calendars, c);
@@ -854,6 +875,7 @@ add_found(Account *ac)
     gboolean google = ac->provider == PROVIDER_GOOGLE;
     const char *user = google ? ac->email : gtk_entry_get_text(GTK_ENTRY(ac->user));
     GHashTable *stored = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    guint from = a->app->calendars->len;
     GList *rows = gtk_container_get_children(GTK_CONTAINER(ac->found));
     GError *err = NULL;
     for (GList *r = rows; r && !err; r = r->next) {
@@ -889,8 +911,8 @@ add_found(Account *ac)
         cc_app_error(ac->dialog, _("Could not keep the password in the keyring"), err);
         g_error_free(err);
     }
-    save_or_warn(a);
-    cc_app_sync(a->app, NULL);
+    if (save_added(a, from))
+        cc_app_sync(a->app, NULL);
 }
 
 static void
