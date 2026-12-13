@@ -4,14 +4,15 @@
  * events, and the agenda (now, later today, tomorrow; or the day picked in
  * the month). It never takes the focus while the pointer only rests on it;
  * on X11, after a click inside it holds the pointer and the keyboard, as a
- * menu does: Esc or a click outside closes it. Under wlmaker the pointer
- * leaving closes it.
+ * menu does: Esc, its close button, a click outside or the pointer staying
+ * away for IDLE_MS closes it. Under wlmaker the pointer leaving closes it.
  */
 #include "cc-app.h"
 
 #include <glib/gi18n.h>
 
 #define AWAY_MS 350
+#define IDLE_MS 10000
 #define GAP 4
 #define WIDTH 300
 #define ROWS_PER_SECTION 6
@@ -24,7 +25,7 @@ struct _CcPopup {
     GdkRectangle tile;
     GPtrArray *events; /* what the list shows */
     GDateTime *day;    /* the day picked in the month; NULL: today */
-    guint away_id;
+    guint away_id, idle_id;
     gint64 away_since;  /* when the pointer left (monotonic) */
     gboolean left_tile; /* the last leave: the tile's, or the popup's */
     gboolean over;      /* the pointer is on the popup, by its crossing events */
@@ -38,10 +39,8 @@ static void rebuild(CcPopup *p);
 void
 cc_popup_hide(CcPopup *p)
 {
-    if (p->away_id) {
-        g_source_remove(p->away_id);
-        p->away_id = 0;
-    }
+    g_clear_handle_id(&p->away_id, g_source_remove);
+    g_clear_handle_id(&p->idle_id, g_source_remove);
     if (p->grabbed) {
         gdk_seat_ungrab(gdk_display_get_default_seat(gdk_display_get_default()));
         p->grabbed = FALSE;
@@ -133,10 +132,8 @@ place(CcPopup *p)
 void
 cc_popup_show(CcPopup *p, const GdkRectangle *tile)
 {
-    if (p->away_id) {
-        g_source_remove(p->away_id);
-        p->away_id = 0;
-    }
+    g_clear_handle_id(&p->away_id, g_source_remove);
+    g_clear_handle_id(&p->idle_id, g_source_remove);
     p->tile = *tile;
     if (gtk_widget_get_visible(p->win))
         return;
@@ -194,26 +191,38 @@ on_key(GtkWidget *w, GdkEventKey *ev, CcPopup *p)
 }
 
 static gboolean
+idle_timeout(gpointer data)
+{
+    CcPopup *p = data;
+    p->idle_id = 0;
+    cc_popup_hide(p);
+    return G_SOURCE_REMOVE;
+}
+
+static gboolean
 on_crossing(GtkWidget *w, GdkEventCrossing *ev, CcPopup *p)
 {
     if (ev->detail == GDK_NOTIFY_INFERIOR || !gtk_widget_get_visible(p->win))
         return GDK_EVENT_PROPAGATE;
     p->over = ev->type == GDK_ENTER_NOTIFY;
     if (p->over) {
-        if (p->away_id) {
-            g_source_remove(p->away_id);
-            p->away_id = 0;
-        }
+        g_clear_handle_id(&p->away_id, g_source_remove);
+        g_clear_handle_id(&p->idle_id, g_source_remove);
+    } else if (p->grabbed) {
+        if (!p->idle_id)
+            p->idle_id = g_timeout_add(IDLE_MS, idle_timeout, p);
     } else {
         away(p, FALSE);
     }
     return GDK_EVENT_PROPAGATE;
 }
 
+/* Another grab took the pointer: it closes as when not held. */
 static gboolean
 on_grab_broken(GtkWidget *w, GdkEventGrabBroken *ev, CcPopup *p)
 {
     p->grabbed = FALSE;
+    g_clear_handle_id(&p->idle_id, g_source_remove);
     if (!p->over)
         away(p, FALSE); /* taken by another client (a locker, the WM) with the pointer outside */
     return GDK_EVENT_PROPAGATE;
@@ -499,6 +508,12 @@ on_new(GtkButton *b, CcPopup *p)
 }
 
 static void
+on_close(GtkButton *b, CcPopup *p)
+{
+    cc_popup_hide(p);
+}
+
+static void
 on_open(GtkButton *b, CcPopup *p)
 {
     GDateTime *day = p->day ? g_date_time_ref(p->day) : NULL;
@@ -537,6 +552,15 @@ cc_popup_new(CcApp *app)
     pango_attr_list_insert(attrs, pango_attr_scale_new(PANGO_SCALE_LARGE));
     gtk_label_set_attributes(GTK_LABEL(p->weekday), attrs);
     pango_attr_list_unref(attrs);
+    GtkWidget *close = gtk_button_new_from_icon_name("window-close-symbolic", GTK_ICON_SIZE_MENU);
+    gtk_button_set_relief(GTK_BUTTON(close), GTK_RELIEF_NONE);
+    gtk_widget_set_valign(close, GTK_ALIGN_START);
+    gtk_widget_set_tooltip_text(close, _("Close"));
+    atk_object_set_name(gtk_widget_get_accessible(close), _("Close"));
+    g_signal_connect(close, "clicked", G_CALLBACK(on_close), p);
+    GtkWidget *head = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    gtk_box_pack_start(GTK_BOX(head), p->weekday, TRUE, TRUE, 0);
+    gtk_box_pack_end(GTK_BOX(head), close, FALSE, FALSE, 0);
     p->date = gtk_label_new(NULL);
     gtk_label_set_xalign(GTK_LABEL(p->date), 0);
     p->calendar = gtk_calendar_new();
@@ -557,7 +581,7 @@ cc_popup_new(CcApp *app)
     g_signal_connect(b, "clicked", G_CALLBACK(on_open), p);
     gtk_container_add(GTK_CONTAINER(buttons), b);
 
-    gtk_container_add(GTK_CONTAINER(box), p->weekday);
+    gtk_container_add(GTK_CONTAINER(box), head);
     gtk_container_add(GTK_CONTAINER(box), p->date);
     gtk_container_add(GTK_CONTAINER(box), p->calendar);
     gtk_container_add(GTK_CONTAINER(box), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL));
