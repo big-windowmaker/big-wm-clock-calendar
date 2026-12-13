@@ -66,6 +66,8 @@ CcPopup *cc_popup_new(CcApp *app);
 void cc_popup_show(CcPopup *popup, const GdkRectangle *tile);
 /* The pointer left the tile: hides unless it went into the popup. */
 void cc_popup_away(CcPopup *popup);
+/* Hides it at once, even with the pointer over the tile. */
+void cc_popup_hide(CcPopup *popup);
 void cc_popup_refresh(CcPopup *popup);
 
 /* cc-window.c: the calendar window (one). */

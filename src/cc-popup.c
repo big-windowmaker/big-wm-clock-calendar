@@ -31,8 +31,8 @@ static void rebuild(CcPopup *p);
 
 /* ---- showing and hiding --------------------------------------------------- */
 
-static void
-hide(CcPopup *p)
+void
+cc_popup_hide(CcPopup *p)
 {
     if (p->away_id) {
         g_source_remove(p->away_id);
@@ -73,7 +73,7 @@ away_check(gpointer data)
         p->away_id = g_timeout_add(AWAY_MS, away_check, p);
         return G_SOURCE_REMOVE;
     }
-    hide(p);
+    cc_popup_hide(p);
     return G_SOURCE_REMOVE;
 }
 
@@ -138,7 +138,7 @@ on_press(GtkGestureMultiPress *g, int n, double x, double y, CcPopup *p)
     GtkAllocation a;
     gtk_widget_get_allocation(p->win, &a);
     if (x < 0 || y < 0 || x >= a.width || y >= a.height) {
-        hide(p); /* a click outside, while holding the pointer */
+        cc_popup_hide(p); /* a click outside, while holding the pointer */
         return;
     }
     if (p->grabbed)
@@ -156,7 +156,7 @@ static gboolean
 on_key(GtkWidget *w, GdkEventKey *ev, CcPopup *p)
 {
     if (ev->keyval == GDK_KEY_Escape) {
-        hide(p);
+        cc_popup_hide(p);
         return GDK_EVENT_STOP;
     }
     return GDK_EVENT_PROPAGATE;
@@ -431,7 +431,7 @@ static void
 on_day_double_click(GtkCalendar *cal, CcPopup *p)
 {
     GDateTime *day = picked_day(p);
-    hide(p);
+    cc_popup_hide(p);
     cc_window_present(p->app, day);
     g_date_time_unref(day);
 }
@@ -443,12 +443,12 @@ on_row(GtkListBox *box, GtkListBoxRow *row, CcPopup *p)
     GDateTime *day = g_object_get_data(G_OBJECT(row), "day");
     if (day) {
         day = g_date_time_ref(day);
-        hide(p);
+        cc_popup_hide(p);
         cc_window_present(p->app, day);
         g_date_time_unref(day);
     } else if (e) {
         CcEvent *copy = cc_event_copy(e);
-        hide(p);
+        cc_popup_hide(p);
         cc_editor_run(p->app, NULL, copy, NULL);
         cc_event_free(copy);
     }
@@ -458,7 +458,7 @@ static void
 on_new(GtkButton *b, CcPopup *p)
 {
     GDateTime *day = p->day ? g_date_time_ref(p->day) : NULL;
-    hide(p);
+    cc_popup_hide(p);
     cc_editor_run(p->app, NULL, NULL, day);
     if (day)
         g_date_time_unref(day);
@@ -468,7 +468,7 @@ static void
 on_open(GtkButton *b, CcPopup *p)
 {
     GDateTime *day = p->day ? g_date_time_ref(p->day) : NULL;
-    hide(p);
+    cc_popup_hide(p);
     cc_window_present(p->app, day);
     if (day)
         g_date_time_unref(day);

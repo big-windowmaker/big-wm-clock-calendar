@@ -337,7 +337,7 @@ static void
 show_menu(CcApp *app, int x, int y, guint32 time, guint32 icon)
 {
     if (app->popup)
-        cc_popup_away(app->popup);
+        cc_popup_hide(app->popup);
     if (app->menu)
         gtk_widget_destroy(app->menu);
     GtkWidget *m = gtk_menu_new();
