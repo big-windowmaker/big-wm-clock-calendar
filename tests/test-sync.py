@@ -921,6 +921,7 @@ def id_token(**claims):
 STATE = object()  # stands for the sign-in's own state in a return
 EMAIL = "ana@gmail.com"
 CLIENT = "test-client"
+SECRET = "test-secret"  # set here: a packager's build has its own
 CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar"
 
 
@@ -932,6 +933,7 @@ class GoogleTest(KeyringBase):
         base = self.server.base
         self.env.update(
             CC_GOOGLE_CLIENT_ID=CLIENT,
+            CC_GOOGLE_CLIENT_SECRET=SECRET,
             CC_GOOGLE_ACCOUNTS=base + "/auth",
             CC_GOOGLE_TOKEN=base + "/token",
             CC_GOOGLE_CALDAV=base,
@@ -955,6 +957,7 @@ class GoogleTest(KeyringBase):
             if (
                 form.get("code") == "the-code"
                 and form.get("client_id") == CLIENT
+                and form.get("client_secret") == SECRET
                 and form.get("redirect_uri") == self.consent.get("redirect_uri")
                 and b64url(sha256(verifier.encode()).digest())
                 == self.consent.get("code_challenge")
@@ -1043,6 +1046,7 @@ class GoogleTest(KeyringBase):
             self.server.tokens[-1],
             {
                 "client_id": CLIENT,
+                "client_secret": SECRET,
                 "grant_type": "refresh_token",
                 "refresh_token": "RT1",
             },
