@@ -3,8 +3,9 @@
  * The popup beside the tile: the date, the month with the days that have
  * events, and the agenda (now, later today, tomorrow; or the day picked in
  * the month). It never takes the focus while the pointer only rests on it;
- * after a click inside it holds the pointer and the keyboard, as a menu
- * does: Esc or a click outside closes it.
+ * on X11, after a click inside it holds the pointer and the keyboard, as a
+ * menu does: Esc or a click outside closes it. Under wlmaker the pointer
+ * leaving closes it.
  */
 #include "cc-app.h"
 
@@ -172,6 +173,11 @@ on_press(GtkGestureMultiPress *g, int n, double x, double y, CcPopup *p)
         g_source_remove(p->away_id);
         p->away_id = 0;
     }
+    /* Under wlmaker the X server sees neither a click outside nor a key (the
+     * keyboard stays with the focused window): no grab, the pointer leaving
+     * closes the popup. */
+    if (g_getenv("WAYLAND_DISPLAY"))
+        return;
     GdkSeat *seat = gdk_display_get_default_seat(gdk_display_get_default());
     p->grabbed = gdk_seat_grab(seat, gtk_widget_get_window(p->win), GDK_SEAT_CAPABILITY_ALL, TRUE, NULL,
                                gtk_get_current_event(), NULL, NULL) == GDK_GRAB_SUCCESS;
@@ -508,7 +514,7 @@ cc_popup_new(CcApp *app)
     CcPopup *p = g_new0(CcPopup, 1);
     p->app = app;
     p->win = gtk_window_new(GTK_WINDOW_POPUP);
-    gtk_window_set_type_hint(GTK_WINDOW(p->win), GDK_WINDOW_TYPE_HINT_DROPDOWN_MENU);
+    gtk_window_set_type_hint(GTK_WINDOW(p->win), GDK_WINDOW_TYPE_HINT_TOOLTIP);
     gtk_window_set_default_size(GTK_WINDOW(p->win), WIDTH, -1);
     gtk_window_set_title(GTK_WINDOW(p->win), _("Agenda"));
     GtkCssProvider *css = gtk_css_provider_new();

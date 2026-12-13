@@ -175,7 +175,7 @@ mesma sessão sai sem abrir outro ladrilho.
 | Arrastar com o botão esquerdo | move o ladrilho, como nos outros dock-apps |
 | Botão do meio | abre o calendário |
 | Botão direito | o menu: *Abrir calendário*, *Novo evento…*, *Layout*, *Relógio de 24 horas*, *Mostrar segundos*, *Discreto (ocultar títulos dos eventos)*, *Opções do Window Maker…* e *Sobre* |
-| Ponteiro parado (0,6 s) | a agenda: o mês, *Agora*, *Mais tarde hoje* (ou *Nada mais hoje*), *Amanhã* quando há compromissos, *Novo evento* e *Abrir calendário*; depois de um clique nela, Esc ou um clique fora a fecham |
+| Ponteiro parado (0,6 s) | a agenda: o mês, *Agora*, *Mais tarde hoje* (ou *Nada mais hoje*), *Amanhã* quando há compromissos, *Novo evento* e *Abrir calendário*; depois de um clique nela, Esc ou um clique fora a fecham (no Wayland, ela fecha quando o ponteiro sai) |
 
 Os layouts, na ordem do clique: *Calendário*, *Hora e calendário* (o padrão), *Calendário e agenda*,
 *Agenda* e *Completo*. Os segundos aparecem em *Hora e calendário* e em *Completo*. O padrão do relógio
