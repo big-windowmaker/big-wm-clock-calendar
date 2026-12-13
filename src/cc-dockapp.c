@@ -94,7 +94,8 @@ typedef struct {
     GDateTime *events_day;
     guint sync_id, sync_minutes;
     GPid sync_pid;
-    guint failures; /* failed runs in a row */
+    guint failures;      /* failed runs in a row */
+    gboolean sync_again; /* a wake or the network came back during a run */
     gboolean online;
 
     int timer_fd;
@@ -383,6 +384,12 @@ on_sync_exit(GPid pid, int status, gpointer data)
     Clock *c = data;
     g_spawn_close_pid(pid);
     c->sync_pid = 0;
+    if (c->sync_again) {
+        c->sync_again = FALSE;
+        g_clear_handle_id(&c->sync_id, g_source_remove);
+        c->sync_id = g_timeout_add_seconds(WAKE_SYNC_S, on_sync_timer, c);
+        return;
+    }
     if (g_spawn_check_wait_status(status, NULL)) {
         c->failures = 0;
         return;
@@ -434,12 +441,18 @@ schedule_sync(Clock *c)
 }
 
 /* The timers stood still during sleep, and a run may have failed without the
- * network: one soon catches up, with the calendars that are due. */
+ * network: one soon catches up, with the calendars that are due, after the
+ * run in progress if any. Failures before say nothing about the network now. */
 static void
 sync_soon(Clock *c)
 {
     if (!c->sync_minutes)
         return;
+    c->failures = 0;
+    if (c->sync_pid) {
+        c->sync_again = TRUE;
+        return;
+    }
     g_clear_handle_id(&c->sync_id, g_source_remove);
     c->sync_id = g_timeout_add_seconds(WAKE_SYNC_S, on_sync_timer, c);
 }
