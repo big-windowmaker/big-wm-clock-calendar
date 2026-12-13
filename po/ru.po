@@ -264,8 +264,8 @@ msgid ""
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
 "Это не пароль Аккаунта Apple: создайте его на account.apple.com в разделе "
-"Вход и безопасность › Пароли приложений. Требуется двухфакторная "
-"аутентификация."
+"Вход в учетную запись и безопасность › Пароли приложений. Требуется "
+"двухфакторная аутентификация."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
@@ -292,8 +292,8 @@ msgid ""
 "Create an app password in Nextcloud under Settings › Security › Devices & "
 "sessions."
 msgstr ""
-"Создайте пароль приложения в Nextcloud: Настройки › Безопасность › "
-"Устройства и сеансы."
+"Создайте пароль приложения в Nextcloud: Параметры › Безопасность › Активные "
+"устройства и сеансы."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"

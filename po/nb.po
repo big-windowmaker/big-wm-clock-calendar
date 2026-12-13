@@ -291,7 +291,7 @@ msgid ""
 "sessions."
 msgstr ""
 "Opprett et app-passord i Nextcloud under Innstillinger › Sikkerhet › Enheter "
-"& økter."
+"og økter."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"

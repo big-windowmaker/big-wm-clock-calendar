@@ -291,7 +291,7 @@ msgid ""
 "Create an app password in Nextcloud under Settings › Security › Devices & "
 "sessions."
 msgstr ""
-"Crie uma palavra-passe de aplicação no Nextcloud, em Definições › "
+"Crie uma palavra-passe de aplicação no Nextcloud, em Configurações › "
 "Segurança › Sessões e dispositivos."
 
 #: src/cc-accounts.c

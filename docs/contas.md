@@ -22,7 +22,7 @@ Para cortar o acesso, remova o programa em
 
 ## Nextcloud
 
-1. No Nextcloud, abra **Configurações › Segurança › Dispositivos e sessões**
+1. No Nextcloud, abra **Configurações › Segurança › Dispositivos & sessões**
    e crie uma senha de app com um nome que você reconheça depois, como
    "Relógio e Calendário".
 2. No calendário, **Adicionar conta › Nextcloud…**.

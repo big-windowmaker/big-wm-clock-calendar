@@ -269,7 +269,7 @@ msgid ""
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
 "Nicht das Passwort Ihres Apple Accounts: Erstellen Sie auf account.apple.com "
-"unter Anmeldung und Sicherheit › App-spezifische Passwörter ein eigenes. "
+"unter Anmelden und Sicherheit › App-spezifische Passwörter ein eigenes. "
 "Dafür ist die Zwei-Faktor-Authentifizierung erforderlich."
 
 #: src/cc-accounts.c

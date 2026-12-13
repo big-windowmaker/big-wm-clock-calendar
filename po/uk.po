@@ -257,7 +257,7 @@ msgstr "_Обліковий запис Apple"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr "_Пароль для програми"
+msgstr "_Пароль програми"
 
 #: src/cc-accounts.c
 msgid ""
@@ -265,8 +265,7 @@ msgid ""
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
 "Це не пароль облікового запису Apple: створіть його на account.apple.com у "
-"розділі Вхід і безпека › Паролі для програм. Потрібна двофакторна "
-"автентифікація."
+"розділі Вхід і безпека › Паролі програм. Потрібна двофакторна автентифікація."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"

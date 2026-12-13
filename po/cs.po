@@ -249,7 +249,7 @@ msgstr ""
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
-msgstr "_Apple účet"
+msgstr "Úč_et Apple"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
@@ -260,7 +260,7 @@ msgid ""
 "Not your Apple Account password: create one at account.apple.com, under Sign-"
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
-"Nejde o heslo k Apple účtu: vytvořte ho na account.apple.com v části "
+"Nejde o heslo k účtu Apple: vytvořte ho na account.apple.com v části "
 "Přihlášení a zabezpečení › Hesla pro konkrétní aplikace. Vyžaduje "
 "dvoufaktorové ověřování."
 
@@ -290,7 +290,7 @@ msgid ""
 "sessions."
 msgstr ""
 "Vytvořte heslo aplikace v Nextcloudu v Nastavení › Zabezpečení › Zařízení a "
-"relace."
+"sezení."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"

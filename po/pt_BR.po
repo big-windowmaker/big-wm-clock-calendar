@@ -292,7 +292,7 @@ msgid ""
 "sessions."
 msgstr ""
 "Crie uma senha de app no Nextcloud em Configurações › Segurança › "
-"Dispositivos e sessões."
+"Dispositivos & sessões."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"

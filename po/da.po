@@ -253,7 +253,7 @@ msgstr "Apple-_konto"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr "Appspecifik a_dgangskode"
+msgstr "App-specifik a_dgangskode"
 
 #: src/cc-accounts.c
 msgid ""
@@ -261,7 +261,7 @@ msgid ""
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
 "Ikke adgangskoden til din Apple-konto: opret en på account.apple.com under "
-"Log ind og sikkerhed › Appspecifikke adgangskoder. Det kræver "
+"Log på og sikkerhed › App-specifikke adgangskoder. Det kræver "
 "tofaktorgodkendelse."
 
 #: src/cc-accounts.c
@@ -290,7 +290,7 @@ msgid ""
 "sessions."
 msgstr ""
 "Opret en app-adgangskode i Nextcloud under Indstillinger › Sikkerhed › "
-"Enheder & sessioner."
+"Enheder og sessioner."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"

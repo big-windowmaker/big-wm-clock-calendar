@@ -263,7 +263,7 @@ msgid ""
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
 "Inte lösenordet till ditt Apple-konto: skapa ett på account.apple.com under "
-"Inloggning och säkerhet › Appspecifika lösenord. Det kräver "
+"Inloggning och säkerhet › App-specifika lösenord. Det kräver "
 "tvåfaktorsautentisering."
 
 #: src/cc-accounts.c
@@ -292,7 +292,7 @@ msgid ""
 "sessions."
 msgstr ""
 "Skapa ett app-lösenord i Nextcloud under Inställningar › Säkerhet › Enheter "
-"& sessioner."
+"och sessioner."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"

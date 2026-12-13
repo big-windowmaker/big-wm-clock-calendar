@@ -256,7 +256,7 @@ msgstr "_Apple účet"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr "_Heslo pre konkrétnu aplikáciu"
+msgstr "_Osobitné heslo pre apku"
 
 #: src/cc-accounts.c
 msgid ""
@@ -264,8 +264,8 @@ msgid ""
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
 "Nie je to heslo k Apple účtu: vytvorte ho na account.apple.com v časti "
-"Prihlásenie a zabezpečenie › Heslá pre konkrétne aplikácie. Vyžaduje "
-"dvojfaktorovú autentifikáciu."
+"Prihlásenie a zabezpečenie › Osobitné heslá pre apky. Vyžaduje dvojfaktorovú "
+"autentifikáciu."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"

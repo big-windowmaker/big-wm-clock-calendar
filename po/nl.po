@@ -263,8 +263,8 @@ msgid ""
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
 "Niet het wachtwoord van uw Apple Account: maak er een aan op "
-"account.apple.com, onder Inloggen en beveiliging › App-specifieke "
-"wachtwoorden. Hiervoor is twee-factor-authenticatie vereist."
+"account.apple.com, onder Login en beveiliging › App-specifieke wachtwoorden. "
+"Hiervoor is twee-factor-authenticatie vereist."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
@@ -292,7 +292,7 @@ msgid ""
 "sessions."
 msgstr ""
 "Maak in Nextcloud een app-wachtwoord aan onder Instellingen › Beveiliging › "
-"Apparaten & sessies."
+"Apparaten en sessies."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"

@@ -260,16 +260,16 @@ msgstr "_Konto Apple"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr "_Hasło do aplikacji"
+msgstr "_Hasło aplikacji"
 
 #: src/cc-accounts.c
 msgid ""
 "Not your Apple Account password: create one at account.apple.com, under Sign-"
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
-"To nie jest hasło do Konta Apple: utwórz je na stronie account.apple.com w "
-"sekcji Logowanie i bezpieczeństwo › Hasła do aplikacji. Wymaga "
-"uwierzytelniania dwupoziomowego."
+"To nie jest hasło do konta Apple: utwórz je na stronie account.apple.com w "
+"sekcji Logowanie i zabezpieczenia › Hasła aplikacji. Wymaga uwierzytelniania "
+"dwupoziomowego."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
