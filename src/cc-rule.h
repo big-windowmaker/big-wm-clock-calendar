@@ -25,6 +25,8 @@ typedef struct {
 } CcRule;
 
 void cc_rule_parse(const char *rrule, CcRule *rule);
+/* "Every week", translated; NULL for CUSTOM. */
+const char *cc_repeat_name(CcRepeat repeat);
 /* The RRULE value; NULL for NONE and CUSTOM. UNTIL is the end of the last
  * day: a date for an all-day event, else that local instant in UTC. */
 char *cc_rule_build(const CcRule *rule, gboolean all_day);

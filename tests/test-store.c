@@ -952,6 +952,67 @@ test_lone_overrides(void)
     g_free(dir);
 }
 
+static void
+assert_series(CcStore *s, const char *calendar, const char *const *want)
+{
+    GPtrArray *a = cc_store_series(s, calendar);
+    for (guint i = 0; i < a->len || want[i]; i++) {
+        g_assert_nonnull(want[i]);
+        g_assert_cmpuint(i, <, a->len);
+        const CcEvent *e = a->pdata[i];
+        char *got = g_strdup_printf("%s %s", e->uid, e->summary);
+        g_assert_cmpstr(got, ==, want[i]);
+        g_free(got);
+    }
+    g_ptr_array_unref(a);
+}
+
+/* Guards: persisted data: a change the server replaced, taken back, replaces
+ * the whole series with its overrides and nothing else. */
+static void
+test_take(void)
+{
+    char *dir = tmpdir(), *kept = g_build_filename(dir, "kept.ics.txt", NULL);
+    CcStore *s = store_with(dir, "c",
+                            HEAD "BEGIN:VEVENT\r\nUID:s\r\nDTSTART:20261214T100000Z\r\nRRULE:FREQ=WEEKLY\r\n"
+                                 "SUMMARY:Server\r\nEND:VEVENT\r\n"
+                                 "BEGIN:VEVENT\r\nUID:s\r\nRECURRENCE-ID:20261221T100000Z\r\n"
+                                 "DTSTART:20261221T150000Z\r\nSUMMARY:Moved\r\nEND:VEVENT\r\n"
+                                 "BEGIN:VEVENT\r\nUID:x\r\nDTSTART:20261215T100000Z\r\nSUMMARY:X server\r\n"
+                                 "END:VEVENT\r\n"
+                                 "BEGIN:VEVENT\r\nUID:inv\r\nRECURRENCE-ID:20261216T100000Z\r\n"
+                                 "DTSTART:20261216T100000Z\r\nSUMMARY:Invited\r\nEND:VEVENT\r\n" TAIL);
+    /* one per uid, a series at its first occurrence, by start */
+    assert_series(s, "c", (const char *const[]){ "s Server", "x X server", "inv Invited", NULL });
+    g_assert_true(g_file_set_contents(kept,
+                                      HEAD "BEGIN:VEVENT\r\nUID:s\r\nDTSTART:20261214T110000Z\r\n"
+                                           "RRULE:FREQ=WEEKLY\r\nSUMMARY:Mine\r\nEND:VEVENT\r\n"
+                                           "BEGIN:VEVENT\r\nUID:x\r\nDTSTART:20261215T100000Z\r\n"
+                                           "SUMMARY:X mine\r\nEND:VEVENT\r\n" TAIL,
+                                      -1, NULL));
+    GError *err = NULL;
+    g_assert_true(cc_store_take(s, "c", kept, "s", &err));
+    g_assert_no_error(err);
+    /* the server's override went with its series; x stays the server's */
+    GPtrArray *a = events(s, 2026, 12, 21, 2026, 12, 22);
+    g_assert_cmpuint(a->len, ==, 1);
+    g_assert_cmpstr(((CcEvent *)a->pdata[0])->summary, ==, "Mine");
+    g_ptr_array_unref(a);
+    g_assert_false(cc_store_take(s, "c", kept, "gone", &err));
+    g_assert_error(err, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND);
+    g_clear_error(&err);
+    cc_store_free(s);
+    /* on disk */
+    s = cc_store_new(dir);
+    g_assert_true(cc_store_load(s, "c", NULL));
+    assert_series(s, "c", (const char *const[]){ "s Mine", "x X server", "inv Invited", NULL });
+    cc_store_free(s);
+    g_remove(kept);
+    rmtree(dir);
+    g_free(kept);
+    g_free(dir);
+}
+
 /* Guards: persisted data: a TZID this machine does not know stays on the
  * event after an edit, for the programs that do. */
 static void
@@ -1026,6 +1087,7 @@ main(int argc, char **argv)
     g_test_add_func("/store/several-calendars", test_several_calendars);
     g_test_add_func("/store/damaged", test_damaged);
     g_test_add_func("/store/import", test_import);
+    g_test_add_func("/store/take", test_take);
     g_test_add_func("/store/two-writers", test_two_writers);
     g_test_add_func("/store/fair-budget", test_fair_budget);
     g_test_add_func("/store/interval-phase", test_interval_phase);

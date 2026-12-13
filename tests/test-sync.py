@@ -271,7 +271,9 @@ class Base(unittest.TestCase):
         )
         self.calendars = self.dir / "data" / "big-wm-clock-calendar" / "calendars"
         self.local = self.calendars / "work.ics"
-        self.conflicts = self.dir / "state" / "big-wm-clock-calendar" / "conflicts"
+        self.conflicts = (
+            self.dir / "state" / "big-wm-clock-calendar" / "conflicts" / "work"
+        )
         self.state = self.dir / "state" / "big-wm-clock-calendar" / "sync" / "work.ini"
         (self.dir / "config" / "big-wm").mkdir(parents=True)
         (self.dir / "run").mkdir(mode=0o700)

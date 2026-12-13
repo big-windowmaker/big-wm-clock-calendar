@@ -1316,8 +1316,11 @@ uids_of(icalcomponent *cal)
     return u;
 }
 
-int
-cc_store_import(CcStore *s, const char *calendar, const char *path, GError **error)
+/* Copies events of the .ics file at path into the calendar, with the zones
+ * they name: those whose uid the calendar lacks, or, with `replace`, the
+ * event of that uid in place of the calendar's. The count, or -1. */
+static int
+merge_file(CcStore *s, const char *calendar, const char *path, const char *replace, GError **error)
 {
     char *text = NULL;
     if (!g_file_get_contents(path, &text, NULL, error))
@@ -1348,10 +1351,26 @@ cc_store_import(CcStore *s, const char *calendar, const char *path, GError **err
             icalcomponent_set_uid(ev, uid);
             g_free(uid);
         }
-        if (!g_hash_table_contains(have, icalcomponent_get_uid(ev)))
+        const char *uid = icalcomponent_get_uid(ev);
+        if (replace ? g_str_equal(uid, replace) : !g_hash_table_contains(have, uid))
             g_ptr_array_add(add, ev);
     }
     g_hash_table_unref(have);
+    if (replace && add->len) {
+        GPtrArray *gone = g_ptr_array_new();
+        for (icalcomponent *ev = icalcomponent_get_first_component(cal, ICAL_VEVENT_COMPONENT); ev;
+             ev = icalcomponent_get_next_component(cal, ICAL_VEVENT_COMPONENT))
+            if (g_strcmp0(icalcomponent_get_uid(ev), replace) == 0)
+                g_ptr_array_add(gone, ev);
+        for (guint i = 0; i < gone->len; i++) {
+            icalcomponent_remove_component(cal, gone->pdata[i]);
+            icalcomponent_free(gone->pdata[i]);
+        }
+        g_ptr_array_unref(gone);
+        /* a change made now, for the servers and clients that compare them */
+        for (guint i = 0; i < add->len; i++)
+            touch(add->pdata[i], FALSE);
+    }
     int n = 0;
     for (guint i = 0; i < add->len; i++) {
         icalcomponent_remove_component(in, add->pdata[i]);
@@ -1391,6 +1410,53 @@ cc_store_import(CcStore *s, const char *calendar, const char *path, GError **err
     if (!commit(s, calendar, cal, before, error))
         return -1;
     return n;
+}
+
+int
+cc_store_import(CcStore *s, const char *calendar, const char *path, GError **error)
+{
+    return merge_file(s, calendar, path, NULL, error);
+}
+
+gboolean
+cc_store_take(CcStore *s, const char *calendar, const char *path, const char *uid, GError **error)
+{
+    int n = merge_file(s, calendar, path, uid, error);
+    if (n == 0)
+        g_set_error(error, CC_STORE_ERROR, CC_STORE_ERROR_NOT_FOUND, _("%s: the event is gone"), uid);
+    return n > 0;
+}
+
+/* The event as written: a series at its first occurrence. */
+static CcEvent *
+written_event(const char *calendar, icalcomponent *ev)
+{
+    icaltimetype start = icalcomponent_get_dtstart(ev);
+    char *rid = is_override(ev) ? rid_of(icalcomponent_get_recurrenceid(ev)) : NULL;
+    return make_event(calendar, ev, to_local(start), to_local(end_of(ev, start)), start.is_date, rid);
+}
+
+GPtrArray *
+cc_store_series(CcStore *s, const char *calendar)
+{
+    GPtrArray *out = g_ptr_array_new_with_free_func((GDestroyNotify)cc_event_free);
+    icalcomponent *cal = g_hash_table_lookup(s->calendars, calendar);
+    GHashTable *seen = g_hash_table_new(g_str_hash, g_str_equal);
+    /* the series and single events, then occurrences kept without their series */
+    for (int overrides = 0; cal && overrides < 2; overrides++) {
+        for (icalcomponent *ev = icalcomponent_get_first_component(cal, ICAL_VEVENT_COMPONENT); ev;
+             ev = icalcomponent_get_next_component(cal, ICAL_VEVENT_COMPONENT)) {
+            const char *uid = icalcomponent_get_uid(ev);
+            if (!uid || is_override(ev) != overrides || g_hash_table_contains(seen, uid) ||
+                icaltime_is_null_time(icalcomponent_get_dtstart(ev)))
+                continue;
+            g_hash_table_add(seen, (gpointer)uid);
+            g_ptr_array_add(out, written_event(calendar, ev));
+        }
+    }
+    g_hash_table_unref(seen);
+    g_ptr_array_sort(out, by_start);
+    return out;
 }
 
 gboolean

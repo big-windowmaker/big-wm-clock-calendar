@@ -216,6 +216,12 @@ cc_calendars_add(GPtrArray *list, const char *name)
 }
 
 char *
+cc_calendars_conflicts_dir(const char *id)
+{
+    return g_build_filename(g_get_user_state_dir(), "big-wm-clock-calendar", "conflicts", id, NULL);
+}
+
+char *
 cc_calendars_sync_state(const char *id)
 {
     char *name = g_strconcat(id, ".ini", NULL);

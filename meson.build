@@ -41,7 +41,7 @@ gtk = dependency('gtk+-3.0', version: '>= 3.24')
 gtk_x11 = dependency('gtk+-x11-3.0')
 executable('big-wm-calendar',
   files('src/cc-app.c', 'src/cc-popup.c', 'src/cc-window.c', 'src/cc-editor.c', 'src/cc-accounts.c',
-        'src/cc-secret.c'),
+        'src/cc-conflicts.c', 'src/cc-secret.c'),
   dependencies: [core_dep, gtk, gtk_x11, x11, libsecret], install: true)
 
 libsoup = dependency('libsoup-3.0')

@@ -57,6 +57,13 @@ gboolean cc_store_move(CcStore *store, const CcEvent *old, const char *to, const
 /* Adds the events of an .ics file not already in the calendar (by uid);
  * returns how many, or -1. */
 int cc_store_import(CcStore *store, const char *calendar, const char *path, GError **error);
+/* Replaces the event uid, its series with every override, with its version
+ * in the .ics file at path: a change made here the server's one replaced. */
+gboolean cc_store_take(CcStore *store, const char *calendar, const char *path, const char *uid, GError **error);
+/* The events of a loaded calendar, one per uid: a series or single event as
+ * written (a series at its first occurrence), or an occurrence kept without
+ * its series; sorted by start. */
+GPtrArray *cc_store_series(CcStore *store, const char *calendar);
 /* The writers' lock (an flock on <dir>/.lock), held until the descriptor is
  * closed; -1 with an error. The changes below take it themselves. */
 int cc_store_lock(CcStore *store, GError **error);

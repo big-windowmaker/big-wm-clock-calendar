@@ -910,19 +910,23 @@ merge(CcStore *store, const CcCalendar *c, const char *base, GHashTable *server,
     gboolean ok = TRUE;
     if (lost->len) {
         GDateTime *now = g_date_time_new_now_local();
-        char *dir = state_dir(), *stamp = g_date_time_format(now, "%Y%m%d-%H%M%S");
+        char *dir = cc_calendars_conflicts_dir(c->id), *stamp = g_date_time_format(now, "%Y%m%d-%H%M%S");
         g_date_time_unref(now);
-        char *name = g_strdup_printf("%s-%s.ics", c->id, stamp), *doc = document(lost, zones);
+        g_mkdir_with_parents(dir, 0700);
         g_free(*conflicts);
-        *conflicts = g_build_filename(dir, "conflicts", name, NULL);
-        char *cdir = g_path_get_dirname(*conflicts);
-        g_mkdir_with_parents(cdir, 0700);
+        *conflicts = NULL;
+        /* a second pass of the same run can find more in the same second */
+        for (int n = 1; !*conflicts || g_file_test(*conflicts, G_FILE_TEST_EXISTS); n++) {
+            char *name = n == 1 ? g_strconcat(stamp, ".ics", NULL) : g_strdup_printf("%s-%d.ics", stamp, n);
+            g_free(*conflicts);
+            *conflicts = g_build_filename(dir, name, NULL);
+            g_free(name);
+        }
+        char *doc = document(lost, zones);
         /* the only copy of those changes */
         ok = g_file_set_contents_full(*conflicts, doc, -1, G_FILE_SET_CONTENTS_CONSISTENT | G_FILE_SET_CONTENTS_DURABLE,
                                       0600, error);
-        g_free(cdir);
         g_free(doc);
-        g_free(name);
         g_free(stamp);
         g_free(dir);
     }
@@ -1142,7 +1146,6 @@ sync_calendar(Http *h, CcStore *store, const CcCalendar *c)
     }
     if (conflicts) {
         g_printerr(_("%s: changes made here and on the server; yours are kept in %s\n"), c->name, conflicts);
-        g_key_file_set_string(state, "Calendar", "Conflicts", conflicts);
         g_free(conflicts);
     }
     int lock = cc_store_lock(store, &e);

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "cc-rule.h"
 
+#include <glib/gi18n.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,6 +15,20 @@ static const char *const freqs[] = {
 };
 
 #define WEEKDAYS "MO,TU,WE,TH,FR"
+
+const char *
+cc_repeat_name(CcRepeat repeat)
+{
+    static const char *const names[] = {
+        [CC_REPEAT_NONE] = N_("Does not repeat"),
+        [CC_REPEAT_DAILY] = N_("Every day"),
+        [CC_REPEAT_WEEKLY] = N_("Every week"),
+        [CC_REPEAT_WEEKDAYS] = N_("Every weekday (Monday to Friday)"),
+        [CC_REPEAT_MONTHLY] = N_("Every month"),
+        [CC_REPEAT_YEARLY] = N_("Every year"),
+    };
+    return repeat < G_N_ELEMENTS(names) ? _(names[repeat]) : NULL;
+}
 
 /* UNTIL: a date, or a UTC instant (RFC 5545 3.3.10), as a local day. */
 static gboolean

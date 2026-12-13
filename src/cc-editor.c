@@ -534,10 +534,8 @@ cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *st
     gtk_grid_attach(GTK_GRID(grid), hbox(ed->end_date, ed->end_time), 1, row++, 1, 1);
 
     ed->repeat = gtk_combo_box_text_new();
-    static const char *repeats[] = { N_("Does not repeat"), N_("Every day"), N_("Every week"),
-                                     N_("Every weekday (Monday to Friday)"), N_("Every month"), N_("Every year") };
-    for (guint i = 0; i < G_N_ELEMENTS(repeats); i++)
-        gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(ed->repeat), _(repeats[i]));
+    for (CcRepeat r = CC_REPEAT_NONE; r < CC_REPEAT_CUSTOM; r++)
+        gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(ed->repeat), cc_repeat_name(r));
     row_label(grid, row, _("_Repeats"), ed->repeat);
     gtk_grid_attach(GTK_GRID(grid), ed->repeat, 1, row++, 1, 1);
     ed->ends = gtk_combo_box_text_new();

@@ -81,5 +81,9 @@ void cc_window_refresh(CcWindow *window);
 void cc_accounts_present(CcApp *app, GtkWindow *parent);
 void cc_accounts_refresh(CcAccounts *accounts);
 
+/* cc-conflicts.c: changes made here that the server's version replaced. */
+gboolean cc_conflicts_waiting(const char *calendar);
+void cc_conflicts_present(CcApp *app, GtkWindow *parent, const char *calendar);
+
 /* cc-editor.c: a new event (event NULL, from start) or a change. */
 void cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *start);

@@ -32,7 +32,7 @@ save_or_warn(CcAccounts *a)
     }
 }
 
-/* "Synced at 14:05", the last error, or where conflicting changes went. */
+/* "Synced at 14:05", or the last error; and changes to review. */
 static char *
 sync_status(const CcCalendar *c, gboolean *failed)
 {
@@ -43,7 +43,6 @@ sync_status(const CcCalendar *c, gboolean *failed)
     GKeyFile *kf = g_key_file_new();
     if (g_key_file_load_from_file(kf, path, G_KEY_FILE_NONE, NULL)) {
         char *error = g_key_file_get_string(kf, "Calendar", "Error", NULL);
-        char *conflicts = g_key_file_get_string(kf, "Calendar", "Conflicts", NULL);
         gint64 when = g_key_file_get_int64(kf, "Calendar", "Synced", NULL);
         if (error) {
             *failed = TRUE;
@@ -56,18 +55,15 @@ sync_status(const CcCalendar *c, gboolean *failed)
             g_free(at);
             g_date_time_unref(t);
         }
-        /* until the user deals with the kept file */
-        if (conflicts && g_file_test(conflicts, G_FILE_TEST_EXISTS)) {
-            char *more = g_strdup_printf(_("%s. Changes the server replaced are kept in %s"),
-                                         out ? out : _("Synced"), conflicts);
-            g_free(out);
-            out = more;
-        }
         g_free(error);
-        g_free(conflicts);
     }
     g_key_file_unref(kf);
     g_free(path);
+    if (cc_conflicts_waiting(c->id)) {
+        char *more = g_strdup_printf(_("%s. The server replaced changes made here"), out ? out : _("Not synced yet"));
+        g_free(out);
+        out = more;
+    }
     return out ? out : g_strdup(_("Not synced yet"));
 }
 
@@ -215,6 +211,16 @@ on_delete(GtkButton *b, CcAccounts *a)
         char *state = cc_calendars_sync_state(id);
         g_unlink(state);
         g_free(state);
+        /* the only copies of changes the server replaced */
+        char *kept = cc_calendars_conflicts_dir(id);
+        GFile *k = g_file_new_for_path(kept);
+        GError *kept_err = NULL;
+        if (!g_file_trash(k, NULL, &kept_err) && !g_error_matches(kept_err, G_IO_ERROR, G_IO_ERROR_NOT_FOUND) &&
+            !trash_err)
+            trash_err = g_steal_pointer(&kept_err);
+        g_clear_error(&kept_err);
+        g_object_unref(k);
+        g_free(kept);
     }
     if (lock >= 0)
         close(lock);
@@ -231,6 +237,14 @@ on_delete(GtkButton *b, CcAccounts *a)
     g_free(url);
     g_free(id);
     cc_app_refresh(a->app);
+}
+
+static void
+on_review(GtkButton *b, CcAccounts *a)
+{
+    CcCalendar *c = row_calendar(a, GTK_WIDGET(b));
+    if (c)
+        cc_conflicts_present(a->app, GTK_WINDOW(a->dialog), c->id);
 }
 
 static GtkWidget *
@@ -279,6 +293,13 @@ row_new(CcAccounts *a, const CcCalendar *c)
     gtk_container_add(GTK_CONTAINER(texts), s);
     gtk_container_add(GTK_CONTAINER(row), texts);
 
+    if (c->kind == CC_KIND_CALDAV && cc_conflicts_waiting(c->id)) {
+        GtkWidget *review = gtk_button_new_with_label(_("Review Changes…"));
+        gtk_widget_set_valign(review, GTK_ALIGN_CENTER);
+        g_object_set_data_full(G_OBJECT(review), "calendar", g_strdup(c->id), g_free);
+        g_signal_connect(review, "clicked", G_CALLBACK(on_review), a);
+        gtk_container_add(GTK_CONTAINER(row), review);
+    }
     GtkWidget *del = gtk_button_new_from_icon_name("user-trash-symbolic", GTK_ICON_SIZE_BUTTON);
     char *what = g_strdup_printf(_("Delete “%s”"), c->name);
     gtk_widget_set_tooltip_text(del, what);
