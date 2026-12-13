@@ -244,6 +244,8 @@ No menu do calendário, **Calendários e contas…**:
 - **Assinar…**: um endereço `https://`, `http://`, `webcal://` ou `webcals://`; somente leitura, baixado de
   novo a cada hora (de 5 minutos a uma semana, chave `Refresh` em `calendars.conf`, em minutos). Os endereços
   `webcal://` e `webcals://` são baixados por https: um calendário que só existe em http usa o `http://`.
+  Um calendário do Outlook.com ou do Microsoft 365 entra assim, pelo link ICS que o Outlook publica
+  ([docs/contas.md](docs/contas.md#outlookcom-e-microsoft-365-somente-leitura)).
 - **Adicionar conta**: **Google…** (o login abre no navegador; o pacote precisa ter sido compilado com um
   cliente OAuth, veja [docs/google-oauth.md](docs/google-oauth.md)), **Nextcloud…**, **iCloud…** (com uma
   senha específica de app, nunca a senha da Conta Apple) ou **Outro servidor CalDAV…**; o programa procura
