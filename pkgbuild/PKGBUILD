@@ -13,7 +13,7 @@
 # Contas Microsoft: o ID do app do Entra (docs/microsoft-oauth.md) em
 # MICROSOFT_CLIENT_ID; sem ele, o menu não oferece Microsoft.
 pkgname=big-wm-clock-calendar
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc="Big WindowMaker: dock-app Relógio e Calendário, com agenda, lembretes e calendários Google, Microsoft, CalDAV e ICS"
 arch=('x86_64')

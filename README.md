@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/big-windowmaker/big-wm-clock-calendar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/big-windowmaker/big-wm-clock-calendar/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Versão 0.2.0" src="https://img.shields.io/badge/vers%C3%A3o-0.2.0-4a5a8a">
+  <img alt="Versão 0.3.0" src="https://img.shields.io/badge/vers%C3%A3o-0.3.0-4a5a8a">
   <img alt="Licença GPL-2.0-or-later" src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-4a5a8a">
   <img alt="X11 e Wayland" src="https://img.shields.io/badge/sess%C3%B5es-X11%20%C2%B7%20Wayland-4a5a8a">
 </p>
@@ -57,7 +57,7 @@ hora, a data e o próximo compromisso num ladrilho de 64 px e abre um calendári
 
 ## 📸 Capturas
 
-Capturas da versão 0.2.0 no Big WindowMaker (1280×800, sessão X11).
+Capturas da versão 0.3.0 no Big WindowMaker (1280×800, sessão X11).
 
 | | |
 |---|---|
@@ -72,13 +72,13 @@ Capturas da versão 0.2.0 no Big WindowMaker (1280×800, sessão X11).
 ## 💻 X11 e Wayland
 
 O ladrilho é um dock-app do X11: no Wayland ele roda pelo XWayland no Dock do wlmaker, e o calendário
-também abre pelo XWayland. Muda só quem desenha o menu do botão direito.
+também abre pelo XWayland. No wlmaker, a borda do ladrilho tem também o menu do próprio wlmaker.
 
 | | X11 (Window Maker) | Wayland (wlmaker) |
 |---|---|---|
 | Ladrilho no Dock, cinco layouts, lembretes | ✅ | ✅ (pelo XWayland) |
 | Clique esquerdo, roda e botão do meio | ✅ | ✅ |
-| Menu do botão direito | o do próprio programa, com *Opções do Window Maker…* e *Sobre* | o do wlmaker (`/usr/share/wlmaker/Dockapps.d/big-wm-clock-calendar.plist`): abrir, novo evento, layout, estilo, 24 horas, piscar os segundos e discreto |
+| Menu do botão direito | o do próprio programa, com *Opções do Window Maker…* e *Sobre* | o do próprio programa, sem *Opções do Window Maker…*; na borda do ladrilho, o do wlmaker (`/usr/share/wlmaker/Dockapps.d/big-wm-clock-calendar.plist`): abrir, novo evento, layout, estilo, 24 horas, piscar os segundos e discreto |
 | Onde o menu guarda as opções | `~/.config/big-wm/clock-calendar.conf` | `~/.config/wlmaker/big-wm-clock-calendar.plist`, copiado para o mesmo `clock-calendar.conf` |
 | Calendário (`big-wm-calendar`) | ✅ | ✅ (pelo XWayland) |
 
@@ -177,7 +177,7 @@ mesma sessão sai sem abrir outro ladrilho.
 | Clique esquerdo, roda do mouse | troca o layout (o escolhido é lembrado) |
 | Arrastar com o botão esquerdo | move o ladrilho, como nos outros dock-apps |
 | Botão do meio | abre o calendário |
-| Botão direito | o menu: *Abrir calendário*, *Novo evento…*, *Layout*, *Estilo*, *Relógio de 24 horas*, *Piscar os segundos*, *Discreto (ocultar títulos dos eventos)*, *Opções do Window Maker…* e *Sobre* |
+| Botão direito | o menu: *Abrir calendário*, *Novo evento…*, *Layout*, *Estilo*, *Relógio de 24 horas*, *Piscar os segundos*, *Discreto (ocultar títulos dos eventos)*, *Opções do Window Maker…* (só no Window Maker) e *Sobre* |
 | Ponteiro parado (0,6 s) | a agenda: o mês, *Agora*, *Mais tarde hoje* (ou *Nada mais hoje*), *Amanhã* quando há compromissos, *Novo evento* e *Abrir calendário*; depois de um clique nela, Esc, o botão de fechar, um clique fora ou o ponteiro longe dela por 10 segundos a fecham (no Wayland, ela fecha quando o ponteiro sai) |
 
 Os layouts, na ordem do clique: *Calendário*, *Hora e calendário* (o padrão), *Calendário e agenda*,
