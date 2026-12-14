@@ -9,10 +9,10 @@
  * wlmaker's own, from /usr/share/wlmaker/Dockapps.d). The popup, the menu
  * and the calendar are the calendar application (big-wm-calendar, started
  * by D-Bus on the first use), so this process stays small: Xlib, cairo and
- * the calendar files. It
- * also shows the reminders and starts big-wm-calendar-sync on the refresh
- * interval of the remote calendars, since it runs for the whole session:
- * sooner after a failed run, a resume from sleep or the network coming back.
+ * the calendar files. It also shows the reminders and starts
+ * big-wm-calendar-sync on the refresh interval of the remote calendars,
+ * since it runs for the whole session: sooner after a failed run, a resume
+ * from sleep or the network coming back.
  */
 #include <cairo-xlib.h>
 #include <errno.h>

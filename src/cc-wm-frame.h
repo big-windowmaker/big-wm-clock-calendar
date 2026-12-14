@@ -4,8 +4,8 @@
 #include <X11/Xlib.h>
 
 /* The window Window Maker framed the dock-app's icon in, or None where
- * nothing reparents it: no window manager, or wlmaker's Xwayland, whose
- * tile menu is the compositor's own. The dock-app forwards its drags there
+ * nothing reparents it: no window manager, or wlmaker's Xwayland, which
+ * maps the icon window itself. The dock-app forwards its drags there
  * and the menu offers Window Maker's options only then. */
 static inline Window
 cc_wm_frame(Display *dpy, Window icon, Window *root)
