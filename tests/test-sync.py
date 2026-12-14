@@ -249,6 +249,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path.startswith("/v1.0/") and self.server.graph:
             self.server.graph_headers.append(self.headers)
             status, reply = self.server.graph(self.path)
+            if 300 <= status < 400:  # reply: where to
+                self.send(status, headers=[("Location", reply)])
+                return
             data, headers = (
                 json.dumps(reply).encode(),
                 [("Content-Type", "application/json")],
@@ -1711,6 +1714,25 @@ class MicrosoftTest(KeyringBase):
         self.assertEqual(p.returncode, 1)
         self.assertIn("another server", p.stderr)
         self.assertEqual(other.authorizations, [])
+        self.assertEqual(self.read_local(), {"kept": "Kept"})
+
+    def test_listing_stays_home(self):
+        """Guards: security refusal: a listing redirected to another server is not taken for the
+        calendar's, and the calendar keeps its events."""
+        other = self.other_server()
+        other.graph = lambda path: (200, {"value": []})
+        self.store("RT1", kind="caldav", server=self.server.base, user=MS_OID)
+        self.microsoft()
+        base_graph = self.graph
+        self.server.graph = lambda path: (
+            (307, other.base + path) if "calendarView" in path else base_graph(path)
+        )
+        self.local.parent.mkdir(parents=True, exist_ok=True)
+        self.local.write_text(calendar(event("kept", "Kept")), encoding="utf-8")
+        p = self.sync(program=SYNC_OAUTH, ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("another server", p.stderr)
+        self.assertFalse(any(other.authorizations))  # followed, without the bearer
         self.assertEqual(self.read_local(), {"kept": "Kept"})
 
 

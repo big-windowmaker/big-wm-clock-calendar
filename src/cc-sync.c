@@ -1473,8 +1473,12 @@ graph_list(Http *h, const char *first, const char *name, GError **error)
         } else {
             g_clear_pointer(&url, g_free);
             size += g_bytes_get_size(r.body);
+            char *answered = cc_secret_server(r.url); /* a redirection may leave the server */
             JsonArray *value = NULL;
-            if (r.status != 200)
+            if (g_strcmp0(answered, h->server) != 0)
+                g_set_error(error, G_IO_ERROR, G_IO_ERROR_FAILED, _("“%s” moved to another server (%s)"), name,
+                            answered ? answered : r.url);
+            else if (r.status != 200)
                 status_error(h, &r, error);
             else if (size > GRAPH_MAX_BODY)
                 g_set_error(error, G_IO_ERROR, G_IO_ERROR_MESSAGE_TOO_LARGE, _("%s: the answer is over %d MiB"), name,
@@ -1485,6 +1489,7 @@ graph_list(Http *h, const char *first, const char *name, GError **error)
                 g_ptr_array_add(items, json_array_dup_element(value, i));
             if (!value)
                 g_clear_pointer(&items, g_ptr_array_unref);
+            g_free(answered);
             reply_clear(&r);
         }
         g_free(at);
