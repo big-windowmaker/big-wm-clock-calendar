@@ -1648,7 +1648,7 @@ class MicrosoftTest(KeyringBase):
 
     def test_listing_refused(self):
         """A failed listing leaves the calendar as it was and names why."""
-        big = {"contentType": "text", "content": "x" * (1 << 20)}
+        big = {"contentType": "text", "content": "x" * (4 << 20)}
         cases = {
             "throttled": (429, [[]], "429"),
             "a time in another zone": (
@@ -1659,10 +1659,10 @@ class MicrosoftTest(KeyringBase):
             ),
             "an event without an id": (200, [[{"subject": "no id"}]], "without an id"),
             # each page under the limit of one answer, all of them over it
-            "pages over 32 MiB": (
+            "pages over 128 MiB": (
                 200,
                 [[graph_event(f"e{i}", "2026-12-15T13:00:00", "2026-12-15T14:00:00", body=big)] for i in range(33)],
-                "over 32 MiB",
+                "over 128 MiB",
             ),
         }  # fmt: skip
         for name, (status, pages, why) in cases.items():

@@ -1438,6 +1438,9 @@ access_token(Http *h, CcOAuthProvider provider, const char *name, GError **error
 /* ---- Microsoft Graph ------------------------------------------------------- */
 
 #define GRAPH_PAGES 200 /* pages of a listing before it is refused */
+/* the JSON of a whole listing: three years of a busy work calendar, 2 to 3 KB
+ * an occurrence, stay well under it */
+#define GRAPH_MAX_BODY (128 << 20)
 #define GRAPH_TOP "500"  /* items per page */
 #define GRAPH_EVENT_FIELDS                                                                                        \
     "subject,body,location,start,end,isAllDay,isCancelled,isReminderOn,reminderMinutesBeforeStart,onlineMeeting," \
@@ -1452,7 +1455,7 @@ graph_list(Http *h, const char *first, const char *name, GError **error)
 {
     GPtrArray *items = g_ptr_array_new_with_free_func((GDestroyNotify)json_node_unref);
     char *url = g_strdup(first);
-    gsize size = 0; /* the whole listing, like a CalDAV calendar's one answer, stays under MAX_BODY */
+    gsize size = 0;
     for (int page = 0; url && items; page++) {
         Reply r;
         JsonParser *parser = json_parser_new();
@@ -1473,9 +1476,9 @@ graph_list(Http *h, const char *first, const char *name, GError **error)
             JsonArray *value = NULL;
             if (r.status != 200)
                 status_error(h, &r, error);
-            else if (size > MAX_BODY)
+            else if (size > GRAPH_MAX_BODY)
                 g_set_error(error, G_IO_ERROR, G_IO_ERROR_MESSAGE_TOO_LARGE, _("%s: the answer is over %d MiB"), name,
-                            MAX_BODY >> 20);
+                            GRAPH_MAX_BODY >> 20);
             else
                 value = cc_graph_page(parser, r.body, &url, error);
             for (guint i = 0; value && i < json_array_get_length(value); i++)
