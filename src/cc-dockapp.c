@@ -24,6 +24,7 @@
 #include <string.h>
 #include <sys/timerfd.h>
 #include <unistd.h>
+#include <X11/Xatom.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/extensions/shape.h>
@@ -1033,6 +1034,17 @@ create_windows(Clock *c, int argc, char **argv)
                     .icon_window = c->icon, .window_group = c->leader };
     XSetWMHints(c->dpy, c->leader, &wh);
     XSetCommand(c->dpy, c->leader, argv, argc); /* the Command Window Maker stores */
+    /* wlmaker ends a dock-app dragged off the docks with SIGTERM to this
+     * process; EWMH pairs the PID with the machine it is valid on. */
+    char *host = (char *)g_get_host_name();
+    XTextProperty machine;
+    if (XStringListToTextProperty(&host, 1, &machine)) {
+        XSetWMClientMachine(c->dpy, c->leader, &machine);
+        XFree(machine.value);
+    }
+    long pid = getpid();
+    Atom net_wm_pid = XInternAtom(c->dpy, "_NET_WM_PID", False);
+    XChangeProperty(c->dpy, c->leader, net_wm_pid, XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&pid, 1);
     XSelectInput(c->dpy, c->icon,
                  ButtonPressMask | ButtonReleaseMask | Button1MotionMask | EnterWindowMask | LeaveWindowMask);
     /* The margin around the face shows the Dock's tile. Xwayland's compositor
