@@ -411,8 +411,12 @@ fill_calendars(Editor *ed, const char *current)
         gtk_combo_box_text_append(box, c->id, c->name);
         any = TRUE;
     }
-    if (!any)
-        gtk_combo_box_text_append(box, "personal", _("Personal"));
+    if (!any) {
+        /* a read-only calendar may hold "personal": sync would drop the event */
+        char *id = cc_calendars_new_id(ed->app->calendars, "personal");
+        gtk_combo_box_text_append(box, id, _("Personal"));
+        g_free(id);
+    }
     if (!current || !gtk_combo_box_set_active_id(GTK_COMBO_BOX(box), current))
         gtk_combo_box_set_active(GTK_COMBO_BOX(box), 0);
 }
