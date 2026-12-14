@@ -191,7 +191,7 @@ continuam mostrando os títulos.
 | Calendário | folha de calendário com dia da semana, dia grande, mês e ano |
 | Hora e calendário | relógio e folha de calendário com dia da semana, dia e mês, como no wmclock |
 | Calendário e agenda | data, hora do próximo compromisso de hoje, quantos vêm depois e o total do dia |
-| Agenda | o próximo compromisso (hoje ou até um ano adiante): data, hora, título e quanto falta, em dias, horas e minutos |
+| Agenda | o próximo compromisso (hoje ou até um ano adiante): data, hora, título e quanto falta, em dias, horas e minutos (os minutos saem quando não cabem legíveis) |
 | Completo | relógio e folha com a data e a hora do próximo compromisso de hoje |
 
 Os estilos (*Estilo* no menu) são LCD ciano (o padrão), LED vermelho e monocromático; o LCD, os dígitos e

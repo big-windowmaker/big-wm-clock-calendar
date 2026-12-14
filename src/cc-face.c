@@ -595,15 +595,18 @@ event_row(cairo_t *cr, const Palette *p, const CcFaceInfo *in, int x, int y, int
 }
 
 /* An icon and a text after it, centered across the face; short instead of s
- * where s does not fit. */
+ * where s fits only more than 2 px below f's size, too small to read. */
 static void
 icon_text(cairo_t *cr, const Palette *p, const Bitmap *b, const char *s, const char *short_s, Font f, guint32 c,
           int y, int h)
 {
     const int iw = bitmap_width(b) + 2;
     PangoRectangle ink;
-    PangoLayout *l = fit(cr, s, f, FS - 4 - iw, h, &ink);
-    if (short_s && pango_layout_is_ellipsized(l)) {
+    Font large = f;
+    if (short_s)
+        large.min_px = MAX(f.min_px, f.px - 2);
+    PangoLayout *l = fit(cr, s, large, FS - 4 - iw, h, &ink);
+    if (short_s && (pango_layout_is_ellipsized(l) || ink.width > FS - 4 - iw || ink.height > h)) {
         g_object_unref(l);
         l = fit(cr, short_s, f, FS - 4 - iw, h, &ink);
     }
