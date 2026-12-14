@@ -1308,7 +1308,11 @@ class GoogleTest(KeyringBase):
 
 MS_CLIENT = "ms-test-client"
 MS_USER = "ana@outlook.com"
-MS_SUB = "AAAAAAAAAAAAAAAAAAAAAIkzqFVrSaSaFHy782bbtaQ"  # the ID token's subject: the keyring user
+# the ID token's object id: the keyring user
+MS_OID = "00000000-0000-0000-66f3-3332eca7ea81"
+WORK_OID = "5b1c3a52-7e0e-4bd4-9f43-1c2f0b6c8a10"
+# the subject differs per client ID, so it never keys the account
+MS_SUBJECT = "AAAAAAAAAAAAAAAAAAAAAIkzqFVrSaSaFHy782bbtaQ"
 MS_ISSUER = (
     "https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0"
 )
@@ -1359,7 +1363,8 @@ class MicrosoftTest(KeyringBase):
             "iss": MS_ISSUER,
             "aud": MS_CLIENT,
             "preferred_username": MS_USER,
-            "sub": MS_SUB,
+            "oid": MS_OID,
+            "sub": MS_SUBJECT,
         }
         # as Microsoft documents it: URL-encoded
         self.scope = "https%3A%2F%2Fgraph.microsoft.com%2FCalendars.Read%20https%3A%2F%2Fgraph.microsoft.com%2FUser.Read"
@@ -1454,12 +1459,12 @@ class MicrosoftTest(KeyringBase):
         return p.returncode, out.splitlines(), err, statuses
 
     def stored(self):
-        return self.lookup(kind="caldav", server=self.server.base, user=MS_SUB)
+        return self.lookup(kind="caldav", server=self.server.base, user=MS_OID)
 
     def microsoft(self):
         self.configure(
             f"[Calendar work]\nName=Work\nKind=microsoft\nUrl={self.server.base}{MS_CALENDAR}\n"
-            f"User={MS_SUB}\nAccountName={MS_USER}\n"
+            f"User={MS_OID}\nAccountName={MS_USER}\n"
         )
 
     def test_sign_in_lists_calendars(self):
@@ -1489,7 +1494,7 @@ class MicrosoftTest(KeyringBase):
         self.assertEqual(
             out,
             [
-                f"{base}\t{MS_SUB}\t{MS_USER}",
+                f"{base}\t{MS_OID}\t{MS_USER}",
                 f"{base}{MS_CALENDAR}\tCalendar\t#FF8C00",
                 f"{base}/v1.0/me/calendars/cal2\tTab Name\t",
             ],
@@ -1501,13 +1506,13 @@ class MicrosoftTest(KeyringBase):
         sign-ins."""
         self.server.bearer = "AT1"
         first = self.sign_in({"state": STATE, "code": "the-code"})
-        self.claims["sub"], self.issued = "work-subject", "RT-work"
+        self.claims["oid"], self.issued = WORK_OID, "RT-work"
         second = self.sign_in({"state": STATE, "code": "the-code"})
         self.assertEqual((first[0], second[0]), (0, 0), second[2])
-        self.assertEqual(second[1][0], f"{self.server.base}\twork-subject\t{MS_USER}")
+        self.assertEqual(second[1][0], f"{self.server.base}\t{WORK_OID}\t{MS_USER}")
         self.assertEqual(self.stored(), "RT1")
         self.assertEqual(
-            self.lookup(kind="caldav", server=self.server.base, user="work-subject"),
+            self.lookup(kind="caldav", server=self.server.base, user=WORK_OID),
             "RT-work",
         )
 
@@ -1522,7 +1527,7 @@ class MicrosoftTest(KeyringBase):
                 "https://login.microsoftonline.com/a/b/v2.0",
             ),
             "no account name": ("preferred_username", ""),
-            "no account id": ("sub", ""),
+            "no account id": ("oid", ""),
             "a name breaking the output": ("preferred_username", "ana\tevil"),
             "calendars not allowed": ("scope", "openid profile offline_access"),
         }
@@ -1532,7 +1537,8 @@ class MicrosoftTest(KeyringBase):
                     "iss": MS_ISSUER,
                     "aud": MS_CLIENT,
                     "preferred_username": MS_USER,
-                    "sub": MS_SUB,
+                    "oid": MS_OID,
+                    "sub": MS_SUBJECT,
                 }
                 self.scope = "Calendars.Read"
                 if key == "scope":
@@ -1544,7 +1550,7 @@ class MicrosoftTest(KeyringBase):
                 self.assertEqual(self.stored(), "")
 
     def test_events_read(self):
-        self.store("RT1", kind="caldav", server=self.server.base, user=MS_SUB)
+        self.store("RT1", kind="caldav", server=self.server.base, user=MS_OID)
         self.server.bearer = "AT2"
         self.microsoft()
         self.pages = [
@@ -1656,7 +1662,7 @@ class MicrosoftTest(KeyringBase):
             with self.subTest(name):
                 self.local.parent.mkdir(parents=True, exist_ok=True)
                 self.local.write_text(calendar(event("kept", "Kept")), encoding="utf-8")
-                self.store("RT1", kind="caldav", server=self.server.base, user=MS_SUB)
+                self.store("RT1", kind="caldav", server=self.server.base, user=MS_OID)
                 self.refresh, self.rotated = "RT1", "RT1"
                 self.microsoft()
                 self.view_status, self.pages = status, [page]
@@ -1666,7 +1672,7 @@ class MicrosoftTest(KeyringBase):
                 self.assertEqual(self.read_local(), {"kept": "Kept"})
 
     def test_refresh_refused(self):
-        self.store("RT-old", kind="caldav", server=self.server.base, user=MS_SUB)
+        self.store("RT-old", kind="caldav", server=self.server.base, user=MS_OID)
         self.microsoft()
         p = self.sync(program=SYNC_OAUTH, ok=False)
         self.assertEqual(p.returncode, 1)
@@ -1678,7 +1684,7 @@ class MicrosoftTest(KeyringBase):
         calendar keeps its events."""
         other = self.other_server()
         other.graph = lambda path: (200, {"value": []})
-        self.store("RT1", kind="caldav", server=self.server.base, user=MS_SUB)
+        self.store("RT1", kind="caldav", server=self.server.base, user=MS_OID)
         self.microsoft()
         self.pages = [[]]
         base_graph = self.graph

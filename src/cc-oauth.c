@@ -31,7 +31,8 @@ typedef struct {
     const char *calendar_scope; /* without it, the sign-in reaches no calendar */
     /* the ID token's claims that key the account in the keyring and name it
      * for the person: Microsoft's names change and a personal and a work
-     * account can share one, its subject never */
+     * account can share one; its object id never changes and, unlike its
+     * subject, is the same under another build's client ID */
     const char *user_claim, *name_claim;
     /* Google takes the address 127.0.0.1; Microsoft ignores the port only
      * of "localhost", which a browser may reach over IPv6 */
@@ -60,7 +61,7 @@ static const Provider providers[] = {
         .server = CC_MICROSOFT_GRAPH, .server_variable = "CC_MICROSOFT_GRAPH",
         .scopes = "openid profile offline_access https://graph.microsoft.com/Calendars.Read",
         .calendar_scope = "https://graph.microsoft.com/Calendars.Read",
-        .user_claim = "sub",
+        .user_claim = "oid",
         .name_claim = "preferred_username",
         .redirect_host = "localhost",
         .prompt = "select_account", /* a second account, beside the browser's */
