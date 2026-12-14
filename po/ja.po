@@ -766,7 +766,7 @@ msgstr "合計: %d"
 #, c-format
 msgctxt "countdown"
 msgid "%dd %02dh %02dm"
-msgstr "%d日%02d時%02d分"
+msgstr "%d日%02d時間%02d分"
 
 #. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
 #: src/cc-face.c

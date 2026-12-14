@@ -765,7 +765,7 @@ msgstr "%d天%02d時%02d分"
 #, c-format
 msgctxt "countdown"
 msgid "%dd %02dh"
-msgstr "%d天%02d小時"
+msgstr "%d天%02d時"
 
 #. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
 #: src/cc-face.c
