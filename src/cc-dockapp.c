@@ -5,10 +5,11 @@
  *
  * Left click and the wheel change the layout; the middle button opens the
  * calendar; the pointer resting on the tile shows the month and the agenda;
- * the right button shows the menu (wlmaker shows its own, from
- * /usr/share/wlmaker/Dockapps.d). The popup, the menu and the calendar are
- * the calendar application (big-wm-calendar, started by D-Bus on the first
- * use), so this process stays small: Xlib, cairo and the calendar files. It
+ * the right button shows the menu (on wlmaker, the tile's border has
+ * wlmaker's own, from /usr/share/wlmaker/Dockapps.d). The popup, the menu
+ * and the calendar are the calendar application (big-wm-calendar, started
+ * by D-Bus on the first use), so this process stays small: Xlib, cairo and
+ * the calendar files. It
  * also shows the reminders and starts big-wm-calendar-sync on the refresh
  * interval of the remote calendars, since it runs for the whole session:
  * sooner after a failed run, a resume from sleep or the network coming back.
@@ -35,6 +36,7 @@
 #include "cc-settings.h"
 #include "cc-store.h"
 #include "cc-sun.h"
+#include "cc-wm-frame.h"
 
 #define NAME "big-wm-clock-calendar"
 #define APP_ID "io.github.big_windowmaker.ClockCalendar"
@@ -799,26 +801,12 @@ on_zone_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent e, Clock 
 
 /* ---- pointer ---------------------------------------------------------------- */
 
-/* The Window Maker icon our window sits in; None under wlmaker or with no
- * window manager. */
-static Window
-wm_parent(Clock *c)
-{
-    Window root, parent = None, *kids = NULL;
-    unsigned n = 0;
-    if (!XQueryTree(c->dpy, c->icon, &root, &parent, &kids, &n))
-        return None;
-    if (kids)
-        XFree(kids);
-    return parent == c->root ? None : parent;
-}
-
 /* Hands a press to Window Maker, which then moves the icon: a synthetic
  * press on its icon, after giving up our implicit grab. */
 static gboolean
 wm_forward(Clock *c, unsigned button, int x, int y, int xr, int yr)
 {
-    Window parent = wm_parent(c), child;
+    Window root, child, parent = cc_wm_frame(c->dpy, c->icon, &root);
     if (parent == None)
         return FALSE;
     int px = x, py = y;

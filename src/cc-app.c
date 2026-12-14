@@ -15,6 +15,8 @@
 #include <stdio.h>
 #include <X11/Xlib.h>
 
+#include "cc-wm-frame.h"
+
 #define LINGER_MS (5 * 60 * 1000)
 #define RELOAD_MS 300
 
@@ -290,21 +292,14 @@ on_menu_toggle(GtkCheckMenuItem *item, CcApp *app)
     save_settings_or_warn(app);
 }
 
-/* The window Window Maker framed the dock-app's icon in, or None where no
- * window manager reparents it (wlmaker's Xwayland: its tile menu is the
- * compositor's own). The icon id came over D-Bus and may be gone: an X
- * error here is ignored, not GDK's exit. */
+/* The icon id came over D-Bus and may be gone: an X error here is ignored,
+ * not GDK's exit. */
 static Window
 icon_frame(Window icon, Window *root)
 {
     GdkDisplay *display = gdk_display_get_default();
-    Window parent = None, *kids = NULL;
-    unsigned n = 0;
     gdk_x11_display_error_trap_push(display);
-    if (!XQueryTree(GDK_DISPLAY_XDISPLAY(display), icon, root, &parent, &kids, &n) || parent == *root)
-        parent = None;
-    if (kids)
-        XFree(kids);
+    Window parent = cc_wm_frame(GDK_DISPLAY_XDISPLAY(display), icon, root);
     gdk_x11_display_error_trap_pop_ignored(display);
     return parent;
 }

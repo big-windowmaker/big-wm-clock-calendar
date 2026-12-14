@@ -3,10 +3,11 @@
 
 #include <libsecret/secret.h>
 
-/* The keyring items: a CalDAV account's credential (kind "caldav", server,
- * user), its password or, for a Google account, the OAuth refresh token; and
- * a subscription's address (kind "subscription", calendar), which often
- * carries a private token in its path. */
+/* The keyring items: an account's credential (kind "caldav" for every
+ * account, server, user), a CalDAV password or the OAuth refresh token of a
+ * Google or Microsoft account; and a subscription's address (kind
+ * "subscription", calendar), which often carries a private token in its
+ * path. */
 const SecretSchema *cc_secret_schema(void);
 
 #define CC_SECRET_CALDAV "caldav"
