@@ -999,7 +999,7 @@ pick_calendar(CcWindow *w, const char *title, const char *action, gboolean writa
     GtkWidget *combo = gtk_combo_box_text_new();
     for (guint i = 0; i < w->app->calendars->len; i++) {
         CcCalendar *c = w->app->calendars->pdata[i];
-        if (!writable || c->kind != CC_KIND_SUBSCRIPTION)
+        if (!writable || !cc_calendar_read_only(c))
             gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(combo), c->id, c->name);
     }
     gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);

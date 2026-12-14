@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -70,6 +70,11 @@ msgstr "아직 동기화되지 않음"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft, 읽기 전용 · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -189,9 +194,11 @@ msgstr "캘린더에 접근할 수 없습니다: %s"
 msgid "the sign-in stopped"
 msgstr "로그인이 중단됨"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
-msgstr "브라우저에서 Google에 로그인한 다음 이곳으로 돌아오십시오."
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
+msgstr "브라우저에서 %s에 로그인한 다음 이곳으로 돌아오십시오."
 
 #: src/cc-accounts.c
 #, c-format
@@ -199,8 +206,8 @@ msgid "Could not open the browser (%s). Open the sign-in page with the link."
 msgstr "브라우저를 열 수 없습니다(%s). 링크로 로그인 페이지를 여십시오."
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "Google 로그인 페이지를 여는 중…"
+msgid "Opening the sign-in page…"
+msgstr "로그인 페이지를 여는 중…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -218,6 +225,10 @@ msgstr "암호를 키링에 보관할 수 없습니다"
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "Google 연결"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "Microsoft 연결"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -244,6 +255,18 @@ msgstr ""
 "Google 로그인 페이지가 브라우저에서 열립니다. Google 암호는 그곳에만 입력되"
 "며, 키링에는 캘린더에 접근할 권한만 보관됩니다. 이 권한은 Google 계정에서 철"
 "회할 수 있습니다."
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"Microsoft 로그인 페이지가 브라우저에서 열립니다. Microsoft 암호는 그곳에만 입"
+"력되며, 키링에는 캘린더를 읽을 권한만 보관됩니다. 이 권한은 Microsoft 계정에"
+"서 철회할 수 있습니다. Outlook.com과 Microsoft 365 캘린더는 여기에서 읽기 전"
+"용입니다."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -292,6 +315,10 @@ msgid "_Sign In with Google"
 msgstr "Google로 로그인(_S)"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "Microsoft로 로그인(_S)"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "캘린더 찾기(_F)"
 
@@ -302,6 +329,10 @@ msgstr "로그인 페이지 다시 열기"
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -629,6 +660,17 @@ msgid_plural "As it is (%u reminders)"
 msgstr[0] "변경 안 함(알림 %u개)"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "이 캘린더는 구독 캘린더이므로 일정을 읽기만 할 수 있습니다."
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr ""
+"이 Microsoft 캘린더는 여기에서 읽기 전용입니다. 일정은 Outlook에서 변경하십시"
+"오."
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "일정"
 
@@ -704,10 +746,6 @@ msgstr "메모(_O)"
 #, c-format
 msgid "As it is (%s)"
 msgstr "변경 안 함(%s)"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr "이 캘린더는 구독 캘린더이므로 일정을 읽기만 할 수 있습니다."
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -793,71 +831,86 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "일정"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "Microsoft Graph 응답에 목록이 없습니다"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr "Microsoft Graph가 UTC로 읽을 수 있는 시간이 없는 일정을 보냈습니다"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "Microsoft Graph가 ID 없는 일정을 보냈습니다"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "이 페이지는 진행 중인 로그인에 속하지 않습니다."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr "다른 로그인에서 돌아온 요청이 너무 많습니다. 다시 시도하십시오"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "브라우저에서 로그인이 취소되었습니다"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "Google이 로그인을 거부했습니다: %s"
+msgid "%s refused the sign-in: %s"
+msgstr "%s에서 로그인을 거부했습니다: %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "승인 코드 없음"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr "로그인했습니다. 이 페이지를 닫고 캘린더로 돌아가도 됩니다."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "로그인이 %d분 안에 완료되지 않았습니다"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "Google 응답에 계정이 나와 있지 않습니다"
+msgid "The sign-in’s reply does not name the account"
+msgstr "로그인 응답에 계정이 나와 있지 않습니다"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr ""
-"Google이 더 이상 이 로그인을 허용하지 않습니다(%s). 다시 로그인하십시오"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
+msgstr "%s에서 더 이상 이 로그인을 허용하지 않습니다(%s). 다시 로그인하십시오"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "Google 응답 %u %s"
+msgid "%s answered %u %s"
+msgstr "%s 응답 %u %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "Google 응답에 액세스 토큰이 없습니다"
+msgid "The sign-in’s reply holds no access token"
+msgstr "로그인 응답에 액세스 토큰이 없습니다"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr ""
 "로그인에서 캘린더 접근을 허용하지 않았습니다. 다시 로그인하여 허용하십시오"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "Google 응답에 새로 고침 토큰이 없습니다"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "로그인 응답에 새로 고침 토큰이 없습니다"
 
 #: src/cc-popup.c
 #, c-format
@@ -1022,15 +1075,27 @@ msgid "%u event on the server could not be read"
 msgid_plural "%u events on the server could not be read"
 msgstr[0] "서버의 일정 %u개를 읽을 수 없습니다"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
-msgstr "이 빌드는 Google에 로그인할 수 없습니다: 클라이언트 ID가 없습니다"
+msgid "This build cannot sign in to %s: it has no client ID"
+msgstr "이 빌드는 %s에 로그인할 수 없습니다: 클라이언트 ID가 없습니다"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "%s 로그인(%s)"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "%s의 Google 로그인"
+msgid "%s: the listing is over %d pages"
+msgstr "%s: 목록이 %d페이지를 넘습니다"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "계정에 캘린더가 없습니다"
 
 #: src/cc-sync.c
 #, c-format
@@ -1039,9 +1104,8 @@ msgstr "%s: %s. 처음부터 다시 시작합니다\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "%s의 Google 로그인이 키링에 없습니다. 다시 로그인하십시오"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "%s의 로그인이 키링에 없습니다. 다시 로그인하십시오"
 
 #: src/cc-sync.c
 #, c-format
@@ -1083,6 +1147,10 @@ msgstr "이름"
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr "브라우저에서 Google 계정에 로그인하고 해당 캘린더 목록 표시"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr "브라우저에서 Microsoft 계정에 로그인하고 해당 캘린더 목록 표시"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

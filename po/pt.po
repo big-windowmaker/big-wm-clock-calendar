@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -71,6 +71,11 @@ msgstr "Ainda não sincronizado"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft, só de leitura · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -191,9 +196,11 @@ msgstr "Não foi possível aceder aos calendários: %s"
 msgid "the sign-in stopped"
 msgstr "o início de sessão foi interrompido"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
-msgstr "Inicie sessão no Google no navegador e depois volte aqui."
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
+msgstr "Inicie sessão na sua conta %s no navegador e depois volte aqui."
 
 #: src/cc-accounts.c
 #, c-format
@@ -203,8 +210,8 @@ msgstr ""
 "através da ligação."
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "A abrir a página de início de sessão do Google…"
+msgid "Opening the sign-in page…"
+msgstr "A abrir a página de início de sessão…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -222,6 +229,10 @@ msgstr "Não foi possível guardar a palavra-passe no porta-chaves"
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "Ligar ao Google"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "Ligar à Microsoft"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -248,6 +259,18 @@ msgstr ""
 "A página de início de sessão do Google abre-se no navegador. A sua palavra-"
 "passe do Google fica lá: o porta-chaves guarda apenas a permissão de acesso "
 "aos seus calendários, que pode retirar na sua Conta Google."
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"A página de início de sessão da Microsoft abre-se no navegador. A sua "
+"palavra-passe da Microsoft fica lá: o porta-chaves guarda apenas a permissão "
+"de leitura dos seus calendários, que pode retirar na sua conta Microsoft. Os "
+"calendários do Outlook.com e do Microsoft 365 são só de leitura aqui."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -299,6 +322,10 @@ msgid "_Sign In with Google"
 msgstr "_Iniciar sessão com o Google"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "_Iniciar sessão com a Microsoft"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "P_rocurar calendários"
 
@@ -309,6 +336,10 @@ msgstr "Abrir novamente a página de início de sessão"
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -639,6 +670,16 @@ msgstr[0] "Como está (%u lembrete)"
 msgstr[1] "Como está (%u lembretes)"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Este calendário é uma subscrição: os eventos são só de leitura."
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr ""
+"Este calendário Microsoft é só de leitura aqui: altere os eventos no Outlook."
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "Evento"
 
@@ -714,10 +755,6 @@ msgstr "_Notas"
 #, c-format
 msgid "As it is (%s)"
 msgstr "Como está (%s)"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr "Este calendário é uma subscrição: os eventos são só de leitura."
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -804,61 +841,76 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "AGENDA"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "A resposta do Microsoft Graph não contém nenhuma lista"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr "O Microsoft Graph enviou um evento sem uma hora legível em UTC"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "O Microsoft Graph enviou um evento sem ID"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "Esta página não pertence ao início de sessão em curso."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr "Demasiados retornos de outro início de sessão; tente novamente"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "O início de sessão foi cancelado no navegador"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "O Google recusou o início de sessão: %s"
+msgid "%s refused the sign-in: %s"
+msgstr "%s recusou o início de sessão: %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "sem código"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr "Sessão iniciada. Pode fechar esta página e voltar ao calendário."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "O início de sessão não terminou em %d minutos"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "A resposta do Google não indica a conta"
+msgid "The sign-in’s reply does not name the account"
+msgstr "A resposta do início de sessão não indica a conta"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr ""
-"O Google já não aceita este início de sessão (%s); inicie sessão novamente"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
+msgstr "%s já não aceita este início de sessão (%s); inicie sessão novamente"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "O Google respondeu %u %s"
+msgid "%s answered %u %s"
+msgstr "%s respondeu %u %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "A resposta do Google não contém nenhum token de acesso"
+msgid "The sign-in’s reply holds no access token"
+msgstr "A resposta do início de sessão não contém nenhum token de acesso"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
@@ -866,10 +918,10 @@ msgstr ""
 "O início de sessão não permitiu o acesso aos calendários; inicie sessão "
 "novamente e permita-o"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "A resposta do Google não contém nenhum token de atualização"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "A resposta do início de sessão não contém nenhum token de atualização"
 
 #: src/cc-popup.c
 #, c-format
@@ -1038,16 +1090,29 @@ msgid_plural "%u events on the server could not be read"
 msgstr[0] "Não foi possível ler %u evento no servidor"
 msgstr[1] "Não foi possível ler %u eventos no servidor"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
+msgid "This build cannot sign in to %s: it has no client ID"
 msgstr ""
-"Esta compilação não consegue iniciar sessão no Google: não tem ID de cliente"
+"Esta compilação não consegue iniciar sessão numa conta %s: não tem ID de "
+"cliente"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "Sessão %s de %s"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "Sessão do Google de %s"
+msgid "%s: the listing is over %d pages"
+msgstr "%s: a listagem excede %d páginas"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "A conta não tem calendários"
 
 #: src/cc-sync.c
 #, c-format
@@ -1056,10 +1121,8 @@ msgstr "%s: %s; a recomeçar\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr ""
-"A sessão do Google de %s não está no porta-chaves; inicie sessão novamente"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "A sessão de %s não está no porta-chaves; inicie sessão novamente"
 
 #: src/cc-sync.c
 #, c-format
@@ -1102,6 +1165,11 @@ msgstr "NOME"
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr ""
 "Inicia sessão numa conta Google no navegador e lista os seus calendários"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr ""
+"Inicia sessão numa conta Microsoft no navegador e lista os seus calendários"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -72,6 +72,11 @@ msgstr "Încă nesincronizat"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft, doar citire · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -192,9 +197,11 @@ msgstr "Calendarele nu au putut fi accesate: %s"
 msgid "the sign-in stopped"
 msgstr "conectarea s-a întrerupt"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
-msgstr "Conectați-vă la Google în browser, apoi reveniți aici."
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
+msgstr "Conectați-vă la %s în browser, apoi reveniți aici."
 
 #: src/cc-accounts.c
 #, c-format
@@ -204,8 +211,8 @@ msgstr ""
 "ajutorul linkului."
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "Se deschide pagina de conectare Google…"
+msgid "Opening the sign-in page…"
+msgstr "Se deschide pagina de conectare…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -223,6 +230,10 @@ msgstr "Parola nu a putut fi păstrată în inelul de chei"
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "Conectare Google"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "Conectare Microsoft"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -249,6 +260,18 @@ msgstr ""
 "Pagina de conectare Google se deschide în browser. Parola Google rămâne "
 "acolo: inelul de chei păstrează doar permisiunea de a accesa calendarele, pe "
 "care o puteți retrage din Contul Google."
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"Pagina de conectare Microsoft se deschide în browser. Parola Microsoft "
+"rămâne acolo: inelul de chei păstrează doar permisiunea de a citi "
+"calendarele, pe care o puteți retrage din contul Microsoft. Calendarele "
+"Outlook.com și Microsoft 365 sunt aici doar pentru citire."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -300,6 +323,10 @@ msgid "_Sign In with Google"
 msgstr "_Conectare cu Google"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "_Conectare cu Microsoft"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "_Caută calendare"
 
@@ -310,6 +337,10 @@ msgstr "Redeschide pagina de conectare"
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -641,6 +672,18 @@ msgstr[1] "Așa cum este (%u mementouri)"
 msgstr[2] "Așa cum este (%u de mementouri)"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr ""
+"Acest calendar este un abonament: evenimentele sale sunt doar pentru citire."
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr ""
+"Acest calendar Microsoft este aici doar pentru citire: modificați-i "
+"evenimentele în Outlook."
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "Eveniment"
 
@@ -716,11 +759,6 @@ msgstr "N_ote"
 #, c-format
 msgid "As it is (%s)"
 msgstr "Așa cum este (%s)"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr ""
-"Acest calendar este un abonament: evenimentele sale sunt doar pentru citire."
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -808,60 +846,76 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "AGENDĂ"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "Răspunsul Microsoft Graph nu conține nicio listă"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr "Microsoft Graph a trimis un eveniment fără o oră lizibilă în UTC"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "Microsoft Graph a trimis un eveniment fără ID"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "Această pagină nu aparține conectării în curs."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr "Prea multe reveniri de la o altă conectare; încercați din nou"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "Conectarea a fost anulată în browser"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "Google a refuzat conectarea: %s"
+msgid "%s refused the sign-in: %s"
+msgstr "%s a refuzat conectarea: %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "niciun cod"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr "V-ați conectat. Puteți închide această pagină și reveni la calendar."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "Conectarea nu s-a încheiat în %d minute"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "Răspunsul Google nu indică contul"
+msgid "The sign-in’s reply does not name the account"
+msgstr "Răspunsul la conectare nu indică contul"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr "Google nu mai acceptă această conectare (%s); conectați-vă din nou"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
+msgstr "%s nu mai acceptă această conectare (%s); conectați-vă din nou"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "Google a răspuns %u %s"
+msgid "%s answered %u %s"
+msgstr "%s a răspuns %u %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "Răspunsul Google nu conține niciun token de acces"
+msgid "The sign-in’s reply holds no access token"
+msgstr "Răspunsul la conectare nu conține niciun token de acces"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
@@ -869,10 +923,10 @@ msgstr ""
 "Conectarea nu a permis accesul la calendare; conectați-vă din nou și "
 "permiteți-l"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "Răspunsul Google nu conține niciun token de reîmprospătare"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "Răspunsul la conectare nu conține niciun token de reîmprospătare"
 
 #: src/cc-popup.c
 #, c-format
@@ -1044,15 +1098,27 @@ msgstr[0] "%u eveniment de pe server nu a putut fi citit"
 msgstr[1] "%u evenimente de pe server nu au putut fi citite"
 msgstr[2] "%u de evenimente de pe server nu au putut fi citite"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
-msgstr "Această versiune nu se poate conecta la Google: nu are ID de client"
+msgid "This build cannot sign in to %s: it has no client ID"
+msgstr "Această versiune nu se poate conecta la %s: nu are ID de client"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "Conectare %s pentru %s"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "Conectare Google pentru %s"
+msgid "%s: the listing is over %d pages"
+msgstr "%s: lista depășește %d de pagini"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "Contul nu are calendare"
 
 #: src/cc-sync.c
 #, c-format
@@ -1061,10 +1127,8 @@ msgstr "%s: %s; se reia de la început\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr ""
-"Conectarea Google pentru %s nu este în inelul de chei; conectați-vă din nou"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "Conectarea pentru %s nu este în inelul de chei; conectați-vă din nou"
 
 #: src/cc-sync.c
 #, c-format
@@ -1106,6 +1170,11 @@ msgstr "NUME"
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr "Se conectează la un cont Google în browser și îi listează calendarele"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr ""
+"Se conectează la un cont Microsoft în browser și îi listează calendarele"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -72,6 +72,11 @@ msgstr "Zatím nesynchronizováno"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft, pouze ke čtení · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -190,9 +195,11 @@ msgstr "Ke kalendářům se nelze připojit: %s"
 msgid "the sign-in stopped"
 msgstr "přihlášení bylo přerušeno"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
-msgstr "Přihlaste se v prohlížeči k účtu Google a pak se vraťte sem."
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
+msgstr "Přihlaste se v prohlížeči ke službě %s a pak se vraťte sem."
 
 #: src/cc-accounts.c
 #, c-format
@@ -201,8 +208,8 @@ msgstr ""
 "Prohlížeč nelze otevřít (%s). Otevřete přihlašovací stránku pomocí odkazu."
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "Otevírání přihlašovací stránky Google…"
+msgid "Opening the sign-in page…"
+msgstr "Otevírání přihlašovací stránky…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -220,6 +227,10 @@ msgstr "Heslo nelze uložit do klíčenky"
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "Připojit Google"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "Připojit Microsoft"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -246,6 +257,18 @@ msgstr ""
 "Přihlašovací stránka Google se otevře v prohlížeči. Vaše heslo ke Googlu "
 "zůstává tam: klíčenka uchovává jen oprávnění k přístupu k vašim kalendářům, "
 "které můžete odvolat ve svém účtu Google."
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"Přihlašovací stránka Microsoftu se otevře v prohlížeči. Vaše heslo k "
+"Microsoftu zůstává tam: klíčenka uchovává jen oprávnění ke čtení vašich "
+"kalendářů, které můžete odvolat ve svém účtu Microsoft. Kalendáře "
+"Outlook.com a Microsoft 365 jsou zde pouze ke čtení."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -297,6 +320,10 @@ msgid "_Sign In with Google"
 msgstr "Přihlásit se přes _Google"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "Přihlásit se přes _Microsoft"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "_Najít kalendáře"
 
@@ -307,6 +334,10 @@ msgstr "Znovu otevřít přihlašovací stránku"
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -636,6 +667,17 @@ msgstr[1] "Beze změny (%u připomínky)"
 msgstr[2] "Beze změny (%u připomínek)"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Tento kalendář je odběr: jeho události jsou pouze ke čtení."
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr ""
+"Tento kalendář Microsoft je zde pouze ke čtení: jeho události měňte v "
+"Outlooku."
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "Událost"
 
@@ -711,10 +753,6 @@ msgstr "_Poznámky"
 #, c-format
 msgid "As it is (%s)"
 msgstr "Beze změny (%s)"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr "Tento kalendář je odběr: jeho události jsou pouze ke čtení."
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -802,60 +840,76 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "PLÁN"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "Odpověď Microsoft Graph neobsahuje žádný seznam"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr "Microsoft Graph poslal událost bez čitelného času v UTC"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "Microsoft Graph poslal událost bez ID"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "Tato stránka nepatří k probíhajícímu přihlášení."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr "Příliš mnoho návratů z jiného přihlášení; zkuste to znovu"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "Přihlášení bylo v prohlížeči zrušeno"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "Google přihlášení odmítl: %s"
+msgid "%s refused the sign-in: %s"
+msgstr "Služba %s odmítla přihlášení: %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "chybí kód"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr "Jste přihlášeni. Tuto stránku můžete zavřít a vrátit se ke kalendáři."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "Přihlášení nebylo dokončeno do %d minut"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "Odpověď Googlu neuvádí účet"
+msgid "The sign-in’s reply does not name the account"
+msgstr "Odpověď na přihlášení neuvádí účet"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr "Google už toto přihlášení nepřijímá (%s); přihlaste se znovu"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
+msgstr "Služba %s už toto přihlášení nepřijímá (%s); přihlaste se znovu"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "Google odpověděl %u %s"
+msgid "%s answered %u %s"
+msgstr "Služba %s odpověděla %u %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "Odpověď Googlu neobsahuje přístupový token"
+msgid "The sign-in’s reply holds no access token"
+msgstr "Odpověď na přihlášení neobsahuje přístupový token"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
@@ -863,10 +917,10 @@ msgstr ""
 "Přihlášení nepovolilo přístup ke kalendářům; přihlaste se znovu a přístup "
 "povolte"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "Odpověď Googlu neobsahuje obnovovací token"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "Odpověď na přihlášení neobsahuje obnovovací token"
 
 #: src/cc-popup.c
 #, c-format
@@ -1037,15 +1091,27 @@ msgstr[0] "%u událost na serveru nelze přečíst"
 msgstr[1] "%u události na serveru nelze přečíst"
 msgstr[2] "%u událostí na serveru nelze přečíst"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
-msgstr "Toto sestavení se nemůže přihlásit ke Googlu: nemá ID klienta"
+msgid "This build cannot sign in to %s: it has no client ID"
+msgstr "Toto sestavení se nemůže přihlásit ke službě %s: nemá ID klienta"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "Přihlášení %s pro %s"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "Přihlášení Google pro %s"
+msgid "%s: the listing is over %d pages"
+msgstr "%s: výpis přesahuje %d stránek"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "Účet nemá žádné kalendáře"
 
 #: src/cc-sync.c
 #, c-format
@@ -1054,9 +1120,8 @@ msgstr "%s: %s; začíná se znovu\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "Přihlášení Google pro %s není v klíčence; přihlaste se znovu"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "Přihlášení pro %s není v klíčence; přihlaste se znovu"
 
 #: src/cc-sync.c
 #, c-format
@@ -1096,6 +1161,10 @@ msgstr "JMÉNO"
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr "Přihlásí se k účtu Google v prohlížeči a vypíše jeho kalendáře"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr "Přihlásí se k účtu Microsoft v prohlížeči a vypíše jeho kalendáře"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

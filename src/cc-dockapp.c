@@ -5,13 +5,14 @@
  *
  * Left click and the wheel change the layout; the middle button opens the
  * calendar; the pointer resting on the tile shows the month and the agenda;
- * the right button shows the menu (wlmaker shows its own, from
- * /usr/share/wlmaker/Dockapps.d). The popup, the menu and the calendar are
- * the calendar application (big-wm-calendar, started by D-Bus on the first
- * use), so this process stays small: Xlib, cairo and the calendar files. It
- * also shows the reminders and starts big-wm-calendar-sync on the refresh
- * interval of the remote calendars, since it runs for the whole session:
- * sooner after a failed run, a resume from sleep or the network coming back.
+ * the right button shows the menu (on wlmaker, the tile's border has
+ * wlmaker's own, from /usr/share/wlmaker/Dockapps.d). The popup, the menu
+ * and the calendar are the calendar application (big-wm-calendar, started
+ * by D-Bus on the first use), so this process stays small: Xlib, cairo and
+ * the calendar files. It also shows the reminders and starts
+ * big-wm-calendar-sync on the refresh interval of the remote calendars,
+ * since it runs for the whole session: sooner after a failed run, a resume
+ * from sleep or the network coming back.
  */
 #include <cairo-xlib.h>
 #include <errno.h>
@@ -24,6 +25,7 @@
 #include <string.h>
 #include <sys/timerfd.h>
 #include <unistd.h>
+#include <X11/Xatom.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/extensions/shape.h>
@@ -34,6 +36,7 @@
 #include "cc-settings.h"
 #include "cc-store.h"
 #include "cc-sun.h"
+#include "cc-wm-frame.h"
 
 #define NAME "big-wm-clock-calendar"
 #define APP_ID "io.github.big_windowmaker.ClockCalendar"
@@ -798,26 +801,12 @@ on_zone_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent e, Clock 
 
 /* ---- pointer ---------------------------------------------------------------- */
 
-/* The Window Maker icon our window sits in; None under wlmaker or with no
- * window manager. */
-static Window
-wm_parent(Clock *c)
-{
-    Window root, parent = None, *kids = NULL;
-    unsigned n = 0;
-    if (!XQueryTree(c->dpy, c->icon, &root, &parent, &kids, &n))
-        return None;
-    if (kids)
-        XFree(kids);
-    return parent == c->root ? None : parent;
-}
-
 /* Hands a press to Window Maker, which then moves the icon: a synthetic
  * press on its icon, after giving up our implicit grab. */
 static gboolean
 wm_forward(Clock *c, unsigned button, int x, int y, int xr, int yr)
 {
-    Window parent = wm_parent(c), child;
+    Window root, child, parent = cc_wm_frame(c->dpy, c->icon, &root);
     if (parent == None)
         return FALSE;
     int px = x, py = y;
@@ -1033,6 +1022,17 @@ create_windows(Clock *c, int argc, char **argv)
                     .icon_window = c->icon, .window_group = c->leader };
     XSetWMHints(c->dpy, c->leader, &wh);
     XSetCommand(c->dpy, c->leader, argv, argc); /* the Command Window Maker stores */
+    /* wlmaker ends a dock-app dragged off the docks with SIGTERM to this
+     * process; EWMH pairs the PID with the machine it is valid on. */
+    char *host = (char *)g_get_host_name();
+    XTextProperty machine;
+    if (XStringListToTextProperty(&host, 1, &machine)) {
+        XSetWMClientMachine(c->dpy, c->leader, &machine);
+        XFree(machine.value);
+    }
+    long pid = getpid();
+    Atom net_wm_pid = XInternAtom(c->dpy, "_NET_WM_PID", False);
+    XChangeProperty(c->dpy, c->leader, net_wm_pid, XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&pid, 1);
     XSelectInput(c->dpy, c->icon,
                  ButtonPressMask | ButtonReleaseMask | Button1MotionMask | EnterWindowMask | LeaveWindowMask);
     /* The margin around the face shows the Dock's tile. Xwayland's compositor

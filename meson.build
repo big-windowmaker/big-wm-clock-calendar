@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 project('big-wm-clock-calendar', 'c',
-  version: '0.2.0',
+  version: '0.3.0',
   license: 'GPL-2.0-or-later',
   meson_version: '>= 0.62',
   default_options: ['c_std=gnu11', 'warning_level=2', 'buildtype=debugoptimized', 'b_ndebug=if-release'])
@@ -12,6 +12,7 @@ add_project_arguments(
   '-DLOCALEDIR="@0@"'.format(get_option('prefix') / get_option('localedir')),
   '-DCC_VERSION="@0@"'.format(meson.project_version()),
   '-DCC_GOOGLE_CLIENT_ID="@0@"'.format(get_option('google_client_id')),
+  '-DCC_MICROSOFT_CLIENT_ID="@0@"'.format(get_option('microsoft_client_id')),
   '-DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_76',
   cc.get_supported_arguments('-Wno-unused-parameter', '-Wno-missing-field-initializers',
                              '-Wshadow', '-Wformat=2', '-Werror=implicit-function-declaration'),
@@ -47,7 +48,7 @@ executable('big-wm-calendar',
 
 libsoup = dependency('libsoup-3.0')
 json_glib = dependency('json-glib-1.0', version: '>= 1.6')
-sync_sources = files('src/cc-sync.c', 'src/cc-dav.c', 'src/cc-secret.c', 'src/cc-google.c')
+sync_sources = files('src/cc-sync.c', 'src/cc-dav.c', 'src/cc-secret.c', 'src/cc-oauth.c', 'src/cc-graph.c')
 sync_args = '-DCC_GOOGLE_CLIENT_SECRET="@0@"'.format(get_option('google_client_secret'))
 sync_exe = executable('big-wm-calendar-sync', sync_sources, c_args: sync_args,
            dependencies: [core_dep, libsoup, libsecret, json_glib], install: true)

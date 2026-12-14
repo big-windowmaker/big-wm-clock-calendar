@@ -2,9 +2,11 @@
 /*
  * big-wm-calendar-sync: downloads the subscribed calendars again and keeps
  * the CalDAV ones (RFC 4791) in sync both ways; with --discover, lists the
- * calendars of a CalDAV account, and with --google, signs in to a Google
- * account and lists its calendars. The dock-app starts it on the calendars'
- * refresh interval and the calendar after a change; one runs at a time.
+ * calendars of a CalDAV account, and with --google or --microsoft, signs in
+ * to an account there and lists its calendars. The dock-app starts it on the
+ * calendars' refresh interval and the calendar after a change; one runs at a
+ * time. A Microsoft calendar is read-only: each run takes Microsoft Graph's
+ * events of a fixed range of days, as a subscription takes its file.
  *
  * A CalDAV calendar is one local .ics file. Its state file records each
  * resource of the collection (href, ETag, UID) and a hash of its events as
@@ -37,7 +39,8 @@
 
 #include "cc-calendars.h"
 #include "cc-dav.h"
-#include "cc-google.h"
+#include "cc-graph.h"
+#include "cc-oauth.h"
 #include "cc-secret.h"
 #include "cc-settings.h"
 #include "cc-store.h"
@@ -66,7 +69,9 @@ typedef struct {
     SoupSession *session;
     char *server; /* where the credentials may go: "scheme://host[:port]" */
     char *user, *password;
-    char *bearer, *bearer_user; /* "Bearer <access token>" of a Google account */
+    char *bearer;         /* "Bearer <access token>" of an account signed in with OAuth */
+    char *bearer_account; /* its server and user */
+    const char *prefer;   /* the Prefer header of a request to Microsoft Graph */
     const char *shown; /* names the server in messages when the address is secret */
     gboolean plain_refused; /* the password was asked for over plain http */
 } Http;
@@ -213,6 +218,8 @@ request(Http *h, const char *method, const char *url, const char *depth, const c
         gboolean ours;
         if (h->bearer && credentials_go(h, msg, &ours))
             soup_message_headers_replace(head, "Authorization", h->bearer);
+        if (h->prefer)
+            soup_message_headers_replace(head, "Prefer", h->prefer);
         Body b = { type, body ? g_bytes_new_static(body, strlen(body)) : NULL };
         if (b.body) {
             soup_message_set_request_body_from_bytes(msg, type, b.body);
@@ -711,7 +718,26 @@ still_listed(const char *id)
     return there;
 }
 
-/* ---- subscriptions --------------------------------------------------------- */
+/* ---- downloads ------------------------------------------------------------- */
+
+/* Replaces a calendar's file with a download, unless it holds that text. */
+static gboolean
+keep_download(CcStore *store, const CcCalendar *c, const char *text, gsize n, GError **error)
+{
+    int lock = cc_store_lock(store, error);
+    gboolean ok = lock >= 0;
+    if (ok && still_listed(c->id)) {
+        char *path = cc_store_path(store, c->id), *now = NULL;
+        gsize had = 0;
+        if (!g_file_get_contents(path, &now, &had, NULL) || had != n || memcmp(now, text, n) != 0)
+            ok = cc_store_replace(store, c->id, text, n, FALSE, error);
+        g_free(now);
+        g_free(path);
+    }
+    if (lock >= 0)
+        close(lock);
+    return ok;
+}
 
 static gboolean
 sync_subscription(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, GError **error)
@@ -741,20 +767,9 @@ sync_subscription(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state,
     if (!ok)
         return FALSE;
     if (r.status == 200) {
-        int lock = cc_store_lock(store, error);
-        ok = lock >= 0;
-        if (ok && still_listed(c->id)) {
-            gsize n;
-            const char *text = g_bytes_get_data(r.body, &n);
-            char *path = cc_store_path(store, c->id), *now = NULL;
-            gsize had = 0;
-            if (!g_file_get_contents(path, &now, &had, NULL) || had != n || memcmp(now, text, n) != 0)
-                ok = cc_store_replace(store, c->id, text, n, FALSE, error);
-            g_free(now);
-            g_free(path);
-        }
-        if (lock >= 0)
-            close(lock);
+        gsize n;
+        const char *text = g_bytes_get_data(r.body, &n);
+        ok = keep_download(store, c, text, n, error);
         if (ok)
             g_key_file_set_string(state, "Calendar", "ETag", r.etag ? r.etag : "");
     } else if (r.status != 304) {
@@ -1325,15 +1340,22 @@ sync_caldav(Http *h, CcStore *store, const CcCalendar *c, GKeyFile *state, gbool
     return ok;
 }
 
-/* ---- Google ---------------------------------------------------------------- */
+/* ---- accounts signed in with OAuth ----------------------------------------- */
 
+/* Whether the calendar's account signs in with OAuth instead of a password,
+ * and to which provider. */
 static gboolean
-google_server(const char *url)
+signs_in(const CcCalendar *c, CcOAuthProvider *provider)
 {
-    char *server = url ? cc_secret_server(url) : NULL;
-    gboolean yes = g_strcmp0(server, cc_google_caldav()) == 0;
+    if (c->kind == CC_KIND_MICROSOFT) {
+        *provider = CC_OAUTH_MICROSOFT;
+        return TRUE;
+    }
+    char *server = c->kind == CC_KIND_CALDAV && c->url ? cc_secret_server(c->url) : NULL;
+    gboolean google = g_strcmp0(server, cc_oauth_server(CC_OAUTH_GOOGLE)) == 0;
     g_free(server);
-    return yes;
+    *provider = CC_OAUTH_GOOGLE;
+    return google;
 }
 
 static void
@@ -1342,35 +1364,37 @@ forget_bearer(Http *h)
     if (h->bearer)
         explicit_bzero(h->bearer, strlen(h->bearer));
     g_clear_pointer(&h->bearer, g_free);
-    g_clear_pointer(&h->bearer_user, g_free);
+    g_clear_pointer(&h->bearer_account, g_free);
 }
 
 static gboolean
-google_built_in(GError **error)
+built_in(CcOAuthProvider provider, GError **error)
 {
-    if (*cc_google_client_id())
+    if (*cc_oauth_client_id(provider))
         return TRUE;
-    g_set_error(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, _("This build cannot sign in to Google: it has no client ID"));
+    /* TRANSLATORS: %s is Google or Microsoft */
+    g_set_error(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, _("This build cannot sign in to %s: it has no client ID"),
+                cc_oauth_name(provider));
     return FALSE;
 }
 
 /* A token request (its form wiped after). The account's credentials stay
  * off the token endpoint. */
 static gboolean
-google_tokens(Http *h, char *form, gboolean sign_in, CcGoogleTokens *tokens, GError **error)
+tokens(Http *h, CcOAuthProvider provider, char *form, gboolean sign_in, CcOAuthTokens *t, GError **error)
 {
-    *tokens = (CcGoogleTokens){ 0 };
-    if (!google_built_in(error)) {
-        cc_google_wipe(form);
+    *t = (CcOAuthTokens){ 0 };
+    if (!built_in(provider, error)) {
+        cc_oauth_wipe(form);
         return FALSE;
     }
     Http plain = { .session = h->session };
     Reply r;
-    gboolean ok = request(&plain, "POST", cc_google_token_url(), NULL, "application/x-www-form-urlencoded", form, NULL,
-                          NULL, &r, error);
-    cc_google_wipe(form);
+    gboolean ok = request(&plain, "POST", cc_oauth_token_url(provider), NULL, "application/x-www-form-urlencoded", form,
+                          NULL, NULL, &r, error);
+    cc_oauth_wipe(form);
     if (ok) {
-        ok = cc_google_tokens_read(r.status, r.body, sign_in, tokens, error);
+        ok = cc_oauth_tokens_read(provider, r.status, r.body, sign_in, t, error);
         gsize n;
         guint8 *reply = g_bytes_unref_to_data(g_steal_pointer(&r.body), &n);
         explicit_bzero(reply, n);
@@ -1380,57 +1404,235 @@ google_tokens(Http *h, char *form, gboolean sign_in, CcGoogleTokens *tokens, GEr
     return ok;
 }
 
-/* The account's refresh token (h->password) for an access token, which
- * goes to its server as a bearer; the refresh token never does. */
 static gboolean
-google_access(Http *h, const char *user, GError **error)
+keep_refresh_token(CcOAuthProvider provider, const char *server, const char *user, const char *name,
+                   const char *token, GError **error)
 {
-    CcGoogleTokens t;
-    gboolean ok = google_tokens(h, cc_google_refresh_form(h->password), FALSE, &t, error);
-    g_clear_pointer(&h->password, secret_password_free);
-    if (ok) {
-        h->bearer = g_strconcat("Bearer ", t.access, NULL);
-        h->bearer_user = g_strdup(user);
-    }
-    cc_google_tokens_clear(&t);
+    /* TRANSLATORS: the keyring item's label; Google or Microsoft, then the account */
+    char *label = g_strdup_printf(_("%s sign-in of %s"), cc_oauth_name(provider), name);
+    gboolean ok = secret_password_store_sync(cc_secret_schema(), SECRET_COLLECTION_DEFAULT, label, token, NULL, error,
+                                             "kind", CC_SECRET_CALDAV, "server", server, "user", user, NULL);
+    g_free(label);
     return ok;
 }
 
+/* The account's refresh token (h->password) for an access token, which
+ * goes to its server as a bearer; the refresh token never does. A new
+ * refresh token in the reply replaces the stored one (RFC 6749 6). */
+static gboolean
+access_token(Http *h, CcOAuthProvider provider, const char *name, GError **error)
+{
+    CcOAuthTokens t;
+    gboolean ok = tokens(h, provider, cc_oauth_refresh_form(provider, h->password), FALSE, &t, error);
+    if (ok && t.refresh && !g_str_equal(t.refresh, h->password))
+        ok = keep_refresh_token(provider, h->server, h->user, name, t.refresh, error);
+    g_clear_pointer(&h->password, secret_password_free);
+    if (ok) {
+        h->bearer = g_strconcat("Bearer ", t.access, NULL);
+        h->bearer_account = g_strconcat(h->server, "\t", h->user, NULL);
+    }
+    cc_oauth_tokens_clear(&t);
+    return ok;
+}
+
+/* ---- Microsoft Graph ------------------------------------------------------- */
+
+#define GRAPH_PAGES 200 /* pages of a listing before it is refused */
+/* the JSON of a whole listing: three years of a busy work calendar, 2 to 3 KB
+ * an occurrence, stay well under it */
+#define GRAPH_MAX_BODY (128 << 20)
+#define GRAPH_TOP "500"  /* items per page */
+#define GRAPH_EVENT_FIELDS                                                                                        \
+    "subject,body,location,start,end,isAllDay,isCancelled,isReminderOn,reminderMinutesBeforeStart,onlineMeeting," \
+    "lastModifiedDateTime"
+/* the notes as plain text, the way DESCRIPTION holds them */
+#define GRAPH_PREFER "outlook.body-content-type=\"text\""
+
+/* The items of a listing, page after page, all from the account's server;
+ * NULL with an error. */
+static GPtrArray *
+graph_list(Http *h, const char *first, const char *name, GError **error)
+{
+    GPtrArray *items = g_ptr_array_new_with_free_func((GDestroyNotify)json_node_unref);
+    char *url = g_strdup(first);
+    gsize size = 0;
+    for (int page = 0; url && items; page++) {
+        Reply r;
+        JsonParser *parser = json_parser_new();
+        char *at = cc_secret_server(url);
+        if (page == GRAPH_PAGES) {
+            g_set_error(error, G_IO_ERROR, G_IO_ERROR_MESSAGE_TOO_LARGE, _("%s: the listing is over %d pages"), name,
+                        GRAPH_PAGES);
+            g_clear_pointer(&items, g_ptr_array_unref);
+        } else if (g_strcmp0(at, h->server) != 0) {
+            g_set_error(error, G_IO_ERROR, G_IO_ERROR_FAILED, _("“%s” moved to another server (%s)"), name,
+                        at ? at : url);
+            g_clear_pointer(&items, g_ptr_array_unref);
+        } else if (!request(h, "GET", url, NULL, NULL, NULL, NULL, NULL, &r, error)) {
+            g_clear_pointer(&items, g_ptr_array_unref);
+        } else {
+            g_clear_pointer(&url, g_free);
+            size += g_bytes_get_size(r.body);
+            char *answered = cc_secret_server(r.url); /* a redirection may leave the server */
+            JsonArray *value = NULL;
+            if (g_strcmp0(answered, h->server) != 0)
+                g_set_error(error, G_IO_ERROR, G_IO_ERROR_FAILED, _("“%s” moved to another server (%s)"), name,
+                            answered ? answered : r.url);
+            else if (r.status != 200)
+                status_error(h, &r, error);
+            else if (size > GRAPH_MAX_BODY)
+                g_set_error(error, G_IO_ERROR, G_IO_ERROR_MESSAGE_TOO_LARGE, _("%s: the answer is over %d MiB"), name,
+                            GRAPH_MAX_BODY >> 20);
+            else
+                value = cc_graph_page(parser, r.body, &url, error);
+            for (guint i = 0; value && i < json_array_get_length(value); i++)
+                g_ptr_array_add(items, json_array_dup_element(value, i));
+            if (!value)
+                g_clear_pointer(&items, g_ptr_array_unref);
+            g_free(answered);
+            reply_clear(&r);
+        }
+        g_free(at);
+        g_object_unref(parser);
+        if (!items)
+            g_clear_pointer(&url, g_free);
+    }
+    return items;
+}
+
+static gboolean
+graph_calendars(Http *h, GError **error)
+{
+    char *url = g_strconcat(h->server, "/v1.0/me/calendars?$select=id,name,hexColor,isSharedWithMe&$top=" GRAPH_TOP,
+                            NULL);
+    GPtrArray *items = graph_list(h, url, cc_oauth_name(CC_OAUTH_MICROSOFT), error);
+    g_free(url);
+    guint n = 0;
+    for (guint i = 0; items && i < items->len; i++) {
+        JsonNode *item = items->pdata[i];
+        char *line = JSON_NODE_HOLDS_OBJECT(item) ? cc_graph_calendar_line(json_node_get_object(item), h->server)
+                                                  : NULL;
+        if (line)
+            printf("%s\n", line);
+        n += line != NULL;
+        g_free(line);
+    }
+    if (items && !n)
+        g_set_error(error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("The account has no calendars"));
+    if (items)
+        g_ptr_array_unref(items);
+    return n > 0;
+}
+
+/* The days a calendar keeps: from a year back to two years ahead. */
+static char *
+graph_view(const char *calendar)
+{
+    GDateTime *now = g_date_time_new_now_local();
+    GDateTime *today = g_date_time_new_local(g_date_time_get_year(now), g_date_time_get_month(now),
+                                             g_date_time_get_day_of_month(now), 0, 0, 0);
+    GDateTime *from = g_date_time_add_years(today, -1), *to = g_date_time_add_years(today, 2);
+    GDateTime *from_utc = g_date_time_to_utc(from), *to_utc = g_date_time_to_utc(to);
+    char *a = g_date_time_format(from_utc, "%Y-%m-%dT%H:%M:%SZ"), *b = g_date_time_format(to_utc, "%Y-%m-%dT%H:%M:%SZ");
+    char *url = g_strdup_printf("%s/calendarView?startDateTime=%s&endDateTime=%s&$select=" GRAPH_EVENT_FIELDS
+                                "&$top=" GRAPH_TOP,
+                                calendar, a, b);
+    g_free(b);
+    g_free(a);
+    g_date_time_unref(to_utc);
+    g_date_time_unref(from_utc);
+    g_date_time_unref(to);
+    g_date_time_unref(from);
+    g_date_time_unref(today);
+    g_date_time_unref(now);
+    return url;
+}
+
+static int
+by_uid(gconstpointer a, gconstpointer b)
+{
+    icalcomponent *const *x = a, *const *y = b;
+    return g_strcmp0(icalcomponent_get_uid(*x), icalcomponent_get_uid(*y));
+}
+
+/* The calendar's events in the range, as one file in the order of their
+ * ids: a listing that did not change leaves the file as it is. */
+static gboolean
+sync_graph(Http *h, CcStore *store, const CcCalendar *c, GError **error)
+{
+    char *url = graph_view(c->url);
+    h->prefer = GRAPH_PREFER;
+    GPtrArray *items = graph_list(h, url, c->name, error);
+    h->prefer = NULL;
+    g_free(url);
+    GPtrArray *events = g_ptr_array_new_with_free_func((GDestroyNotify)icalcomponent_free);
+    gboolean ok = items != NULL;
+    for (guint i = 0; ok && i < items->len; i++) {
+        JsonNode *item = items->pdata[i];
+        GError *e = NULL;
+        icalcomponent *ev = cc_graph_event(JSON_NODE_HOLDS_OBJECT(item) ? json_node_get_object(item) : NULL, &e);
+        if (ev)
+            g_ptr_array_add(events, ev);
+        ok = !e;
+        if (e)
+            g_propagate_error(error, e);
+    }
+    if (ok) {
+        g_ptr_array_sort(events, by_uid);
+        GString *text = g_string_new(CAL_HEAD);
+        for (guint i = 0; i < events->len; i++) {
+            char *ev = icalcomponent_as_ical_string_r(events->pdata[i]);
+            g_string_append(text, ev);
+            g_free(ev);
+        }
+        g_string_append(text, CAL_TAIL);
+        ok = keep_download(store, c, text->str, text->len, error);
+        g_string_free(text, TRUE);
+    }
+    g_ptr_array_unref(events);
+    if (items)
+        g_ptr_array_unref(items);
+    return ok;
+}
+
+/* ---- signing in ------------------------------------------------------------ */
+
 /* The address of the consent page on the first line, once the listener for
  * the browser's return is up; after the sign-in, the account (its keyring
- * item's server and user), then its calendars, as --discover lists them. The
- * refresh token goes to the keyring. */
+ * item's server and user, and its name), then its calendars, as --discover
+ * lists them. The refresh token goes to the keyring. */
 static gboolean
-google_sign_in(Http *h, GError **error)
+sign_in(Http *h, CcOAuthProvider provider, GError **error)
 {
-    if (!google_built_in(error))
+    if (!built_in(provider, error))
         return FALSE;
-    CcGoogleSignIn *s = cc_google_sign_in_new(error);
+    CcOAuthSignIn *s = cc_oauth_sign_in_new(provider, error);
     if (!s)
         return FALSE;
-    printf("%s\n", cc_google_sign_in_url(s));
+    printf("%s\n", cc_oauth_sign_in_url(s));
     fflush(stdout);
-    char *form = cc_google_sign_in_wait(s, error);
-    cc_google_sign_in_free(s);
-    CcGoogleTokens t = { 0 };
-    gboolean ok = form && google_tokens(h, form, TRUE, &t, error);
+    char *form = cc_oauth_sign_in_wait(s, error);
+    cc_oauth_sign_in_free(s);
+    CcOAuthTokens t = { 0 };
+    gboolean ok = form && tokens(h, provider, form, TRUE, &t, error);
     if (ok) {
-        h->server = g_strdup(cc_google_caldav());
+        h->server = g_strdup(cc_oauth_server(provider));
         /* named before it is stored: a caller that stops this run forgets it */
-        printf("%s\t%s\n", h->server, t.email);
+        printf("%s\t%s\t%s\n", h->server, t.user, t.name);
         fflush(stdout);
-        char *label = g_strdup_printf(_("Google sign-in of %s"), t.email);
-        ok = secret_password_store_sync(cc_secret_schema(), SECRET_COLLECTION_DEFAULT, label, t.refresh, NULL, error,
-                                        "kind", CC_SECRET_CALDAV, "server", h->server, "user", t.email, NULL);
-        g_free(label);
+        ok = keep_refresh_token(provider, h->server, t.user, t.name, t.refresh, error);
     }
     if (ok) {
         h->bearer = g_strconcat("Bearer ", t.access, NULL);
-        char *principal = cc_google_principal(t.email);
-        ok = discover(h, principal, error);
-        g_free(principal);
+        if (provider == CC_OAUTH_GOOGLE) {
+            char *principal = cc_google_principal(t.user);
+            ok = discover(h, principal, error);
+            g_free(principal);
+        } else {
+            ok = graph_calendars(h, error);
+        }
     }
-    cc_google_tokens_clear(&t);
+    cc_oauth_tokens_clear(&t);
     return ok;
 }
 
@@ -1455,29 +1657,33 @@ sync_calendar(Http *h, CcStore *store, const CcCalendar *c, gboolean scheduled)
     soup_auth_manager_clear_cached_credentials(
         SOUP_AUTH_MANAGER(soup_session_get_feature(h->session, SOUP_TYPE_AUTH_MANAGER)));
     h->shown = c->kind == CC_KIND_SUBSCRIPTION ? c->url : NULL;
-    gboolean google = c->kind == CC_KIND_CALDAV && google_server(c->url);
-    /* an access token serves the account's other calendars of this run */
-    if (!google || g_strcmp0(h->bearer_user, c->user) != 0)
-        forget_bearer(h);
+    CcOAuthProvider provider;
+    gboolean oauth = signs_in(c, &provider);
     gboolean ok = TRUE;
     char *conflicts = NULL;
-    if (c->kind == CC_KIND_CALDAV && c->user && *c->user) {
-        h->server = cc_secret_server(c->url);
-        h->user = g_strdup(c->user);
+    if ((c->kind == CC_KIND_CALDAV && c->user && *c->user) || c->kind == CC_KIND_MICROSOFT) {
+        h->server = c->url ? cc_secret_server(c->url) : NULL;
+        h->user = g_strdup(c->user ? c->user : "");
     }
+    /* an access token serves the account's other calendars of this run */
+    char *account = oauth ? g_strconcat(h->server ? h->server : "", "\t", h->user, NULL) : NULL;
+    if (g_strcmp0(h->bearer_account, account) != 0)
+        forget_bearer(h);
+    g_free(account);
     if (h->user && !h->bearer) {
+        const char *name = c->account_name ? c->account_name : h->user;
         h->password = secret_password_lookup_sync(cc_secret_schema(), NULL, &e, "kind", CC_SECRET_CALDAV, "server",
-                                                  h->server ? h->server : "", "user", c->user, NULL);
-        if (!h->password && !e && google)
+                                                  h->server ? h->server : "", "user", h->user, NULL);
+        if (!h->password && !e && oauth)
             g_set_error(&e, G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
-                        _("The Google sign-in of %s is not in the keyring; sign in again"), c->user);
+                        _("The sign-in of %s is not in the keyring; sign in again"), name);
         else if (!h->password && !e)
-            g_set_error(&e, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("The password of %s is not in the keyring"), c->user);
+            g_set_error(&e, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("The password of %s is not in the keyring"), h->user);
         ok = h->password != NULL;
-        if (ok && google)
-            ok = google_access(h, c->user, &e);
+        if (ok && oauth)
+            ok = access_token(h, provider, name, &e);
     }
-    if (ok && !(c->url && *c->url) && c->kind == CC_KIND_CALDAV) {
+    if (ok && !(c->url && *c->url) && (c->kind == CC_KIND_CALDAV || c->kind == CC_KIND_MICROSOFT)) {
         g_set_error(&e, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("“%s” has no address"), c->name);
         ok = FALSE;
     }
@@ -1488,6 +1694,8 @@ sync_calendar(Http *h, CcStore *store, const CcCalendar *c, gboolean scheduled)
          * version and ETag now, before a change here would read as a conflict */
         if (ok && untagged)
             ok = sync_caldav(h, store, c, state, scheduled, &conflicts, &untagged, &e);
+    } else if (ok && c->kind == CC_KIND_MICROSOFT) {
+        ok = sync_graph(h, store, c, &e);
     } else if (ok) {
         ok = sync_subscription(h, store, c, state, &e);
     }
@@ -1559,7 +1767,7 @@ main(int argc, char **argv)
     textdomain(GETTEXT_PACKAGE);
     g_set_application_name(_("Calendar")); /* the title of the sign-in's page in the browser */
     char *discover_url = NULL, *user = NULL;
-    gboolean only_due = FALSE, google = FALSE;
+    gboolean only_due = FALSE, google = FALSE, microsoft = FALSE;
     const GOptionEntry options[] = {
         { "due", 0, 0, G_OPTION_ARG_NONE, &only_due, N_("Only the calendars whose refresh interval has passed"),
           NULL },
@@ -1568,6 +1776,8 @@ main(int argc, char **argv)
         { "user", 0, 0, G_OPTION_ARG_STRING, &user, N_("The account's user name"), N_("NAME") },
         { "google", 0, 0, G_OPTION_ARG_NONE, &google,
           N_("Sign in to a Google account in the browser and list its calendars"), NULL },
+        { "microsoft", 0, 0, G_OPTION_ARG_NONE, &microsoft,
+          N_("Sign in to a Microsoft account in the browser and list its calendars"), NULL },
         { NULL },
     };
     GOptionContext *ctx = g_option_context_new(N_("[CALENDAR…]"));
@@ -1585,8 +1795,8 @@ main(int argc, char **argv)
     soup_session_set_timeout(h.session, 30);
     soup_session_set_user_agent(h.session, "big-wm-calendar/" CC_VERSION);
     int status = 0;
-    if (google) {
-        if (!google_sign_in(&h, &e)) {
+    if (google || microsoft) {
+        if (!sign_in(&h, google ? CC_OAUTH_GOOGLE : CC_OAUTH_MICROSOFT, &e)) {
             g_printerr("%s\n", e->message);
             g_clear_error(&e);
             status = 1;

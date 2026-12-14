@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -72,6 +72,11 @@ msgstr "Още не е синхронизиран"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft, само за четене · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -192,9 +197,11 @@ msgstr "Няма достъп до календарите: %s"
 msgid "the sign-in stopped"
 msgstr "входът беше прекъснат"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
-msgstr "Влезте в Google през браузъра и после се върнете тук."
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
+msgstr "Влезте в %s през браузъра и после се върнете тук."
 
 #: src/cc-accounts.c
 #, c-format
@@ -204,8 +211,8 @@ msgstr ""
 "връзката."
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "Отваряне на страницата за вход в Google…"
+msgid "Opening the sign-in page…"
+msgstr "Отваряне на страницата за вход…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -223,6 +230,10 @@ msgstr "Неуспешно запазване на паролата в ключ�
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "Свързване с Google"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "Свързване с Microsoft"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -249,6 +260,18 @@ msgstr ""
 "Страницата за вход в Google се отваря в браузъра. Паролата ви за Google "
 "остава там: ключодържателят пази само разрешението за достъп до календарите "
 "ви, което можете да оттеглите от профила си в Google."
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"Страницата за вход в Microsoft се отваря в браузъра. Паролата ви за "
+"Microsoft остава там: ключодържателят пази само разрешението за четене на "
+"календарите ви, което можете да оттеглите от профила си в Microsoft. "
+"Календарите в Outlook.com и Microsoft 365 тук са само за четене."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -300,6 +323,10 @@ msgid "_Sign In with Google"
 msgstr "_Вход с Google"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "_Вход с Microsoft"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "_Търсене на календари"
 
@@ -310,6 +337,10 @@ msgstr "Повторно отваряне на страницата за вхо�
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -639,6 +670,17 @@ msgstr[0] "Без промяна (%u напомняне)"
 msgstr[1] "Без промяна (%u напомняния)"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Този календар е абонамент: събитията му са само за четене."
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr ""
+"Този календар на Microsoft тук е само за четене: променяйте събитията му в "
+"Outlook."
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "Събитие"
 
@@ -714,10 +756,6 @@ msgstr "Бе_лежки"
 #, c-format
 msgid "As it is (%s)"
 msgstr "Без промяна (%s)"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr "Този календар е абонамент: събитията му са само за четене."
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -804,70 +842,86 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "ПЛАН"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "Отговорът на Microsoft Graph не съдържа списък"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr "Microsoft Graph изпрати събитие без четимо време в UTC"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "Microsoft Graph изпрати събитие без идентификатор"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "Тази страница не принадлежи към текущия вход."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr "Твърде много връщания от друг вход; опитайте отново"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "Входът беше отменен в браузъра"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "Google отказа входа: %s"
+msgid "%s refused the sign-in: %s"
+msgstr "%s отказа входа: %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "няма код"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr ""
 "Влязохте. Можете да затворите тази страница и да се върнете към календара."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "Входът не завърши за %d минути"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "Отговорът на Google не посочва профила"
+msgid "The sign-in’s reply does not name the account"
+msgstr "Отговорът при входа не посочва профила"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr "Google вече не приема този вход (%s); влезте отново"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
+msgstr "%s вече не приема този вход (%s); влезте отново"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "Google отговори %u %s"
+msgid "%s answered %u %s"
+msgstr "%s отговори %u %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "Отговорът на Google не съдържа токен за достъп"
+msgid "The sign-in’s reply holds no access token"
+msgstr "Отговорът при входа не съдържа токен за достъп"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr "Входът не разреши достъп до календарите; влезте отново и го разрешете"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "Отговорът на Google не съдържа токен за опресняване"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "Отговорът при входа не съдържа токен за опресняване"
 
 #: src/cc-popup.c
 #, c-format
@@ -1037,16 +1091,27 @@ msgid_plural "%u events on the server could not be read"
 msgstr[0] "%u събитие на сървъра не може да бъде прочетено"
 msgstr[1] "%u събития на сървъра не могат да бъдат прочетени"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
-msgstr ""
-"Тази компилация не може да влиза в Google: няма идентификатор на клиент"
+msgid "This build cannot sign in to %s: it has no client ID"
+msgstr "Тази компилация не може да влиза в %s: няма идентификатор на клиент"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "Вход в %s за %s"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "Вход в Google за %s"
+msgid "%s: the listing is over %d pages"
+msgstr "%s: списъкът надвишава %d страници"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "Профилът няма календари"
 
 #: src/cc-sync.c
 #, c-format
@@ -1055,9 +1120,8 @@ msgstr "%s: %s; започване отначало\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "Входът в Google за %s не е в ключодържателя; влезте отново"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "Входът за %s не е в ключодържателя; влезте отново"
 
 #: src/cc-sync.c
 #, c-format
@@ -1099,6 +1163,11 @@ msgstr "ИМЕ"
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr "Влизане в профил в Google през браузъра и извеждане на календарите му"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr ""
+"Влизане в профил в Microsoft през браузъра и извеждане на календарите му"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

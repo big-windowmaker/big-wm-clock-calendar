@@ -406,13 +406,17 @@ fill_calendars(Editor *ed, const char *current)
     gboolean any = FALSE;
     for (guint i = 0; i < ed->app->calendars->len; i++) {
         CcCalendar *c = ed->app->calendars->pdata[i];
-        if (c->kind == CC_KIND_SUBSCRIPTION && g_strcmp0(c->id, current) != 0)
+        if (cc_calendar_read_only(c) && g_strcmp0(c->id, current) != 0)
             continue;
         gtk_combo_box_text_append(box, c->id, c->name);
         any = TRUE;
     }
-    if (!any)
-        gtk_combo_box_text_append(box, "personal", _("Personal"));
+    if (!any) {
+        /* a read-only calendar may hold "personal": sync would drop the event */
+        char *id = cc_calendars_new_id(ed->app->calendars, "personal");
+        gtk_combo_box_text_append(box, id, _("Personal"));
+        g_free(id);
+    }
     if (!current || !gtk_combo_box_set_active_id(GTK_COMBO_BOX(box), current))
         gtk_combo_box_set_active(GTK_COMBO_BOX(box), 0);
 }
@@ -473,11 +477,14 @@ cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *st
 {
     Editor *ed = g_new0(Editor, 1);
     ed->app = app;
+    const char *why_read_only = _("This calendar is a subscription: its events can only be read.");
     if (event) {
         ed->old = cc_event_copy(event);
         ed->old_rule = cc_store_rule(app->store, event);
         const CcCalendar *c = cc_app_calendar(app, event->calendar);
-        ed->read_only = c && c->kind == CC_KIND_SUBSCRIPTION;
+        ed->read_only = c && cc_calendar_read_only(c);
+        if (c && c->kind == CC_KIND_MICROSOFT)
+            why_read_only = _("This Microsoft calendar is read-only here: change its events in Outlook.");
     }
     ed->dialog = gtk_dialog_new();
     gtk_window_set_title(GTK_WINDOW(ed->dialog), event ? (ed->read_only ? _("Event") : _("Edit Event"))
@@ -639,7 +646,7 @@ cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *st
     GtkWidget *content = gtk_dialog_get_content_area(GTK_DIALOG(ed->dialog));
     if (ed->read_only) {
         GtkWidget *bar = gtk_info_bar_new();
-        GtkWidget *note = gtk_label_new(_("This calendar is a subscription: its events can only be read."));
+        GtkWidget *note = gtk_label_new(why_read_only);
         gtk_label_set_line_wrap(GTK_LABEL(note), TRUE);
         gtk_container_add(GTK_CONTAINER(gtk_info_bar_get_content_area(GTK_INFO_BAR(bar))), note);
         gtk_container_add(GTK_CONTAINER(content), bar);

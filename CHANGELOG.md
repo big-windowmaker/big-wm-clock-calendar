@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0
+
+- **Adicionar conta › Microsoft…**: os calendários do Outlook.com e do
+  Microsoft 365 (contas pessoais, de trabalho e de escola) chegam pelo
+  Microsoft Graph, somente leitura, de um ano para trás até dois anos à
+  frente. O login abre no navegador (OAuth 2.0 com PKCE) e o chaveiro guarda
+  só o token de renovação. Depende do ID de um app do Microsoft Entra
+  informado na compilação (docs/microsoft-oauth.md).
+- No estilo monocromático, os dígitos do relógio têm o traço mais grosso,
+  para ler melhor o escuro sobre o LCD claro.
+- No wlmaker, tirar o ladrilho do Dock encerra o programa, e ele abre de
+  novo pelo menu de aplicativos: o ladrilho publica o seu PID
+  (`_NET_WM_PID`).
+- O menu do botão direito só oferece **Opções do Window Maker…** no Window
+  Maker, onde abre o menu do ícone; no wlmaker, esse menu fica na borda do
+  ladrilho.
+
 ## 0.2.0
 
 - Novo visual em pixel art: o LCD e a folha de calendário do wmclock,

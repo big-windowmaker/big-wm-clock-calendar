@@ -7,6 +7,7 @@ typedef enum {
     CC_KIND_LOCAL,        /* only here: the .ics file is the only copy */
     CC_KIND_SUBSCRIPTION, /* an .ics on the web (WebCal), read-only, downloaded again */
     CC_KIND_CALDAV,       /* a CalDAV collection, kept in sync both ways */
+    CC_KIND_MICROSOFT,    /* a Microsoft Graph calendar, read-only, downloaded again */
 } CcKind;
 
 /* A calendar's metadata, from ~/.config/big-wm/calendars.conf; its events
@@ -17,8 +18,9 @@ typedef struct {
     char *color; /* "#rrggbb" */
     gboolean visible;
     CcKind kind;
-    char *url;  /* subscription or CalDAV collection */
-    char *user; /* CalDAV; the password is in the keyring (libsecret) */
+    char *url;  /* subscription, CalDAV collection or Graph calendar */
+    char *user; /* CalDAV, Microsoft; the password or sign-in is in the keyring (libsecret) */
+    char *account_name; /* Microsoft: the account as the person knows it; user is its fixed id */
     int refresh_minutes;
 } CcCalendar;
 
@@ -40,6 +42,8 @@ char *cc_calendars_sync_state(const char *id);
  * sync that found some, named after its time. */
 char *cc_calendars_conflicts_dir(const char *id);
 void cc_calendar_free(CcCalendar *calendar);
+/* Its events are changed only where they come from. */
+gboolean cc_calendar_read_only(const CcCalendar *calendar);
 /* "#rrggbb": the only color form written to the file and into markup. */
 gboolean cc_color_valid(const char *color);
 

@@ -5,8 +5,9 @@
  * keyring: such addresses often carry a private token) and CalDAV accounts
  * (Nextcloud, iCloud or any other server), whose calendars
  * big-wm-calendar-sync --discover finds (the password goes to the keyring),
- * or, for Google, big-wm-calendar-sync --google after the sign-in in the
- * browser (it keeps the refresh token in the keyring itself).
+ * or, for Google and Microsoft, big-wm-calendar-sync --google or
+ * --microsoft after the sign-in in the browser (it keeps the refresh token
+ * in the keyring itself).
  * A deleted calendar's file goes to the trash.
  */
 #include <glib/gi18n.h>
@@ -15,7 +16,7 @@
 #include <unistd.h>
 
 #include "cc-app.h"
-#include "cc-google.h"
+#include "cc-oauth.h"
 #include "cc-secret.h"
 
 struct _CcAccounts {
@@ -86,6 +87,8 @@ kind_text(const CcCalendar *c)
     if (google_calendar(c))
         return g_strdup_printf(_("Google · %s"), c->user ? c->user : "");
     switch (c->kind) {
+    case CC_KIND_MICROSOFT:
+        return g_strdup_printf(_("Microsoft, read-only · %s"), c->account_name ? c->account_name : "");
     case CC_KIND_SUBSCRIPTION:
         return g_strdup_printf(_("Subscription, read-only · %s"), c->url ? c->url : "");
     case CC_KIND_CALDAV: {
@@ -161,6 +164,13 @@ ask(GtkWidget *parent, const char *question, const char *detail, const char *act
     return yes;
 }
 
+/* Whether the calendar's account is the keyring item of its server and user. */
+static gboolean
+in_keyring(CcKind kind)
+{
+    return kind == CC_KIND_CALDAV || kind == CC_KIND_MICROSOFT;
+}
+
 /* The keyring items no calendar of the list needs any more. */
 static void
 forget_secrets(CcAccounts *a, CcKind kind, const char *id, const char *url, const char *user)
@@ -171,13 +181,13 @@ forget_secrets(CcAccounts *a, CcKind kind, const char *id, const char *url, cons
         return;
     }
     /* a list that could not be read does not say which passwords are in use */
-    if (kind != CC_KIND_CALDAV || !url || !user || a->app->calendars_unread)
+    if (!in_keyring(kind) || !url || !user || a->app->calendars_unread)
         return;
     char *server = cc_secret_server(url);
     gboolean used = FALSE;
     for (guint i = 0; i < a->app->calendars->len; i++) {
         CcCalendar *c = a->app->calendars->pdata[i];
-        char *s = c->kind == CC_KIND_CALDAV && c->url ? cc_secret_server(c->url) : NULL;
+        char *s = in_keyring(c->kind) && c->url ? cc_secret_server(c->url) : NULL;
         used = used || (g_strcmp0(s, server) == 0 && g_strcmp0(c->user, user) == 0);
         g_free(s);
     }
@@ -579,6 +589,7 @@ on_subscribe(GtkButton *b, CcAccounts *a)
 
 typedef enum {
     PROVIDER_GOOGLE,
+    PROVIDER_MICROSOFT,
     PROVIDER_NEXTCLOUD,
     PROVIDER_ICLOUD,
     PROVIDER_CALDAV,
@@ -590,19 +601,26 @@ typedef enum {
 typedef struct {
     CcAccounts *accounts;
     Provider provider;
-    /* NULL address: the server is ICLOUD_SERVER; Google: no address, user or password */
+    /* NULL address: the server is ICLOUD_SERVER; Google and Microsoft: no
+     * address, user or password */
     GtkWidget *dialog, *address, *user, *password, *find, *status, *found;
     GSubprocess *discovery;
     GCancellable *cancel;
-    /* Google: the sign-in's output after the consent page's address, the
-     * link that opens that page again, and the account signed in to (its
-     * keyring item's server and user) */
+    /* Google and Microsoft: the sign-in's output after the consent page's
+     * address, the link that opens that page again, and the account signed
+     * in to (its keyring item's server and user, and its name) */
     GDataInputStream *out;
     GString *output;
     GtkWidget *again;
-    char *signed_in, *email;
+    char *signed_in, *signed_in_user, *signed_in_name;
     gboolean closing;
 } Account;
+
+static gboolean
+signs_in(const Account *ac)
+{
+    return ac->provider == PROVIDER_GOOGLE || ac->provider == PROVIDER_MICROSOFT;
+}
 
 static const char *
 account_server(const Account *ac)
@@ -619,7 +637,7 @@ account_check(Account *ac)
         any = any || gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(gtk_bin_get_child(GTK_BIN(r->data))));
     g_list_free(rows);
     gtk_dialog_set_response_sensitive(GTK_DIALOG(ac->dialog), GTK_RESPONSE_ACCEPT, any);
-    gboolean filled = ac->provider == PROVIDER_GOOGLE ||
+    gboolean filled = signs_in(ac) ||
                       (web_address(account_server(ac)) && *gtk_entry_get_text(GTK_ENTRY(ac->user)));
     gtk_widget_set_sensitive(ac->find, !ac->discovery && filled);
 }
@@ -733,16 +751,18 @@ on_discovered(GObject *source, GAsyncResult *res, gpointer data)
     account_check(ac);
 }
 
-/* ---- Google ---- */
+/* ---- Google and Microsoft ---- */
 
 /* The account a sign-in in this dialog stored but no calendar uses. */
 static void
 forget_signed_in(Account *ac)
 {
-    if (ac->email)
-        forget_secrets(ac->accounts, CC_KIND_CALDAV, NULL, ac->signed_in, ac->email);
+    if (ac->signed_in_user)
+        forget_secrets(ac->accounts, ac->provider == PROVIDER_MICROSOFT ? CC_KIND_MICROSOFT : CC_KIND_CALDAV, NULL,
+                       ac->signed_in, ac->signed_in_user);
     g_clear_pointer(&ac->signed_in, g_free);
-    g_clear_pointer(&ac->email, g_free);
+    g_clear_pointer(&ac->signed_in_user, g_free);
+    g_clear_pointer(&ac->signed_in_name, g_free);
 }
 
 /* The sign-in's errors: it has exited, so the pipe holds all of them. */
@@ -768,7 +788,7 @@ on_signed_in(GObject *source, GAsyncResult *res, gpointer data)
     }
     gtk_widget_hide(ac->again);
     char **lines = g_strsplit(ac->output->str, "\n", -1);
-    if (exited && g_subprocess_get_successful(G_SUBPROCESS(source)) && ac->email) {
+    if (exited && g_subprocess_get_successful(G_SUBPROCESS(source)) && ac->signed_in_user) {
         show_found(ac, lines + 1);
     } else {
         char *why = err ? g_strdup(err->message) : sign_in_errors(G_SUBPROCESS(source));
@@ -788,12 +808,13 @@ on_signed_in(GObject *source, GAsyncResult *res, gpointer data)
 static void
 signed_in_as(Account *ac, const char *line)
 {
-    char **account = g_strsplit(line, "\t", 2);
-    if (g_strv_length(account) == 2 &&
-        (g_strcmp0(ac->signed_in, account[0]) != 0 || g_strcmp0(ac->email, account[1]) != 0)) {
+    char **account = g_strsplit(line, "\t", 3);
+    if (g_strv_length(account) == 3 &&
+        (g_strcmp0(ac->signed_in, account[0]) != 0 || g_strcmp0(ac->signed_in_user, account[1]) != 0)) {
         forget_signed_in(ac);
         ac->signed_in = g_strdup(account[0]);
-        ac->email = g_strdup(account[1]);
+        ac->signed_in_user = g_strdup(account[1]);
+        ac->signed_in_name = g_strdup(account[2]);
     }
     g_strfreev(account);
 }
@@ -802,8 +823,9 @@ signed_in_as(Account *ac, const char *line)
 static void
 open_consent(Account *ac, const char *url)
 {
-    /* the address comes from another process: only Google's page opens */
-    if (!g_str_has_prefix(url, CC_GOOGLE_ACCOUNTS "?")) {
+    /* the address comes from another process: only the provider's page opens */
+    const char *page = ac->provider == PROVIDER_GOOGLE ? CC_GOOGLE_ACCOUNTS "?" : CC_MICROSOFT_AUTHORIZE "?";
+    if (!g_str_has_prefix(url, page)) {
         g_subprocess_force_exit(ac->discovery);
         return;
     }
@@ -813,7 +835,11 @@ open_consent(Account *ac, const char *url)
     gtk_widget_show(ac->again);
     GError *err = NULL;
     if (gtk_show_uri_on_window(GTK_WINDOW(ac->dialog), url, GDK_CURRENT_TIME, &err)) {
-        gtk_label_set_text(GTK_LABEL(ac->status), _("Sign in to Google in the browser, then come back here."));
+        CcOAuthProvider provider = ac->provider == PROVIDER_GOOGLE ? CC_OAUTH_GOOGLE : CC_OAUTH_MICROSOFT;
+        /* TRANSLATORS: %s is Google or Microsoft */
+        char *text = g_strdup_printf(_("Sign in to %s in the browser, then come back here."), cc_oauth_name(provider));
+        gtk_label_set_text(GTK_LABEL(ac->status), text);
+        g_free(text);
     } else {
         char *text = g_strdup_printf(_("Could not open the browser (%s). Open the sign-in page with the link."),
                                      err->message);
@@ -853,14 +879,15 @@ sign_in(Account *ac)
 {
     GError *err = NULL;
     ac->discovery = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_PIPE, &err,
-                                     "big-wm-calendar-sync", "--google", NULL);
+                                     "big-wm-calendar-sync",
+                                     ac->provider == PROVIDER_GOOGLE ? "--google" : "--microsoft", NULL);
     if (!ac->discovery) {
         gtk_label_set_text(GTK_LABEL(ac->status), err->message);
         g_error_free(err);
         return;
     }
     drop_found(ac);
-    gtk_label_set_text(GTK_LABEL(ac->status), _("Opening Google’s sign-in page…"));
+    gtk_label_set_text(GTK_LABEL(ac->status), _("Opening the sign-in page…"));
     gtk_link_button_set_uri(GTK_LINK_BUTTON(ac->again), "");
     g_string_truncate(ac->output, 0);
     ac->out = g_data_input_stream_new(g_subprocess_get_stdout_pipe(ac->discovery));
@@ -872,7 +899,7 @@ static void
 on_find(GtkButton *b, Account *ac)
 {
     GError *err = NULL;
-    if (ac->provider == PROVIDER_GOOGLE) {
+    if (signs_in(ac)) {
         /* the sign-in stores its token: refused as add_found refuses */
         if (ac->accounts->app->calendars_unread && !cc_app_save_calendars(ac->accounts->app, &err)) {
             gtk_label_set_text(GTK_LABEL(ac->status), err->message);
@@ -912,8 +939,8 @@ add_found(Account *ac)
         g_error_free(err);
         return;
     }
-    gboolean google = ac->provider == PROVIDER_GOOGLE;
-    const char *user = google ? ac->email : gtk_entry_get_text(GTK_ENTRY(ac->user));
+    gboolean oauth = signs_in(ac);
+    const char *user = oauth ? ac->signed_in_user : gtk_entry_get_text(GTK_ENTRY(ac->user));
     GHashTable *stored = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
     GPtrArray *new_ids = g_ptr_array_new_with_free_func(g_free);
     GList *rows = gtk_container_get_children(GTK_CONTAINER(ac->found));
@@ -923,7 +950,7 @@ add_found(Account *ac)
         if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(check)) || added(a, url))
             continue;
         char *server = cc_secret_server(url);
-        if (!google && server && !g_hash_table_contains(stored, server)) {
+        if (!oauth && server && !g_hash_table_contains(stored, server)) {
             char *label = g_strdup_printf(_("CalDAV password of %s at %s"), user, server);
             const char *password = gtk_entry_get_text(GTK_ENTRY(ac->password));
             if (secret_password_store_sync(cc_secret_schema(), SECRET_COLLECTION_DEFAULT, label, password, NULL, &err,
@@ -938,9 +965,11 @@ add_found(Account *ac)
                 g_free(c->color);
                 c->color = g_ascii_strdown(color, -1);
             }
-            c->kind = CC_KIND_CALDAV;
+            c->kind = ac->provider == PROVIDER_MICROSOFT ? CC_KIND_MICROSOFT : CC_KIND_CALDAV;
             c->url = g_strdup(url);
             c->user = g_strdup(user);
+            if (c->kind == CC_KIND_MICROSOFT)
+                c->account_name = g_strdup(ac->signed_in_name);
             g_ptr_array_add(new_ids, g_strdup(c->id));
         }
         g_free(server);
@@ -965,6 +994,7 @@ add_account(CcAccounts *a, Provider provider)
 {
     static const char *const titles[] = {
         [PROVIDER_GOOGLE] = N_("Connect Google"),
+        [PROVIDER_MICROSOFT] = N_("Connect Microsoft"),
         [PROVIDER_NEXTCLOUD] = N_("Connect Nextcloud"),
         [PROVIDER_ICLOUD] = N_("Connect iCloud"),
         [PROVIDER_CALDAV] = N_("Add a CalDAV Account"),
@@ -977,6 +1007,11 @@ add_account(CcAccounts *a, Provider provider)
         note(grid, row++,
              _("Google’s sign-in page opens in the browser. Your Google password stays there: the keyring keeps "
                "only the permission to reach your calendars, which you can take back in your Google Account."));
+    } else if (provider == PROVIDER_MICROSOFT) {
+        note(grid, row++,
+             _("Microsoft’s sign-in page opens in the browser. Your Microsoft password stays there: the keyring "
+               "keeps only the permission to read your calendars, which you can take back in your Microsoft "
+               "account. Outlook.com and Microsoft 365 calendars are read-only here."));
     } else if (provider == PROVIDER_ICLOUD) {
         ac.user = field(grid, row++, _("Apple Acco_unt"), gtk_entry_new());
         gtk_entry_set_placeholder_text(GTK_ENTRY(ac.user), "name@icloud.com");
@@ -1007,11 +1042,17 @@ add_account(CcAccounts *a, Provider provider)
         g_signal_connect(ac.user, "changed", G_CALLBACK(on_account_edited), &ac);
         g_signal_connect(ac.password, "changed", G_CALLBACK(on_account_edited), &ac);
     }
-    ac.find = gtk_button_new_with_mnemonic(provider == PROVIDER_GOOGLE ? _("_Sign In with Google")
-                                                                       : _("_Find Calendars"));
+    static const char *const finds[] = {
+        [PROVIDER_GOOGLE] = N_("_Sign In with Google"),
+        [PROVIDER_MICROSOFT] = N_("_Sign In with Microsoft"),
+        [PROVIDER_NEXTCLOUD] = N_("_Find Calendars"),
+        [PROVIDER_ICLOUD] = N_("_Find Calendars"),
+        [PROVIDER_CALDAV] = N_("_Find Calendars"),
+    };
+    ac.find = gtk_button_new_with_mnemonic(_(finds[provider]));
     gtk_widget_set_halign(ac.find, GTK_ALIGN_START);
     gtk_grid_attach(GTK_GRID(grid), ac.find, 1, row++, 1, 1);
-    ac.status = gtk_label_new(provider == PROVIDER_GOOGLE ? NULL : _("The password is kept in the keyring."));
+    ac.status = gtk_label_new(signs_in(&ac) ? NULL : _("The password is kept in the keyring."));
     gtk_label_set_xalign(GTK_LABEL(ac.status), 0);
     gtk_label_set_line_wrap(GTK_LABEL(ac.status), TRUE);
     gtk_label_set_selectable(GTK_LABEL(ac.status), TRUE);
@@ -1056,6 +1097,12 @@ static void
 on_add_google(GtkMenuItem *item, CcAccounts *a)
 {
     add_account(a, PROVIDER_GOOGLE);
+}
+
+static void
+on_add_microsoft(GtkMenuItem *item, CcAccounts *a)
+{
+    add_account(a, PROVIDER_MICROSOFT);
 }
 
 static void
@@ -1115,6 +1162,8 @@ add_account_menu(GtkWidget *box, CcAccounts *a)
     GtkWidget *menu = gtk_menu_new();
     if (*CC_GOOGLE_CLIENT_ID)
         menu_item(menu, _("_Google…"), G_CALLBACK(on_add_google), a);
+    if (*CC_MICROSOFT_CLIENT_ID)
+        menu_item(menu, _("_Microsoft…"), G_CALLBACK(on_add_microsoft), a);
     menu_item(menu, _("_Nextcloud…"), G_CALLBACK(on_add_nextcloud), a);
     menu_item(menu, _("_iCloud…"), G_CALLBACK(on_add_icloud), a);
     menu_item(menu, _("Other _CalDAV Server…"), G_CALLBACK(on_add_caldav), a);

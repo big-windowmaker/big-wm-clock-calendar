@@ -7,11 +7,12 @@ the collection's ETags), REPORT calendar-multiget, GET, and PUT and DELETE
 with If-Match and If-None-Match. Changes "on the server" are made through it
 the way another client would. The keyring tests run gnome-keyring in a
 private D-Bus session; the others run with no session bus at all. The Google
-tests run a build of the sync that takes Google's addresses from the
-environment: this server stands in for the consent page's return, the token
-endpoint and the CalDAV server.
+and Microsoft tests run a build of the sync that takes their addresses from
+the environment: this server stands in for the consent page's return, the
+token endpoint, the CalDAV server and Microsoft Graph.
 """
 
+import gzip
 import http.server
 import json
 import os
@@ -33,7 +34,7 @@ from html import escape, unescape
 from pathlib import Path
 
 SYNC = sys.argv.pop(1)
-SYNC_GOOGLE = sys.argv.pop(1)
+SYNC_OAUTH = sys.argv.pop(1)
 
 HOME = "/dav/home/"
 CAL = HOME + "cal/"
@@ -90,6 +91,8 @@ class Server(http.server.ThreadingHTTPServer):
         self.on_report = None  # called before a REPORT is answered
         self.on_listing = None  # called before the calendar's listing is answered
         self.on_feed = None  # called before the feed is answered
+        self.graph = None  # path → (status, reply) of Microsoft Graph under /v1.0/
+        self.graph_headers = []  # the headers of every Graph request answered
         self.moved_to = ""  # server OLD is redirected to
         self.home_at = ""  # server the principal places the home on
         self.well_known = True  # False: only Nextcloud's address under /cloud answers
@@ -137,7 +140,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return self.rfile.read(n).decode() if n else ""
 
     def send(self, code, text="", headers=()):
-        data = text.encode()
+        data = text if isinstance(text, bytes) else text.encode()
         self.send_response(code)
         for k, v in headers:
             self.send_header(k, v)
@@ -242,6 +245,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         if not self.allowed():
+            return
+        if self.path.startswith("/v1.0/") and self.server.graph:
+            self.server.graph_headers.append(self.headers)
+            status, reply = self.server.graph(self.path)
+            if 300 <= status < 400:  # reply: where to
+                self.send(status, headers=[("Location", reply)])
+                return
+            data, headers = (
+                json.dumps(reply).encode(),
+                [("Content-Type", "application/json")],
+            )
+            if "gzip" in self.headers.get("Accept-Encoding", ""):
+                data = gzip.compress(data)
+                headers.append(("Content-Encoding", "gzip"))
+            self.send(status, data, headers)
             return
         feed = self.server.feed
         if self.path == "/feed.ics" and self.server.on_feed:
@@ -1049,7 +1067,7 @@ def b64url(data):
 
 
 def id_token(**claims):
-    """An ID token as Google's token endpoint returns it; nothing here checks its signature."""
+    """An ID token as a token endpoint returns it; nothing here checks its signature."""
     parts = ({"alg": "RS256"}, claims)
     return ".".join(b64url(json.dumps(p).encode()) for p in parts) + ".c2ln"
 
@@ -1118,7 +1136,7 @@ class GoogleTest(KeyringBase):
         """Runs --google and plays the browser coming back with each query (STATE: the
         sign-in's own state); the exit status, output, errors and each return's status."""
         p = subprocess.Popen(
-            [SYNC_GOOGLE, "--google"],
+            [SYNC_OAUTH, "--google"],
             env=self.env,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -1165,7 +1183,10 @@ class GoogleTest(KeyringBase):
         self.assertRegex(self.consent["redirect_uri"], r"^http://127\.0\.0\.1:\d+$")
         self.assertEqual(
             out,
-            [f"{self.server.base}\t{EMAIL}", f"{self.server.base}{CAL}\tWork\t#FF0000"],
+            [
+                f"{self.server.base}\t{EMAIL}\t{EMAIL}",
+                f"{self.server.base}{CAL}\tWork\t#FF0000",
+            ],
         )
         self.assertIn(("PROPFIND", "/caldav/v2/ana%40gmail.com/user"), self.server.log)
         self.assertEqual(
@@ -1176,7 +1197,7 @@ class GoogleTest(KeyringBase):
         self.server.bearer = "AT2"
         self.server.put(CAL + "a.ics", calendar(event("a", "A")))
         self.caldav(user=EMAIL)
-        self.sync(program=SYNC_GOOGLE)
+        self.sync(program=SYNC_OAUTH)
         self.assertEqual(self.read_local(), {"a": "A"})
         self.assertEqual(
             self.server.tokens[-1],
@@ -1195,7 +1216,7 @@ class GoogleTest(KeyringBase):
         self.server.hold = threading.Event()
         self.addCleanup(self.server.hold.set)
         p = subprocess.Popen(
-            [SYNC_GOOGLE, "--google"],
+            [SYNC_OAUTH, "--google"],
             env=self.env,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -1210,7 +1231,7 @@ class GoogleTest(KeyringBase):
             pass
         ready, _, _ = select.select([p.stdout], [], [], 30)
         self.assertTrue(ready, "the account line waits for the search")
-        self.assertEqual(p.stdout.readline(), f"{self.server.base}\t{EMAIL}\n")
+        self.assertEqual(p.stdout.readline(), f"{self.server.base}\t{EMAIL}\t{EMAIL}\n")
         self.server.hold.set()
         p.communicate(timeout=60)
 
@@ -1258,7 +1279,7 @@ class GoogleTest(KeyringBase):
     def test_refresh_refused(self):
         self.store("RT-old", kind="caldav", server=self.server.base, user=EMAIL)
         self.caldav(user=EMAIL)
-        p = self.sync(program=SYNC_GOOGLE, ok=False)
+        p = self.sync(program=SYNC_OAUTH, ok=False)
         self.assertEqual(p.returncode, 1)
         self.assertIn("sign in again", p.stderr)
         self.assertEqual(self.server.log, [])
@@ -1272,7 +1293,7 @@ class GoogleTest(KeyringBase):
         self.configure(
             f"[Calendar work]\nName=Work\nKind=caldav\nUrl={self.server.base}{OLD}\nUser={EMAIL}\n"
         )
-        p = self.sync(program=SYNC_GOOGLE, ok=False)
+        p = self.sync(program=SYNC_OAUTH, ok=False)
         self.assertEqual(p.returncode, 1)
         self.assertTrue(other.authorizations, "the redirection was not followed")
         self.assertEqual(set(other.authorizations), {None})
@@ -1282,10 +1303,437 @@ class GoogleTest(KeyringBase):
         self.server.bearer = "another token"
         self.store("RT1", kind="caldav", server=self.server.base, user=EMAIL)
         self.caldav(user=EMAIL)
-        p = self.sync(program=SYNC_GOOGLE, ok=False)
+        p = self.sync(program=SYNC_OAUTH, ok=False)
         self.assertEqual(p.returncode, 1)
         self.assertIn("401", p.stderr)
         self.assertEqual(set(self.server.authorizations), {"Bearer AT2"})
+
+
+MS_CLIENT = "ms-test-client"
+MS_USER = "ana@outlook.com"
+# the ID token's object id: the keyring user
+MS_OID = "00000000-0000-0000-66f3-3332eca7ea81"
+WORK_OID = "5b1c3a52-7e0e-4bd4-9f43-1c2f0b6c8a10"
+# the subject differs per client ID, so it never keys the account
+MS_SUBJECT = "AAAAAAAAAAAAAAAAAAAAAIkzqFVrSaSaFHy782bbtaQ"
+MS_ISSUER = (
+    "https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0"
+)
+MS_CALENDAR_ID = "AAMk+id/1="  # Graph ids are base64: escaped in the address
+MS_CALENDAR = "/v1.0/me/calendars/AAMk%2Bid%2F1%3D"
+
+
+def graph_event(id, start, end, all_day=False, **fields):
+    """An occurrence of a calendar view as Graph lists it, in UTC."""
+    return {
+        "id": id,
+        "start": {"dateTime": start + ".0000000", "timeZone": "UTC"},
+        "end": {"dateTime": end + ".0000000", "timeZone": "UTC"},
+        "isAllDay": all_day,
+        "isCancelled": False,
+        **fields,
+    }
+
+
+def vevents(text):
+    """UID → the lines of its VEVENT, unfolded (RFC 5545 3.1)."""
+    text = re.sub(r"\r\n[ \t]", "", text)
+    out = {}
+    for block in re.findall(r"BEGIN:VEVENT\r\n(.*?)END:VEVENT", text, re.DOTALL):
+        lines = block.split("\r\n")
+        uid = next(line[4:] for line in lines if line.startswith("UID:"))
+        out[uid] = [line for line in lines if line and not line.startswith("UID:")]
+    return out
+
+
+class MicrosoftTest(KeyringBase):
+    """Signing in to Microsoft and reading its calendars from Microsoft Graph."""
+
+    def setUp(self):
+        super().setUp()
+        base = self.server.base
+        self.env.update(
+            CC_MICROSOFT_CLIENT_ID=MS_CLIENT,
+            CC_MICROSOFT_AUTHORIZE=base + "/ms/authorize",
+            CC_MICROSOFT_TOKEN=base + "/token",
+            CC_MICROSOFT_GRAPH=base,
+            TZ="Pacific/Auckland",
+        )
+        self.server.token = self.token
+        self.server.graph = self.graph
+        self.consent = {}
+        self.claims = {
+            "iss": MS_ISSUER,
+            "aud": MS_CLIENT,
+            "preferred_username": MS_USER,
+            "oid": MS_OID,
+            "sub": MS_SUBJECT,
+        }
+        # as Microsoft documents it: URL-encoded
+        self.scope = "https%3A%2F%2Fgraph.microsoft.com%2FCalendars.Read%20https%3A%2F%2Fgraph.microsoft.com%2FUser.Read"
+        self.issued = "RT1"  # the refresh token a sign-in gets
+        self.refresh = "RT1"  # the refresh token the endpoint accepts
+        self.rotated = "RT2"  # the one a refresh replaces it with
+        self.pages = [[]]  # the calendar view's pages of events
+        self.view_status = 200
+
+    def token(self, form):
+        granted = {"token_type": "Bearer", "expires_in": 3599, "scope": self.scope}
+        if form.get("grant_type") == "authorization_code":
+            verifier = form.get("code_verifier", "")
+            if (
+                form.get("code") == "the-code"
+                and form.get("client_id") == MS_CLIENT
+                and "client_secret" not in form
+                and form.get("redirect_uri") == self.consent.get("redirect_uri")
+                and b64url(sha256(verifier.encode()).digest())
+                == self.consent.get("code_challenge")
+            ):
+                return 200, dict(
+                    granted,
+                    access_token="AT1",
+                    refresh_token=self.issued,
+                    id_token=id_token(**self.claims),
+                )
+        elif (
+            form.get("grant_type") == "refresh_token"
+            and form.get("refresh_token") == self.refresh
+        ):
+            return 200, dict(granted, access_token="AT2", refresh_token=self.rotated)
+        return 400, {
+            "error": "invalid_grant",
+            "error_description": "AADSTS700082: The refresh token has expired.",
+        }
+
+    def graph(self, path):
+        url = urllib.parse.urlsplit(path)
+        query = dict(urllib.parse.parse_qsl(url.query))
+        if url.path == "/v1.0/me/calendars":
+            return 200, {
+                "value": [
+                    {"id": MS_CALENDAR_ID, "name": "Calendar", "hexColor": "#FF8C00"},
+                    {"id": "cal2", "name": "Tab\tName", "hexColor": ""},
+                    {"name": "no id"},
+                    {"id": "boss", "name": "Shared", "isSharedWithMe": True},
+                ]
+            }
+        if url.path == MS_CALENDAR + "/calendarView":
+            if self.view_status != 200:
+                return self.view_status, {"error": {"code": "TooManyRequests"}}
+            page = int(query.get("$skiptoken", "0"))
+            reply = {"value": self.pages[page]}
+            if page + 1 < len(self.pages):
+                reply["@odata.nextLink"] = (
+                    f"{self.server.base}{MS_CALENDAR}/calendarView?$skiptoken={page + 1}"
+                )
+            return 200, reply
+        return 404, {"error": {"code": "ErrorItemNotFound"}}
+
+    def sign_in(self, *returns, host="127.0.0.1"):
+        """Runs --microsoft and plays the browser coming back with each query (STATE: the
+        sign-in's own state) at host; the exit status, output, errors and each return's status."""
+        p = subprocess.Popen(
+            [SYNC_OAUTH, "--microsoft"],
+            env=self.env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding="utf-8",
+        )
+        self.addCleanup(lambda: p.poll() is None and p.kill())
+        url = p.stdout.readline().strip()
+        self.assertTrue(url.startswith(self.server.base + "/ms/authorize?"), url)
+        self.consent = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+        port = urllib.parse.urlsplit(self.consent["redirect_uri"]).port
+        statuses = []
+        for query in returns:
+            query = {
+                k: self.consent["state"] if v is STATE else v for k, v in query.items()
+            }
+            try:
+                with urllib.request.urlopen(
+                    f"http://{host}:{port}/?" + urllib.parse.urlencode(query),
+                    timeout=30,
+                ) as reply:
+                    statuses.append(reply.status)
+            except urllib.error.HTTPError as refused:
+                statuses.append(refused.code)
+                refused.close()
+        out, err = p.communicate(timeout=60)
+        return p.returncode, out.splitlines(), err, statuses
+
+    def stored(self):
+        return self.lookup(kind="caldav", server=self.server.base, user=MS_OID)
+
+    def microsoft(self):
+        self.configure(
+            f"[Calendar work]\nName=Work\nKind=microsoft\nUrl={self.server.base}{MS_CALENDAR}\n"
+            f"User={MS_OID}\nAccountName={MS_USER}\n"
+        )
+
+    def test_sign_in_lists_calendars(self):
+        self.server.bearer = "AT1"
+        self.scope = "openid+profile+offline_access+https%3A%2F%2Fgraph.microsoft.com%2FCalendars.Read"
+        status, out, err, statuses = self.sign_in(
+            {
+                "state": "forged",
+                "code": "stolen",
+            },  # over IPv6: the redirect names localhost
+            {"state": STATE, "code": "the-code"},
+            host="[::1]",
+        )
+        self.assertEqual((status, statuses), (0, [400, 200]), err)
+        self.assertEqual(self.consent["client_id"], MS_CLIENT)
+        self.assertEqual(self.consent["code_challenge_method"], "S256")
+        self.assertEqual(self.consent["prompt"], "select_account")
+        self.assertRegex(self.consent["redirect_uri"], r"^http://localhost:\d+$")
+        scopes = self.consent["scope"].split()
+        for scope in (
+            "openid",
+            "offline_access",
+            "https://graph.microsoft.com/Calendars.Read",
+        ):
+            self.assertIn(scope, scopes)
+        base = self.server.base
+        self.assertEqual(
+            out,
+            [
+                f"{base}\t{MS_OID}\t{MS_USER}",
+                f"{base}{MS_CALENDAR}\tCalendar\t#FF8C00",
+                f"{base}/v1.0/me/calendars/cal2\tTab Name\t",
+            ],
+        )
+        self.assertEqual(self.stored(), "RT1")
+
+    def test_accounts_sharing_a_name(self):
+        """Guards: persisted data: a personal and a work account with one address keep their own
+        sign-ins."""
+        self.server.bearer = "AT1"
+        first = self.sign_in({"state": STATE, "code": "the-code"})
+        self.claims["oid"], self.issued = WORK_OID, "RT-work"
+        second = self.sign_in({"state": STATE, "code": "the-code"})
+        self.assertEqual((first[0], second[0]), (0, 0), second[2])
+        self.assertEqual(second[1][0], f"{self.server.base}\t{WORK_OID}\t{MS_USER}")
+        self.assertEqual(self.stored(), "RT1")
+        self.assertEqual(
+            self.lookup(kind="caldav", server=self.server.base, user=WORK_OID),
+            "RT-work",
+        )
+
+    def test_sign_in_reply_refused(self):
+        """Guards: security refusal: a reply for another app, from another issuer, without an account
+        name or without the calendars stores nothing."""
+        changes = {
+            "another app": ("aud", "other-client"),
+            "another issuer": ("iss", "https://login.example.com/9188040d/v2.0"),
+            "an issuer with a path": (
+                "iss",
+                "https://login.microsoftonline.com/a/b/v2.0",
+            ),
+            "no account name": ("preferred_username", ""),
+            "no account id": ("oid", ""),
+            "a name breaking the output": ("preferred_username", "ana\tevil"),
+            "calendars not allowed": ("scope", "openid profile offline_access"),
+        }
+        for name, (key, value) in changes.items():
+            with self.subTest(name):
+                self.claims = {
+                    "iss": MS_ISSUER,
+                    "aud": MS_CLIENT,
+                    "preferred_username": MS_USER,
+                    "oid": MS_OID,
+                    "sub": MS_SUBJECT,
+                }
+                self.scope = "Calendars.Read"
+                if key == "scope":
+                    self.scope = value
+                else:
+                    self.claims[key] = value
+                status, out, err, _ = self.sign_in({"state": STATE, "code": "the-code"})
+                self.assertEqual((status, out), (1, []), err)
+                self.assertEqual(self.stored(), "")
+
+    def test_events_read(self):
+        self.store("RT1", kind="caldav", server=self.server.base, user=MS_OID)
+        self.server.bearer = "AT2"
+        self.microsoft()
+        self.pages = [
+            [
+                graph_event(
+                    "e1", "2026-12-15T13:00:00", "2026-12-15T13:30:00",
+                    subject="Standup", body={"contentType": "text", "content": "Notes\r\nline 2\r\n"},
+                    location={"displayName": "Room 1"}, onlineMeeting={"joinUrl": "https://teams.example/l/1"},
+                    isReminderOn=True, reminderMinutesBeforeStart=15, lastModifiedDateTime="2026-12-01T10:00:00Z",
+                ),
+                # midnight UTC, as Graph documents an all-day event
+                graph_event("e2", "2026-12-24T00:00:00", "2026-12-26T00:00:00", True, subject="Holidays"),
+                # midnight in Auckland (UTC+13), this computer's zone
+                graph_event("e3", "2026-12-09T11:00:00", "2026-12-10T11:00:00", True, subject="Here"),
+                # midnight in Tokyo (UTC+9): the nearest midnight
+                graph_event("e4", "2026-12-30T15:00:00", "2026-12-31T15:00:00", True, subject="Tokyo"),
+                # midnight in Tonga (UTC+13) while Auckland is at UTC+12: 13 hours ahead
+                graph_event("e6", "2026-07-09T11:00:00", "2026-07-10T11:00:00", True, subject="Tonga"),
+                graph_event("e5", "2026-12-16T13:00:00", "2026-12-16T14:00:00", subject="Off", isCancelled=True),
+            ],
+            [graph_event("e0", "2026-12-14T09:00:00", "2026-12-14T10:00:00", subject="Second page")],
+        ]  # fmt: skip
+        self.sync(program=SYNC_OAUTH)
+        events = vevents(self.local.read_bytes().decode())
+        # in id order
+        self.assertEqual(list(events), ["e0", "e1", "e2", "e3", "e4", "e6"])
+        self.assertEqual(
+            events["e1"],
+            [
+                "DTSTAMP:20261201T100000Z",
+                "DTSTART:20261215T130000Z",
+                "DTEND:20261215T133000Z",
+                "SUMMARY:Standup",
+                "LOCATION:Room 1",
+                "URL:https://teams.example/l/1",
+                "DESCRIPTION:Notes\\nline 2",
+                "BEGIN:VALARM",
+                "ACTION:DISPLAY",
+                "TRIGGER:-PT900S",
+                "DESCRIPTION:Standup",
+                "END:VALARM",
+            ],
+        )
+        days = {
+            uid: [line for line in lines if line.startswith("DT")]
+            for uid, lines in events.items()
+        }
+        # without lastModifiedDateTime, the start stamps the event
+        self.assertEqual(
+            days["e2"],
+            [
+                "DTSTAMP:20261224T000000Z",
+                "DTSTART;VALUE=DATE:20261224",
+                "DTEND;VALUE=DATE:20261226",
+            ],
+        )
+        self.assertEqual(
+            days["e3"][1:], ["DTSTART;VALUE=DATE:20261210", "DTEND;VALUE=DATE:20261211"]
+        )
+        self.assertEqual(
+            days["e4"][1:], ["DTSTART;VALUE=DATE:20261231", "DTEND;VALUE=DATE:20270101"]
+        )
+        self.assertEqual(
+            days["e6"][1:], ["DTSTART;VALUE=DATE:20260710", "DTEND;VALUE=DATE:20260711"]
+        )
+
+        self.assertEqual(
+            self.server.tokens[-1],
+            {
+                "client_id": MS_CLIENT,
+                "grant_type": "refresh_token",
+                "refresh_token": "RT1",
+            },
+        )
+        self.assertEqual(set(self.server.authorizations), {"Bearer AT2"})
+        for headers in self.server.graph_headers:
+            self.assertEqual(headers["Prefer"], 'outlook.body-content-type="text"')
+            self.assertIn("gzip", headers["Accept-Encoding"])
+        first = urllib.parse.urlsplit(self.server.asked[0])
+        query = dict(urllib.parse.parse_qsl(first.query))
+        now = time.time()
+        start = time.mktime(time.strptime(query["startDateTime"], "%Y-%m-%dT%H:%M:%SZ"))
+        end = time.mktime(time.strptime(query["endDateTime"], "%Y-%m-%dT%H:%M:%SZ"))
+        self.assertAlmostEqual((now - start) / 86400, 365, delta=2)
+        self.assertAlmostEqual((end - now) / 86400, 730, delta=2)
+        self.assertIn("isAllDay", query["$select"].split(","))
+
+        # the rotated refresh token replaces the stored one; the same listing leaves the file
+        self.assertEqual(self.stored(), "RT2")
+        self.refresh, self.rotated = "RT2", "RT2"
+        inode = self.local.stat().st_ino
+        self.sync(program=SYNC_OAUTH)
+        self.assertEqual(self.local.stat().st_ino, inode)
+        self.assertEqual(self.server.tokens[-1]["refresh_token"], "RT2")
+
+    def test_listing_refused(self):
+        """A failed listing leaves the calendar as it was and names why."""
+        big = {"contentType": "text", "content": "x" * (4 << 20)}
+        cases = {
+            "throttled": (429, [[]], "429"),
+            "a time in another zone": (
+                200,
+                [[dict(graph_event("x", "2026-12-15T13:00:00", "2026-12-15T14:00:00"),
+                       start={"dateTime": "2026-12-15T13:00:00", "timeZone": "Pacific Standard Time"})]],
+                "UTC",
+            ),
+            "an event without an id": (200, [[{"subject": "no id"}]], "without an id"),
+            # each page under the limit of one answer, all of them over it
+            "pages over 128 MiB": (
+                200,
+                [[graph_event(f"e{i}", "2026-12-15T13:00:00", "2026-12-15T14:00:00", body=big)] for i in range(33)],
+                "over 128 MiB",
+            ),
+        }  # fmt: skip
+        for name, (status, pages, why) in cases.items():
+            with self.subTest(name):
+                self.local.parent.mkdir(parents=True, exist_ok=True)
+                self.local.write_text(calendar(event("kept", "Kept")), encoding="utf-8")
+                self.store("RT1", kind="caldav", server=self.server.base, user=MS_OID)
+                self.refresh, self.rotated = "RT1", "RT1"
+                self.microsoft()
+                self.view_status, self.pages = status, pages
+                p = self.sync(program=SYNC_OAUTH, ok=False)
+                self.assertEqual(p.returncode, 1)
+                self.assertIn(why, p.stderr)
+                self.assertEqual(self.read_local(), {"kept": "Kept"})
+
+    def test_refresh_refused(self):
+        self.store("RT-old", kind="caldav", server=self.server.base, user=MS_OID)
+        self.microsoft()
+        p = self.sync(program=SYNC_OAUTH, ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("sign in again", p.stderr)
+        self.assertEqual(self.server.graph_headers, [])
+
+    def test_next_page_stays_home(self):
+        """Guards: security refusal: a next page on another server is never asked for, and the
+        calendar keeps its events."""
+        other = self.other_server()
+        other.graph = lambda path: (200, {"value": []})
+        self.store("RT1", kind="caldav", server=self.server.base, user=MS_OID)
+        self.microsoft()
+        self.pages = [[]]
+        base_graph = self.graph
+
+        def leaking(path):
+            status, reply = base_graph(path)
+            if "calendarView" in path:
+                reply["@odata.nextLink"] = (
+                    f"{other.base}{MS_CALENDAR}/calendarView?$skiptoken=1"
+                )
+            return status, reply
+
+        self.server.graph = leaking
+        self.local.parent.mkdir(parents=True, exist_ok=True)
+        self.local.write_text(calendar(event("kept", "Kept")), encoding="utf-8")
+        p = self.sync(program=SYNC_OAUTH, ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("another server", p.stderr)
+        self.assertEqual(other.authorizations, [])
+        self.assertEqual(self.read_local(), {"kept": "Kept"})
+
+    def test_listing_stays_home(self):
+        """Guards: security refusal: a listing redirected to another server is not taken for the
+        calendar's, and the calendar keeps its events."""
+        other = self.other_server()
+        other.graph = lambda path: (200, {"value": []})
+        self.store("RT1", kind="caldav", server=self.server.base, user=MS_OID)
+        self.microsoft()
+        base_graph = self.graph
+        self.server.graph = lambda path: (
+            (307, other.base + path) if "calendarView" in path else base_graph(path)
+        )
+        self.local.parent.mkdir(parents=True, exist_ok=True)
+        self.local.write_text(calendar(event("kept", "Kept")), encoding="utf-8")
+        p = self.sync(program=SYNC_OAUTH, ok=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("another server", p.stderr)
+        self.assertFalse(any(other.authorizations))  # followed, without the bearer
+        self.assertEqual(self.read_local(), {"kept": "Kept"})
 
 
 if __name__ == "__main__":

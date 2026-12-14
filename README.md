@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Hora, data e próximo compromisso num ladrilho do Dock, com um calendário completo a um clique.</b><br>
-  Lembretes, calendários locais, assinaturas ICS/WebCal e contas Google, Nextcloud, iCloud e CalDAV.
+  Lembretes, calendários locais, assinaturas ICS/WebCal e contas Google, Microsoft, Nextcloud, iCloud e CalDAV.
   Parte do <a href="https://github.com/big-windowmaker">Big WindowMaker</a>.
 </p>
 
 <p align="center">
   <a href="https://github.com/big-windowmaker/big-wm-clock-calendar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/big-windowmaker/big-wm-clock-calendar/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Versão 0.2.0" src="https://img.shields.io/badge/vers%C3%A3o-0.2.0-4a5a8a">
+  <img alt="Versão 0.3.0" src="https://img.shields.io/badge/vers%C3%A3o-0.3.0-4a5a8a">
   <img alt="Licença GPL-2.0-or-later" src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-4a5a8a">
   <img alt="X11 e Wayland" src="https://img.shields.io/badge/sess%C3%B5es-X11%20%C2%B7%20Wayland-4a5a8a">
 </p>
@@ -43,10 +43,11 @@ hora, a data e o próximo compromisso num ladrilho de 64 px e abre um calendári
 - Pare o ponteiro sobre o ladrilho para ver o mês e o que falta hoje.
 - Receba lembretes pelas notificações da sessão; clicar na notificação abre o calendário naquele dia.
 - Organize o dia nas vistas Dia, Semana, Mês, Ano e Agenda; eventos com repetição e lembrete.
-- Use calendários locais, assine calendários ICS/WebCal e sincronize contas Google, Nextcloud, iCloud e
-  outros servidores CalDAV (RFC 4791) nos dois sentidos.
-- Senhas, tokens do Google e endereços completos das assinaturas ficam no chaveiro (Secret Service); o
-  `calendars.conf` guarda só o servidor (esquema, host e porta).
+- Use calendários locais, assine calendários ICS/WebCal, sincronize contas Google, Nextcloud, iCloud e
+  outros servidores CalDAV (RFC 4791) nos dois sentidos e veja os calendários do Outlook.com e do
+  Microsoft 365 (somente leitura).
+- Senhas, tokens do Google e da Microsoft e endereços completos das assinaturas ficam no chaveiro
+  (Secret Service); o `calendars.conf` guarda só o servidor (esquema, host e porta).
 - Leve: o ladrilho é um processo pequeno (Xlib e cairo) que acorda uma vez por minuto (por segundo só
   com os segundos piscando) e quando um compromisso começa, termina ou tem lembrete; o calendário, a
   agenda e o menu são outro programa, iniciado pelo D-Bus no primeiro uso.
@@ -56,7 +57,7 @@ hora, a data e o próximo compromisso num ladrilho de 64 px e abre um calendári
 
 ## 📸 Capturas
 
-Capturas da versão 0.2.0 no Big WindowMaker (1280×800, sessão X11).
+Capturas da versão 0.3.0 no Big WindowMaker (1280×800, sessão X11).
 
 | | |
 |---|---|
@@ -71,13 +72,13 @@ Capturas da versão 0.2.0 no Big WindowMaker (1280×800, sessão X11).
 ## 💻 X11 e Wayland
 
 O ladrilho é um dock-app do X11: no Wayland ele roda pelo XWayland no Dock do wlmaker, e o calendário
-também abre pelo XWayland. Muda só quem desenha o menu do botão direito.
+também abre pelo XWayland. No wlmaker, a borda do ladrilho tem também o menu do próprio wlmaker.
 
 | | X11 (Window Maker) | Wayland (wlmaker) |
 |---|---|---|
 | Ladrilho no Dock, cinco layouts, lembretes | ✅ | ✅ (pelo XWayland) |
 | Clique esquerdo, roda e botão do meio | ✅ | ✅ |
-| Menu do botão direito | o do próprio programa, com *Opções do Window Maker…* e *Sobre* | o do wlmaker (`/usr/share/wlmaker/Dockapps.d/big-wm-clock-calendar.plist`): abrir, novo evento, layout, estilo, 24 horas, piscar os segundos e discreto |
+| Menu do botão direito | o do próprio programa, com *Opções do Window Maker…* e *Sobre* | o do próprio programa, sem *Opções do Window Maker…*; na borda do ladrilho, o do wlmaker (`/usr/share/wlmaker/Dockapps.d/big-wm-clock-calendar.plist`): abrir, novo evento, layout, estilo, 24 horas, piscar os segundos e discreto |
 | Onde o menu guarda as opções | `~/.config/big-wm/clock-calendar.conf` | `~/.config/wlmaker/big-wm-clock-calendar.plist`, copiado para o mesmo `clock-calendar.conf` |
 | Calendário (`big-wm-calendar`) | ✅ | ✅ (pelo XWayland) |
 
@@ -119,7 +120,7 @@ sudo pacman -S big-wm-clock-calendar
 | `glib2`, `libical` (4 ou mais) | eventos e repetições (iCalendar, RFC 5545) |
 | `libsoup3` | assinaturas e contas CalDAV (traz o `glib-networking`, para o https) |
 | `libsecret` | senhas, tokens e endereços no chaveiro |
-| `json-glib` | o login das contas Google |
+| `json-glib` | o login das contas Google e Microsoft e os eventos do Microsoft Graph |
 | `glibc`, `hicolor-icon-theme` | base e ícone |
 | `gnome-keyring` (opcional) | o chaveiro, ou outro Secret Service |
 | `big-wm-session` (opcional) | a sessão do Big WindowMaker, com o ladrilho no Dock |
@@ -148,7 +149,7 @@ sudo meson install -C build
 | `store`, `agenda`, `calendars`, `rule` | arquivos `.ics`, a agenda do dia, a lista de calendários e as repetições |
 | `settings`, `sun` | as opções do ladrilho e o nascer e o pôr do sol |
 | `dav`, `secret` | as respostas do CalDAV e o chaveiro |
-| `sync` | a sincronização e o login do Google contra um servidor de teste em Python, com um chaveiro num barramento próprio |
+| `sync` | a sincronização e o login do Google e da Microsoft contra um servidor de teste em Python, com um chaveiro num barramento próprio |
 | `desktop` | o `.desktop` (`desktop-file-validate`) |
 
 Para o teste `sync`: `python`, `python-gobject`, `dbus` e `gnome-keyring`; para o `desktop`,
@@ -176,7 +177,7 @@ mesma sessão sai sem abrir outro ladrilho.
 | Clique esquerdo, roda do mouse | troca o layout (o escolhido é lembrado) |
 | Arrastar com o botão esquerdo | move o ladrilho, como nos outros dock-apps |
 | Botão do meio | abre o calendário |
-| Botão direito | o menu: *Abrir calendário*, *Novo evento…*, *Layout*, *Estilo*, *Relógio de 24 horas*, *Piscar os segundos*, *Discreto (ocultar títulos dos eventos)*, *Opções do Window Maker…* e *Sobre* |
+| Botão direito | o menu: *Abrir calendário*, *Novo evento…*, *Layout*, *Estilo*, *Relógio de 24 horas*, *Piscar os segundos*, *Discreto (ocultar títulos dos eventos)*, *Opções do Window Maker…* (só no Window Maker) e *Sobre* |
 | Ponteiro parado (0,6 s) | a agenda: o mês, *Agora*, *Mais tarde hoje* (ou *Nada mais hoje*), *Amanhã* quando há compromissos, *Novo evento* e *Abrir calendário*; depois de um clique nela, Esc, o botão de fechar, um clique fora ou o ponteiro longe dela por 10 segundos a fecham (no Wayland, ela fecha quando o ponteiro sai) |
 
 Os layouts, na ordem do clique: *Calendário*, *Hora e calendário* (o padrão), *Calendário e agenda*,
@@ -244,10 +245,12 @@ No menu do calendário, **Calendários e contas…**:
 - **Assinar…**: um endereço `https://`, `http://`, `webcal://` ou `webcals://`; somente leitura, baixado de
   novo a cada hora (de 5 minutos a uma semana, chave `Refresh` em `calendars.conf`, em minutos). Os endereços
   `webcal://` e `webcals://` são baixados por https: um calendário que só existe em http usa o `http://`.
-  Um calendário do Outlook.com ou do Microsoft 365 entra assim, pelo link ICS que o Outlook publica
-  ([docs/contas.md](docs/contas.md#outlookcom-e-microsoft-365-somente-leitura)).
+  Um calendário do Outlook.com ou do Microsoft 365 também entra assim, sem login, pelo link ICS que o
+  Outlook publica ([docs/contas.md](docs/contas.md#sem-login-o-link-ics)).
 - **Adicionar conta**: **Google…** (o login abre no navegador; o pacote precisa ter sido compilado com um
-  cliente OAuth, veja [docs/google-oauth.md](docs/google-oauth.md)), **Nextcloud…**, **iCloud…** (com uma
+  cliente OAuth, veja [docs/google-oauth.md](docs/google-oauth.md)), **Microsoft…** (Outlook.com e
+  Microsoft 365, somente leitura: o login abre no navegador e o pacote precisa do app do Entra, veja
+  [docs/microsoft-oauth.md](docs/microsoft-oauth.md)), **Nextcloud…**, **iCloud…** (com uma
   senha específica de app, nunca a senha da Conta Apple) ou **Outro servidor CalDAV…**; o programa procura
   os calendários da conta e você escolhe quais adicionar. Mudanças feitas aqui e no servidor vão para os
   dois lados. A senha só segue por https (ou para o próprio computador). Passo a passo de cada conta em
@@ -297,8 +300,9 @@ read -rs SENHA && printf '%s\n' "$SENHA" | big-wm-calendar-sync --discover=https
 - **A conta CalDAV não salva a senha:** precisa de um chaveiro (Secret Service), como o `gnome-keyring`.
 - **Um evento mudou sozinho depois de sincronizar:** foi mudado também no servidor; em *Calendários e
   contas…*, **Revisar alterações…** na linha da conta mostra a sua versão ao lado da atual.
-- **A conta Google pede para entrar de novo:** o acesso foi retirado na Conta do Google ou expirou; entre
-  de novo em **Adicionar conta › Google…** com a mesma conta ([docs/contas.md](docs/contas.md)).
+- **A conta Google ou Microsoft pede para entrar de novo:** o acesso foi retirado na conta ou expirou; entre
+  de novo em **Adicionar conta › Google…** (ou **Microsoft…**) com a mesma conta
+  ([docs/contas.md](docs/contas.md)).
 - **Quero o `wmclock` de volta no Big WindowMaker:** `/usr/lib/big-wm/big-wm-dock-clock --undo` (vale no
   próximo login).
 
@@ -336,8 +340,9 @@ GPL-2.0-or-later. Veja [LICENSE](LICENSE).
 time, the date and the next event in five layouts and three styles, an agenda when the pointer rests on
 it, reminders through the session's notifications, and a full calendar (`big-wm-calendar`) with Day,
 Week, Month, Year and Agenda views, recurring events, iCalendar import and export, local calendars,
-ICS/WebCal subscriptions and two-way sync with Google, Nextcloud, iCloud and other CalDAV accounts.
-Passwords, Google tokens and subscription addresses stay in the keyring. It runs on X11 and, through
+ICS/WebCal subscriptions, two-way sync with Google, Nextcloud, iCloud and other CalDAV accounts, and
+read-only Outlook.com and Microsoft 365 calendars through Microsoft Graph. Passwords, Google and
+Microsoft tokens and subscription addresses stay in the keyring. It runs on X11 and, through
 XWayland, in the wlmaker Dock.
 
 - **Install:** it ships with the Big WindowMaker ISO. On another Manjaro or BigLinux, enable the signed
