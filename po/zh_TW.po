@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -71,6 +71,11 @@ msgstr "尚未同步"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft，唯讀 · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -189,9 +194,11 @@ msgstr "無法存取行事曆：%s"
 msgid "the sign-in stopped"
 msgstr "登入已中止"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
-msgstr "請在瀏覽器中登入 Google，然後回到這裡。"
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
+msgstr "請在瀏覽器中登入 %s，然後回到這裡。"
 
 #: src/cc-accounts.c
 #, c-format
@@ -199,8 +206,8 @@ msgid "Could not open the browser (%s). Open the sign-in page with the link."
 msgstr "無法開啟瀏覽器（%s）。請透過連結開啟登入頁面。"
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "正在開啟 Google 登入頁面…"
+msgid "Opening the sign-in page…"
+msgstr "正在開啟登入頁面…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -218,6 +225,10 @@ msgstr "無法將密碼保存到鑰匙圈"
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "連結 Google"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "連結 Microsoft"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -243,6 +254,17 @@ msgid ""
 msgstr ""
 "Google 登入頁面會在瀏覽器中開啟。您的 Google 密碼只會留在那裡：鑰匙圈只保存存"
 "取您行事曆的權限，您可以在 Google 帳戶中撤銷這項權限。"
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"Microsoft 登入頁面會在瀏覽器中開啟。您的 Microsoft 密碼只會留在那裡：鑰匙圈只"
+"保存讀取您行事曆的權限，您可以在 Microsoft 帳戶中撤銷這項權限。Outlook.com "
+"和 Microsoft 365 行事曆在這裡為唯讀。"
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -292,6 +314,10 @@ msgid "_Sign In with Google"
 msgstr "使用 Google 登入(_S)"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "使用 Microsoft 登入(_S)"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "尋找行事曆(_F)"
 
@@ -302,6 +328,10 @@ msgstr "重新開啟登入頁面"
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -627,6 +657,15 @@ msgid_plural "As it is (%u reminders)"
 msgstr[0] "維持原樣（%u 個提醒）"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "此行事曆為訂閱行事曆：其中的活動只能檢視。"
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr "此 Microsoft 行事曆在這裡為唯讀：請在 Outlook 中變更其活動。"
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "活動"
 
@@ -702,10 +741,6 @@ msgstr "備註(_O)"
 #, c-format
 msgid "As it is (%s)"
 msgstr "維持原樣（%s）"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr "此行事曆為訂閱行事曆：其中的活動只能檢視。"
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -791,69 +826,85 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "行程"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "Microsoft Graph 的回應中沒有清單"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr "Microsoft Graph 傳送了沒有可讀 UTC 時間的活動"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "Microsoft Graph 傳送了沒有 ID 的活動"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "此頁面不屬於正在進行的登入。"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr "來自其他登入的返回次數過多；請再試一次"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "登入已在瀏覽器中取消"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "Google 拒絕了登入：%s"
+msgid "%s refused the sign-in: %s"
+msgstr "%s 拒絕了登入：%s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "無授權碼"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr "已登入。您可以關閉此頁面並回到行事曆。"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "登入未在 %d 分鐘內完成"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "Google 的回應未指明是哪個帳戶"
+msgid "The sign-in’s reply does not name the account"
+msgstr "登入回應未指明是哪個帳戶"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr "Google 不再接受此登入（%s）；請重新登入"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
+msgstr "%s 不再接受此登入（%s）；請重新登入"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "Google 回應 %u %s"
+msgid "%s answered %u %s"
+msgstr "%s 回應 %u %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "Google 的回應中沒有存取權杖"
+msgid "The sign-in’s reply holds no access token"
+msgstr "登入回應中沒有存取權杖"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr "登入未允許存取行事曆；請重新登入並允許存取"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "Google 的回應中沒有重新整理權杖"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "登入回應中沒有重新整理權杖"
 
 #: src/cc-popup.c
 #, c-format
@@ -1018,15 +1069,27 @@ msgid "%u event on the server could not be read"
 msgid_plural "%u events on the server could not be read"
 msgstr[0] "伺服器上有 %u 個活動無法讀取"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
-msgstr "此版本無法登入 Google：缺少用戶端 ID"
+msgid "This build cannot sign in to %s: it has no client ID"
+msgstr "此版本無法登入 %s：缺少用戶端 ID"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "%s 登入：%s"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "%s 的 Google 登入"
+msgid "%s: the listing is over %d pages"
+msgstr "%s：清單超過 %d 頁"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "此帳戶沒有行事曆"
 
 #: src/cc-sync.c
 #, c-format
@@ -1035,9 +1098,8 @@ msgstr "%s：%s；正在重新開始\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "%s 的 Google 登入資訊不在鑰匙圈中；請重新登入"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "%s 的登入資訊不在鑰匙圈中；請重新登入"
 
 #: src/cc-sync.c
 #, c-format
@@ -1077,6 +1139,10 @@ msgstr "名稱"
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr "在瀏覽器中登入 Google 帳戶並列出其行事曆"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr "在瀏覽器中登入 Microsoft 帳戶並列出其行事曆"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -71,6 +71,11 @@ msgstr "Endnu ikke synkroniseret"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft, skrivebeskyttet · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -191,9 +196,11 @@ msgstr "Kunne ikke nå kalenderne: %s"
 msgid "the sign-in stopped"
 msgstr "login stoppede"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
-msgstr "Log ind på Google i browseren, og vend derefter tilbage hertil."
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
+msgstr "Log ind på %s i browseren, og vend derefter tilbage hertil."
 
 #: src/cc-accounts.c
 #, c-format
@@ -201,8 +208,8 @@ msgid "Could not open the browser (%s). Open the sign-in page with the link."
 msgstr "Kunne ikke åbne browseren (%s). Åbn loginsiden via linket."
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "Åbner Googles loginside…"
+msgid "Opening the sign-in page…"
+msgstr "Åbner loginsiden…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -220,6 +227,10 @@ msgstr "Kunne ikke gemme adgangskoden i nøgleringen"
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "Forbind til Google"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "Forbind til Microsoft"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -246,6 +257,18 @@ msgstr ""
 "Googles loginside åbnes i browseren. Din Google-adgangskode bliver dér: "
 "nøgleringen gemmer kun tilladelsen til at tilgå dine kalendere, som du kan "
 "tilbagekalde i din Google-konto."
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"Microsofts loginside åbnes i browseren. Din Microsoft-adgangskode bliver "
+"dér: nøgleringen gemmer kun tilladelsen til at læse dine kalendere, som du "
+"kan tilbagekalde i din Microsoft-konto. Kalendere fra Outlook.com og "
+"Microsoft 365 er skrivebeskyttede her."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -297,6 +320,10 @@ msgid "_Sign In with Google"
 msgstr "_Log ind med Google"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "_Log ind med Microsoft"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "_Find kalendere"
 
@@ -307,6 +334,10 @@ msgstr "Åbn loginsiden igen"
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -636,6 +667,17 @@ msgstr[0] "Uændret (%u påmindelse)"
 msgstr[1] "Uændret (%u påmindelser)"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Denne kalender er et abonnement: dens begivenheder kan kun læses."
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr ""
+"Denne Microsoft-kalender er skrivebeskyttet her: ret dens begivenheder i "
+"Outlook."
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "Begivenhed"
 
@@ -711,10 +753,6 @@ msgstr "_Noter"
 #, c-format
 msgid "As it is (%s)"
 msgstr "Uændret (%s)"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr "Denne kalender er et abonnement: dens begivenheder kan kun læses."
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -801,69 +839,85 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "DAGSORDEN"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "Svaret fra Microsoft Graph indeholder ingen liste"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr "Microsoft Graph sendte en begivenhed uden et læsbart tidspunkt i UTC"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "Microsoft Graph sendte en begivenhed uden id"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "Denne side hører ikke til det igangværende login."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr "For mange returneringer fra et andet login; prøv igen"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "Login blev annulleret i browseren"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "Google afviste login: %s"
+msgid "%s refused the sign-in: %s"
+msgstr "%s afviste login: %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "ingen kode"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr "Logget ind. Du kan lukke denne side og vende tilbage til kalenderen."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "Login blev ikke fuldført inden for %d minutter"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "Googles svar angiver ikke kontoen"
+msgid "The sign-in’s reply does not name the account"
+msgstr "Loginsvaret angiver ikke kontoen"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr "Google accepterer ikke længere dette login (%s); log ind igen"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
+msgstr "%s accepterer ikke længere dette login (%s); log ind igen"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "Google svarede %u %s"
+msgid "%s answered %u %s"
+msgstr "%s svarede %u %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "Googles svar indeholder intet adgangstoken"
+msgid "The sign-in’s reply holds no access token"
+msgstr "Loginsvaret indeholder intet adgangstoken"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr "Login gav ikke adgang til kalenderne; log ind igen, og giv adgang"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "Googles svar indeholder intet opdateringstoken"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "Loginsvaret indeholder intet opdateringstoken"
 
 #: src/cc-popup.c
 #, c-format
@@ -1031,15 +1085,27 @@ msgid_plural "%u events on the server could not be read"
 msgstr[0] "%u begivenhed på serveren kunne ikke læses"
 msgstr[1] "%u begivenheder på serveren kunne ikke læses"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
-msgstr "Denne version kan ikke logge ind på Google: den har intet klient-id"
+msgid "This build cannot sign in to %s: it has no client ID"
+msgstr "Denne version kan ikke logge ind på %s: den har intet klient-id"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "%s-login for %s"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "Google-login for %s"
+msgid "%s: the listing is over %d pages"
+msgstr "%s: listen er over %d sider"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "Kontoen har ingen kalendere"
 
 #: src/cc-sync.c
 #, c-format
@@ -1048,9 +1114,8 @@ msgstr "%s: %s; begynder forfra\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "Google-login for %s er ikke i nøgleringen; log ind igen"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "Login for %s er ikke i nøgleringen; log ind igen"
 
 #: src/cc-sync.c
 #, c-format
@@ -1090,6 +1155,10 @@ msgstr "NAVN"
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr "Log ind på en Google-konto i browseren, og vis dens kalendere"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr "Log ind på en Microsoft-konto i browseren, og vis dens kalendere"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

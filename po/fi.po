@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -72,6 +72,11 @@ msgstr "Ei vielä synkronoitu"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft, vain luku · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -194,9 +199,11 @@ msgstr "Kalentereihin ei saatu yhteyttä: %s"
 msgid "the sign-in stopped"
 msgstr "kirjautuminen keskeytyi"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
-msgstr "Kirjaudu Googleen selaimessa ja palaa sitten tänne."
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
+msgstr "Kirjaudu palveluun %s selaimessa ja palaa sitten tänne."
 
 #: src/cc-accounts.c
 #, c-format
@@ -204,8 +211,8 @@ msgid "Could not open the browser (%s). Open the sign-in page with the link."
 msgstr "Selaimen avaaminen epäonnistui (%s). Avaa kirjautumissivu linkistä."
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "Avataan Googlen kirjautumissivua…"
+msgid "Opening the sign-in page…"
+msgstr "Avataan kirjautumissivua…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -223,6 +230,10 @@ msgstr "Salasanan tallentaminen avainnippuun epäonnistui"
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "Yhdistä Google-tili"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "Yhdistä Microsoft-tili"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -249,6 +260,18 @@ msgstr ""
 "Googlen kirjautumissivu avautuu selaimeen. Google-salasanasi pysyy siellä: "
 "avainnippuun tallennetaan vain lupa käyttää kalentereitasi, ja voit perua "
 "sen Google-tililläsi."
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"Microsoftin kirjautumissivu avautuu selaimeen. Microsoft-salasanasi pysyy "
+"siellä: avainnippuun tallennetaan vain lupa lukea kalentereitasi, ja voit "
+"perua sen Microsoft-tililläsi. Outlook.comin ja Microsoft 365:n kalenterit "
+"ovat täällä vain luku -tilassa."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -300,6 +323,10 @@ msgid "_Sign In with Google"
 msgstr "_Kirjaudu sisään Googlella"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "_Kirjaudu sisään Microsoftilla"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "_Etsi kalenterit"
 
@@ -310,6 +337,10 @@ msgstr "Avaa kirjautumissivu uudelleen"
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -638,6 +669,17 @@ msgstr[0] "Ennallaan (%u muistutus)"
 msgstr[1] "Ennallaan (%u muistutusta)"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Tämä kalenteri on tilaus: sen tapahtumia voi vain lukea."
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr ""
+"Tämä Microsoft-kalenteri on täällä vain luku -tilassa: muuta sen tapahtumia "
+"Outlookissa."
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "Tapahtuma"
 
@@ -713,10 +755,6 @@ msgstr "M_uistiinpanot"
 #, c-format
 msgid "As it is (%s)"
 msgstr "Ennallaan (%s)"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr "Tämä kalenteri on tilaus: sen tapahtumia voi vain lukea."
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -803,60 +841,77 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "TULOSSA"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "Microsoft Graphin vastauksessa ei ole luetteloa"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr ""
+"Microsoft Graph lähetti tapahtuman, jonka aikaa ei voi lukea UTC-aikana"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "Microsoft Graph lähetti tapahtuman ilman tunnistetta"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "Tämä sivu ei kuulu käynnissä olevaan kirjautumiseen."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr "Liian monta paluuta toisesta kirjautumisesta; yritä uudelleen"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "Kirjautuminen peruttiin selaimessa"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "Google hylkäsi kirjautumisen: %s"
+msgid "%s refused the sign-in: %s"
+msgstr "%s hylkäsi kirjautumisen: %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "ei valtuutuskoodia"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr "Kirjautuminen onnistui. Voit sulkea tämän sivun ja palata kalenteriin."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "Kirjautuminen ei valmistunut %d minuutissa"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "Googlen vastauksessa ei mainita tiliä"
+msgid "The sign-in’s reply does not name the account"
+msgstr "Kirjautumisen vastauksessa ei mainita tiliä"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr "Google ei enää hyväksy tätä kirjautumista (%s); kirjaudu uudelleen"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
+msgstr "%s ei enää hyväksy tätä kirjautumista (%s); kirjaudu uudelleen"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "Google vastasi %u %s"
+msgid "%s answered %u %s"
+msgstr "%s vastasi %u %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "Googlen vastauksessa ei ole käyttöoikeustunnusta"
+msgid "The sign-in’s reply holds no access token"
+msgstr "Kirjautumisen vastauksessa ei ole käyttöoikeustunnusta"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
@@ -864,10 +919,10 @@ msgstr ""
 "Kirjautuminen ei sallinut kalentereiden käyttöä; kirjaudu uudelleen ja salli "
 "se"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "Googlen vastauksessa ei ole päivitystunnusta"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "Kirjautumisen vastauksessa ei ole päivitystunnusta"
 
 #: src/cc-popup.c
 #, c-format
@@ -1037,16 +1092,29 @@ msgid_plural "%u events on the server could not be read"
 msgstr[0] "Palvelimelta ei voitu lukea %u tapahtumaa"
 msgstr[1] "Palvelimelta ei voitu lukea %u tapahtumaa"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
+msgid "This build cannot sign in to %s: it has no client ID"
 msgstr ""
-"Tällä koontiversiolla ei voi kirjautua Googleen: siitä puuttuu asiakastunnus"
+"Tällä koontiversiolla ei voi kirjautua palveluun %s: siitä puuttuu "
+"asiakastunnus"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "%s-kirjautuminen käyttäjälle %s"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "Käyttäjän %s Google-kirjautuminen"
+msgid "%s: the listing is over %d pages"
+msgstr "%s: luettelo on yli %d sivua"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "Tilillä ei ole kalentereita"
 
 #: src/cc-sync.c
 #, c-format
@@ -1055,10 +1123,8 @@ msgstr "%s: %s; aloitetaan alusta\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr ""
-"Käyttäjän %s Google-kirjautuminen ei ole avainnipussa; kirjaudu uudelleen"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "Käyttäjän %s kirjautuminen ei ole avainnipussa; kirjaudu uudelleen"
 
 #: src/cc-sync.c
 #, c-format
@@ -1100,6 +1166,10 @@ msgstr "NIMI"
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr "Kirjaudu Google-tilille selaimessa ja luettele sen kalenterit"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr "Kirjaudu Microsoft-tilille selaimessa ja luettele sen kalenterit"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

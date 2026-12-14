@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -72,6 +72,11 @@ msgstr "Henüz eşitlenmedi"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft, salt okunur · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -190,9 +195,11 @@ msgstr "Takvimlere ulaşılamadı: %s"
 msgid "the sign-in stopped"
 msgstr "oturum açma durdu"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
-msgstr "Tarayıcıda Google'da oturum açın, ardından buraya dönün."
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
+msgstr "Tarayıcıda %s hesabınızda oturum açın, ardından buraya dönün."
 
 #: src/cc-accounts.c
 #, c-format
@@ -200,8 +207,8 @@ msgid "Could not open the browser (%s). Open the sign-in page with the link."
 msgstr "Tarayıcı açılamadı (%s). Oturum açma sayfasını bağlantıyla açın."
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "Google oturum açma sayfası açılıyor…"
+msgid "Opening the sign-in page…"
+msgstr "Oturum açma sayfası açılıyor…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -219,6 +226,10 @@ msgstr "Parola anahtarlıkta saklanamadı"
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "Google'ı Bağla"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "Microsoft'u Bağla"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -245,6 +256,18 @@ msgstr ""
 "Google'ın oturum açma sayfası tarayıcıda açılır. Google parolanız orada "
 "kalır: anahtarlık yalnızca takvimlerinize erişim iznini saklar, bu izni "
 "Google Hesabınızdan geri alabilirsiniz."
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"Microsoft'un oturum açma sayfası tarayıcıda açılır. Microsoft parolanız "
+"orada kalır: anahtarlık yalnızca takvimlerinizi okuma iznini saklar, bu izni "
+"Microsoft hesabınızdan geri alabilirsiniz. Outlook.com ve Microsoft 365 "
+"takvimleri burada salt okunurdur."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -296,6 +319,10 @@ msgid "_Sign In with Google"
 msgstr "_Google ile Oturum Aç"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "_Microsoft ile Oturum Aç"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "Takvimleri _Bul"
 
@@ -306,6 +333,10 @@ msgstr "Oturum açma sayfasını yeniden aç"
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -633,6 +664,17 @@ msgid_plural "As it is (%u reminders)"
 msgstr[0] "Olduğu gibi (%u anımsatıcı)"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Bu takvim bir abonelik: etkinlikleri yalnızca okunabilir."
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr ""
+"Bu Microsoft takvimi burada salt okunurdur: etkinliklerini Outlook'ta "
+"değiştirin."
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "Etkinlik"
 
@@ -708,10 +750,6 @@ msgstr "_Notlar"
 #, c-format
 msgid "As it is (%s)"
 msgstr "Olduğu gibi (%s)"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr "Bu takvim bir abonelik: etkinlikleri yalnızca okunabilir."
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -797,61 +835,78 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "AJANDA"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "Microsoft Graph'ın yanıtında liste yok"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr ""
+"Microsoft Graph, UTC'de okunabilir bir saati olmayan bir etkinlik gönderdi"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "Microsoft Graph kimliği olmayan bir etkinlik gönderdi"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "Bu sayfa devam eden oturum açma işlemine ait değil."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr ""
 "Başka bir oturum açma işleminden çok fazla dönüş geldi; yeniden deneyin"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "Oturum açma tarayıcıda iptal edildi"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "Google oturum açmayı reddetti: %s"
+msgid "%s refused the sign-in: %s"
+msgstr "%s oturum açmayı reddetti: %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "yetkilendirme kodu yok"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr "Oturum açıldı. Bu sayfayı kapatıp takvime dönebilirsiniz."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "Oturum açma %d dakika içinde tamamlanmadı"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "Google'ın yanıtı hesabı belirtmiyor"
+msgid "The sign-in’s reply does not name the account"
+msgstr "Oturum açma yanıtı hesabı belirtmiyor"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr "Google artık bu oturumu kabul etmiyor (%s); yeniden oturum açın"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
+msgstr "%s artık bu oturumu kabul etmiyor (%s); yeniden oturum açın"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "Google %u %s yanıtını verdi"
+msgid "%s answered %u %s"
+msgstr "%s, %u %s yanıtını verdi"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "Google'ın yanıtında erişim belirteci yok"
+msgid "The sign-in’s reply holds no access token"
+msgstr "Oturum açma yanıtında erişim belirteci yok"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
@@ -859,10 +914,10 @@ msgstr ""
 "Oturum açma takvimlere erişime izin vermedi; yeniden oturum açın ve izin "
 "verin"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "Google'ın yanıtında yenileme belirteci yok"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "Oturum açma yanıtında yenileme belirteci yok"
 
 #: src/cc-popup.c
 #, c-format
@@ -1028,15 +1083,27 @@ msgid "%u event on the server could not be read"
 msgid_plural "%u events on the server could not be read"
 msgstr[0] "Sunucudaki %u etkinlik okunamadı"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
-msgstr "Bu derleme Google'da oturum açamaz: istemci kimliği yok"
+msgid "This build cannot sign in to %s: it has no client ID"
+msgstr "Bu derleme %s ile oturum açamaz: istemci kimliği yok"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "%s oturumu: %s"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "%s Google oturumu"
+msgid "%s: the listing is over %d pages"
+msgstr "%s: liste %d sayfadan uzun"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "Hesapta takvim yok"
 
 #: src/cc-sync.c
 #, c-format
@@ -1045,9 +1112,8 @@ msgstr "%s: %s; baştan başlanıyor\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "%s Google oturumu anahtarlıkta yok; yeniden oturum açın"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "%s oturumu anahtarlıkta yok; yeniden oturum açın"
 
 #: src/cc-sync.c
 #, c-format
@@ -1088,6 +1154,10 @@ msgstr "AD"
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr "Tarayıcıda bir Google hesabında oturum aç ve takvimlerini listele"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr "Tarayıcıda bir Microsoft hesabında oturum aç ve takvimlerini listele"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

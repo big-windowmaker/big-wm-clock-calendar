@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -71,6 +71,11 @@ msgstr "טרם סונכרן"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft, לקריאה בלבד · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -189,9 +194,11 @@ msgstr "לא ניתן לגשת ללוחות השנה: %s"
 msgid "the sign-in stopped"
 msgstr "ההתחברות נעצרה"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
-msgstr "יש להתחבר ל־Google בדפדפן ולאחר מכן לחזור לכאן."
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
+msgstr "יש להתחבר ל־%s בדפדפן ולאחר מכן לחזור לכאן."
 
 #: src/cc-accounts.c
 #, c-format
@@ -199,8 +206,8 @@ msgid "Could not open the browser (%s). Open the sign-in page with the link."
 msgstr "לא ניתן לפתוח את הדפדפן (%s). אפשר לפתוח את דף ההתחברות דרך הקישור."
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "דף ההתחברות של Google נפתח…"
+msgid "Opening the sign-in page…"
+msgstr "דף ההתחברות נפתח…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -218,6 +225,10 @@ msgstr "לא ניתן לשמור את הססמה בצרור המפתחות"
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "חיבור Google"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "חיבור Microsoft"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -244,6 +255,18 @@ msgstr ""
 "דף ההתחברות של Google ייפתח בדפדפן. הססמה שלך ל־Google נשארת שם: צרור "
 "המפתחות שומר רק את ההרשאה לגשת ללוחות השנה שלך, ואפשר לבטל אותה בחשבון "
 "Google שלך."
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"דף ההתחברות של Microsoft ייפתח בדפדפן. הססמה שלך ל־Microsoft נשארת שם: צרור "
+"המפתחות שומר רק את ההרשאה לקרוא את לוחות השנה שלך, ואפשר לבטל אותה בחשבון "
+"Microsoft שלך. לוחות השנה של Outlook.com ושל Microsoft 365 הם לקריאה בלבד "
+"כאן."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -292,6 +315,10 @@ msgid "_Sign In with Google"
 msgstr "ה_תחברות עם Google"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "ה_תחברות עם Microsoft"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "_חיפוש לוחות שנה"
 
@@ -302,6 +329,10 @@ msgstr "פתיחת דף ההתחברות מחדש"
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -630,6 +661,17 @@ msgstr[2] "ללא שינוי (%u תזכורות)"
 msgstr[3] "ללא שינוי (%u תזכורות)"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "לוח שנה זה הוא מינוי: אפשר רק לקרוא את האירועים שלו."
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr ""
+"לוח השנה הזה של Microsoft הוא לקריאה בלבד כאן: יש לשנות את האירועים שלו "
+"ב־Outlook."
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "אירוע"
 
@@ -705,10 +747,6 @@ msgstr "ה_ערות"
 #, c-format
 msgid "As it is (%s)"
 msgstr "ללא שינוי (%s)"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr "לוח שנה זה הוא מינוי: אפשר רק לקרוא את האירועים שלו."
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -797,69 +835,85 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "סדר יום"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "התשובה של Microsoft Graph אינה כוללת רשימה"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr "Microsoft Graph שלח אירוע בלי שעה קריאה ב־UTC"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "Microsoft Graph שלח אירוע בלי מזהה"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "הדף הזה אינו שייך להתחברות הנוכחית."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr "יותר מדי חזרות מהתחברות אחרת; יש לנסות שוב"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "ההתחברות בוטלה בדפדפן"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "Google דחתה את ההתחברות: %s"
+msgid "%s refused the sign-in: %s"
+msgstr "השירות %s דחה את ההתחברות: %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "אין קוד הרשאה"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr "ההתחברות הצליחה. אפשר לסגור את הדף הזה ולחזור ללוח השנה."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "ההתחברות לא הסתיימה תוך %d דקות"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "התשובה של Google אינה מציינת את החשבון"
+msgid "The sign-in’s reply does not name the account"
+msgstr "התשובה להתחברות אינה מציינת את החשבון"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr "Google כבר לא מקבלת את ההתחברות הזו (%s); יש להתחבר שוב"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
+msgstr "השירות %s כבר לא מקבל את ההתחברות הזו (%s); יש להתחבר שוב"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "Google השיבה %u %s"
+msgid "%s answered %u %s"
+msgstr "השירות %s השיב %u %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "התשובה של Google אינה כוללת אסימון גישה"
+msgid "The sign-in’s reply holds no access token"
+msgstr "התשובה להתחברות אינה כוללת אסימון גישה"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr "ההתחברות לא העניקה גישה ללוחות השנה; יש להתחבר שוב ולאשר את הגישה"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "התשובה של Google אינה כוללת אסימון רענון"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "התשובה להתחברות אינה כוללת אסימון רענון"
 
 #: src/cc-popup.c
 #, c-format
@@ -1030,15 +1084,27 @@ msgstr[1] "לא ניתן לקרוא %u אירועים בשרת"
 msgstr[2] "לא ניתן לקרוא %u אירועים בשרת"
 msgstr[3] "לא ניתן לקרוא %u אירועים בשרת"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
-msgstr "גרסה זו אינה יכולה להתחבר ל־Google: אין לה מזהה לקוח"
+msgid "This build cannot sign in to %s: it has no client ID"
+msgstr "גרסה זו אינה יכולה להתחבר ל־%s: אין לה מזהה לקוח"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "התחברות %s של %s"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "התחברות Google של %s"
+msgid "%s: the listing is over %d pages"
+msgstr "%s: הרשימה ארוכה מ־%d עמודים"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "אין לחשבון לוחות שנה"
 
 #: src/cc-sync.c
 #, c-format
@@ -1047,9 +1113,8 @@ msgstr "%s: %s; מתחילים מחדש\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "התחברות ה־Google של %s אינה בצרור המפתחות; יש להתחבר שוב"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "ההתחברות של %s אינה בצרור המפתחות; יש להתחבר שוב"
 
 #: src/cc-sync.c
 #, c-format
@@ -1089,6 +1154,10 @@ msgstr "שם"
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr "התחברות לחשבון Google בדפדפן והצגת לוחות השנה שלו"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr "התחברות לחשבון Microsoft בדפדפן והצגת לוחות השנה שלו"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

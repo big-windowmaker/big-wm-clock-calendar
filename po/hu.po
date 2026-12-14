@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -71,6 +71,11 @@ msgstr "Még nincs szinkronizálva"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft, csak olvasható · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -191,9 +196,12 @@ msgstr "A naptárak nem érhetők el: %s"
 msgid "the sign-in stopped"
 msgstr "a bejelentkezés megszakadt"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
-msgstr "Jelentkezzen be a Google-ba a böngészőben, majd térjen vissza ide."
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
+msgstr ""
+"Jelentkezzen be a(z) %s szolgáltatásba a böngészőben, majd térjen vissza ide."
 
 #: src/cc-accounts.c
 #, c-format
@@ -203,8 +211,8 @@ msgstr ""
 "a hivatkozással."
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "A Google bejelentkezési oldalának megnyitása…"
+msgid "Opening the sign-in page…"
+msgstr "A bejelentkezési oldal megnyitása…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -222,6 +230,10 @@ msgstr "Nem sikerült a jelszót a kulcstartóban tárolni"
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "Google-fiók csatlakoztatása"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "Microsoft-fiók csatlakoztatása"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -248,6 +260,18 @@ msgstr ""
 "A Google bejelentkezési oldala a böngészőben nyílik meg. A Google-jelszava "
 "ott marad: a kulcstartó csak a naptárai elérésére szolgáló engedélyt "
 "tárolja, amelyet a Google-fiókjában visszavonhat."
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"A Microsoft bejelentkezési oldala a böngészőben nyílik meg. A Microsoft-"
+"jelszava ott marad: a kulcstartó csak a naptárai olvasására szolgáló "
+"engedélyt tárolja, amelyet a Microsoft-fiókjában visszavonhat. Az "
+"Outlook.com és a Microsoft 365 naptárai itt csak olvashatók."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -299,6 +323,10 @@ msgid "_Sign In with Google"
 msgstr "_Bejelentkezés Google-fiókkal"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "_Bejelentkezés Microsoft-fiókkal"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "_Naptárak keresése"
 
@@ -309,6 +337,10 @@ msgstr "Bejelentkezési oldal újbóli megnyitása"
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -639,6 +671,17 @@ msgstr[0] "Változatlan (%u emlékeztető)"
 msgstr[1] "Változatlan (%u emlékeztető)"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr "Ez a naptár feliratkozás: az eseményei csak olvashatók."
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr ""
+"Ez a Microsoft-naptár itt csak olvasható: az eseményeit az Outlookban "
+"módosítsa."
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "Esemény"
 
@@ -714,10 +757,6 @@ msgstr "_Jegyzetek"
 #, c-format
 msgid "As it is (%s)"
 msgstr "Változatlan (%s)"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr "Ez a naptár feliratkozás: az eseményei csak olvashatók."
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -804,62 +843,80 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "NAPIREND"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "A Microsoft Graph válasza nem tartalmaz listát"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr ""
+"A Microsoft Graph olyan eseményt küldött, amelynek nincs olvasható UTC-"
+"időpontja"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "A Microsoft Graph azonosító nélküli eseményt küldött"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "Ez az oldal nem a folyamatban lévő bejelentkezéshez tartozik."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr "Túl sok visszatérés egy másik bejelentkezésből; próbálja újra"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "A bejelentkezést megszakították a böngészőben"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "A Google elutasította a bejelentkezést: %s"
+msgid "%s refused the sign-in: %s"
+msgstr "A(z) %s elutasította a bejelentkezést: %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "nincs engedélyezési kód"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr ""
 "Sikeres bejelentkezés. Bezárhatja ezt az oldalt, és visszatérhet a naptárhoz."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "A bejelentkezés nem fejeződött be %d percen belül"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "A Google válasza nem nevezi meg a fiókot"
+msgid "The sign-in’s reply does not name the account"
+msgstr "A bejelentkezés válasza nem nevezi meg a fiókot"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
 msgstr ""
-"A Google már nem fogadja el ezt a bejelentkezést (%s); jelentkezzen be újra"
+"A(z) %s már nem fogadja el ezt a bejelentkezést (%s); jelentkezzen be újra"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "A Google válasza: %u %s"
+msgid "%s answered %u %s"
+msgstr "A(z) %s válasza: %u %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "A Google válasza nem tartalmaz hozzáférési tokent"
+msgid "The sign-in’s reply holds no access token"
+msgstr "A bejelentkezés válasza nem tartalmaz hozzáférési tokent"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
@@ -867,10 +924,10 @@ msgstr ""
 "A bejelentkezés nem engedélyezte a naptárak elérését; jelentkezzen be újra, "
 "és engedélyezze"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "A Google válasza nem tartalmaz frissítési tokent"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "A bejelentkezés válasza nem tartalmaz frissítési tokent"
 
 #: src/cc-popup.c
 #, c-format
@@ -1039,16 +1096,29 @@ msgid_plural "%u events on the server could not be read"
 msgstr[0] "A kiszolgálón %u esemény nem olvasható"
 msgstr[1] "A kiszolgálón %u esemény nem olvasható"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
+msgid "This build cannot sign in to %s: it has no client ID"
 msgstr ""
-"Ez a kiadás nem tud bejelentkezni a Google-ba: nincs ügyfél-azonosítója"
+"Ez a kiadás nem tud bejelentkezni a(z) %s szolgáltatásba: nincs ügyfél-"
+"azonosítója"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "%s-bejelentkezés: %s"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "%s Google-bejelentkezése"
+msgid "%s: the listing is over %d pages"
+msgstr "%s: a lista több mint %d oldal"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "A fióknak nincsenek naptárai"
 
 #: src/cc-sync.c
 #, c-format
@@ -1057,9 +1127,8 @@ msgstr "%s: %s; újrakezdés\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "%s Google-bejelentkezése nincs a kulcstartóban; jelentkezzen be újra"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "%s bejelentkezése nincs a kulcstartóban; jelentkezzen be újra"
 
 #: src/cc-sync.c
 #, c-format
@@ -1102,6 +1171,11 @@ msgstr "NÉV"
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr ""
 "Bejelentkezés egy Google-fiókba a böngészőben, és naptárainak listázása"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr ""
+"Bejelentkezés egy Microsoft-fiókba a böngészőben, és naptárainak listázása"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:11-0300\n"
+"POT-Creation-Date: 2026-12-13 21:43-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -72,6 +72,11 @@ msgstr "Δεν έχει συγχρονιστεί ακόμη"
 #, c-format
 msgid "Google · %s"
 msgstr "Google · %s"
+
+#: src/cc-accounts.c
+#, c-format
+msgid "Microsoft, read-only · %s"
+msgstr "Microsoft, μόνο για ανάγνωση · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -196,11 +201,13 @@ msgstr "Δεν ήταν δυνατή η πρόσβαση στα ημερολόγ
 msgid "the sign-in stopped"
 msgstr "η σύνδεση διακόπηκε"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-accounts.c
-msgid "Sign in to Google in the browser, then come back here."
+#, c-format
+msgid "Sign in to %s in the browser, then come back here."
 msgstr ""
-"Συνδεθείτε στο Google από το πρόγραμμα περιήγησης και, στη συνέχεια, "
-"επιστρέψτε εδώ."
+"Συνδεθείτε στον λογαριασμό σας %s από το πρόγραμμα περιήγησης και, στη "
+"συνέχεια, επιστρέψτε εδώ."
 
 #: src/cc-accounts.c
 #, c-format
@@ -210,8 +217,8 @@ msgstr ""
 "σελίδα σύνδεσης από τον σύνδεσμο."
 
 #: src/cc-accounts.c
-msgid "Opening Google’s sign-in page…"
-msgstr "Άνοιγμα της σελίδας σύνδεσης του Google…"
+msgid "Opening the sign-in page…"
+msgstr "Άνοιγμα της σελίδας σύνδεσης…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -229,6 +236,10 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση του κωδικο
 #: src/cc-accounts.c
 msgid "Connect Google"
 msgstr "Σύνδεση με Google"
+
+#: src/cc-accounts.c
+msgid "Connect Microsoft"
+msgstr "Σύνδεση με Microsoft"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
@@ -256,6 +267,19 @@ msgstr ""
 "πρόσβασης Google παραμένει εκεί: η κλειδοθήκη φυλάσσει μόνο την άδεια "
 "πρόσβασης στα ημερολόγιά σας, την οποία μπορείτε να ανακαλέσετε από τον "
 "Λογαριασμό σας Google."
+
+#: src/cc-accounts.c
+msgid ""
+"Microsoft’s sign-in page opens in the browser. Your Microsoft password stays "
+"there: the keyring keeps only the permission to read your calendars, which "
+"you can take back in your Microsoft account. Outlook.com and Microsoft 365 "
+"calendars are read-only here."
+msgstr ""
+"Η σελίδα σύνδεσης της Microsoft ανοίγει στο πρόγραμμα περιήγησης. Ο κωδικός "
+"πρόσβασης Microsoft παραμένει εκεί: η κλειδοθήκη φυλάσσει μόνο την άδεια "
+"ανάγνωσης των ημερολογίων σας, την οποία μπορείτε να ανακαλέσετε από τον "
+"λογαριασμό σας Microsoft. Τα ημερολόγια του Outlook.com και του Microsoft "
+"365 είναι εδώ μόνο για ανάγνωση."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
@@ -307,6 +331,10 @@ msgid "_Sign In with Google"
 msgstr "_Σύνδεση μέσω Google"
 
 #: src/cc-accounts.c
+msgid "_Sign In with Microsoft"
+msgstr "_Σύνδεση μέσω Microsoft"
+
+#: src/cc-accounts.c
 msgid "_Find Calendars"
 msgstr "Εύ_ρεση ημερολογίων"
 
@@ -317,6 +345,10 @@ msgstr "Άνοιγμα της σελίδας σύνδεσης ξανά"
 #: src/cc-accounts.c
 msgid "_Google…"
 msgstr "_Google…"
+
+#: src/cc-accounts.c
+msgid "_Microsoft…"
+msgstr "_Microsoft…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
@@ -647,6 +679,18 @@ msgstr[0] "Ως έχει (%u υπενθύμιση)"
 msgstr[1] "Ως έχει (%u υπενθυμίσεις)"
 
 #: src/cc-editor.c
+msgid "This calendar is a subscription: its events can only be read."
+msgstr ""
+"Αυτό το ημερολόγιο είναι συνδρομή: τα συμβάντα του είναι μόνο για ανάγνωση."
+
+#: src/cc-editor.c
+msgid ""
+"This Microsoft calendar is read-only here: change its events in Outlook."
+msgstr ""
+"Αυτό το ημερολόγιο Microsoft είναι εδώ μόνο για ανάγνωση: αλλάξτε τα "
+"συμβάντα του στο Outlook."
+
+#: src/cc-editor.c
 msgid "Event"
 msgstr "Συμβάν"
 
@@ -722,11 +766,6 @@ msgstr "Ση_μειώσεις"
 #, c-format
 msgid "As it is (%s)"
 msgstr "Ως έχει (%s)"
-
-#: src/cc-editor.c
-msgid "This calendar is a subscription: its events can only be read."
-msgstr ""
-"Αυτό το ημερολόγιο είναι συνδρομή: τα συμβάντα του είναι μόνο για ανάγνωση."
 
 #: src/cc-face.c
 msgctxt "countdown"
@@ -813,62 +852,78 @@ msgctxt "face"
 msgid "AGENDA"
 msgstr "ΑΤΖΕΝΤΑ"
 
-#: src/cc-google.c
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph’s answer holds no list"
+msgstr "Η απάντηση του Microsoft Graph δεν περιέχει λίστα"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without a readable time in UTC"
+msgstr "Το Microsoft Graph έστειλε συμβάν χωρίς αναγνώσιμη ώρα σε UTC"
+
+#: src/cc-graph.c
+#, c-format
+msgid "Microsoft Graph sent an event without an id"
+msgstr "Το Microsoft Graph έστειλε συμβάν χωρίς αναγνωριστικό"
+
+#: src/cc-oauth.c
 msgid "This page does not belong to the sign-in under way."
 msgstr "Αυτή η σελίδα δεν ανήκει στη σύνδεση που βρίσκεται σε εξέλιξη."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
 msgstr "Πάρα πολλές επιστροφές από άλλη σύνδεση· δοκιμάστε ξανά"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
 msgstr "Η σύνδεση ακυρώθηκε στο πρόγραμμα περιήγησης"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, then the error code it sent
+#: src/cc-oauth.c
 #, c-format
-msgid "Google refused the sign-in: %s"
-msgstr "Το Google απέρριψε τη σύνδεση: %s"
+msgid "%s refused the sign-in: %s"
+msgstr "Η υπηρεσία %s απέρριψε τη σύνδεση: %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "no code"
 msgstr "χωρίς κωδικό εξουσιοδότησης"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr ""
 "Η σύνδεση ολοκληρώθηκε. Μπορείτε να κλείσετε αυτή τη σελίδα και να "
 "επιστρέψετε στο ημερολόγιο."
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
 msgstr "Η σύνδεση δεν ολοκληρώθηκε μέσα σε %d λεπτά"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply does not name the account"
-msgstr "Η απάντηση του Google δεν αναφέρει τον λογαριασμό"
+msgid "The sign-in’s reply does not name the account"
+msgstr "Η απάντηση της σύνδεσης δεν αναφέρει τον λογαριασμό"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr "Το Google δεν δέχεται πλέον αυτή τη σύνδεση (%s)· συνδεθείτε ξανά"
+msgid "%s no longer accepts this sign-in (%s); sign in again"
+msgstr "Η υπηρεσία %s δεν δέχεται πλέον αυτή τη σύνδεση (%s)· συνδεθείτε ξανά"
 
-#: src/cc-google.c
+#. TRANSLATORS: Google or Microsoft, the HTTP status and its reason, in English
+#: src/cc-oauth.c
 #, c-format
-#| msgid "%s: the server answered %u %s"
-msgid "Google answered %u %s"
-msgstr "Το Google απάντησε %u %s"
+msgid "%s answered %u %s"
+msgstr "Η υπηρεσία %s απάντησε %u %s"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no access token"
-msgstr "Η απάντηση του Google δεν περιέχει διακριτικό πρόσβασης"
+msgid "The sign-in’s reply holds no access token"
+msgstr "Η απάντηση της σύνδεσης δεν περιέχει διακριτικό πρόσβασης"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
@@ -876,10 +931,10 @@ msgstr ""
 "Η σύνδεση δεν επέτρεψε την πρόσβαση στα ημερολόγια· συνδεθείτε ξανά και "
 "επιτρέψτε την"
 
-#: src/cc-google.c
+#: src/cc-oauth.c
 #, c-format
-msgid "Google’s reply holds no refresh token"
-msgstr "Η απάντηση του Google δεν περιέχει διακριτικό ανανέωσης"
+msgid "The sign-in’s reply holds no refresh token"
+msgstr "Η απάντηση της σύνδεσης δεν περιέχει διακριτικό ανανέωσης"
 
 #: src/cc-popup.c
 #, c-format
@@ -1052,17 +1107,29 @@ msgid_plural "%u events on the server could not be read"
 msgstr[0] "%u συμβάν στον διακομιστή δεν ήταν δυνατό να διαβαστεί"
 msgstr[1] "%u συμβάντα στον διακομιστή δεν ήταν δυνατό να διαβαστούν"
 
+#. TRANSLATORS: %s is Google or Microsoft
 #: src/cc-sync.c
 #, c-format
-msgid "This build cannot sign in to Google: it has no client ID"
+msgid "This build cannot sign in to %s: it has no client ID"
 msgstr ""
-"Αυτή η έκδοση δεν μπορεί να συνδεθεί στο Google: δεν έχει αναγνωριστικό "
-"πελάτη"
+"Αυτή η έκδοση δεν μπορεί να συνδεθεί στην υπηρεσία %s: δεν έχει "
+"αναγνωριστικό πελάτη"
+
+#. TRANSLATORS: the keyring item's label; Google or Microsoft, then the account
+#: src/cc-sync.c
+#, c-format
+msgid "%s sign-in of %s"
+msgstr "Σύνδεση %s του %s"
 
 #: src/cc-sync.c
 #, c-format
-msgid "Google sign-in of %s"
-msgstr "Σύνδεση Google του %s"
+msgid "%s: the listing is over %d pages"
+msgstr "%s: η λίστα υπερβαίνει τις %d σελίδες"
+
+#: src/cc-sync.c
+#, c-format
+msgid "The account has no calendars"
+msgstr "Ο λογαριασμός δεν έχει ημερολόγια"
 
 #: src/cc-sync.c
 #, c-format
@@ -1071,9 +1138,8 @@ msgstr "%s: %s· έναρξη από την αρχή\n"
 
 #: src/cc-sync.c
 #, c-format
-#| msgid "The password of %s is not in the keyring"
-msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "Η σύνδεση Google του %s δεν βρίσκεται στην κλειδοθήκη· συνδεθείτε ξανά"
+msgid "The sign-in of %s is not in the keyring; sign in again"
+msgstr "Η σύνδεση του %s δεν βρίσκεται στην κλειδοθήκη· συνδεθείτε ξανά"
 
 #: src/cc-sync.c
 #, c-format
@@ -1117,6 +1183,12 @@ msgstr "ΟΝΟΜΑ"
 msgid "Sign in to a Google account in the browser and list its calendars"
 msgstr ""
 "Σύνδεση σε λογαριασμό Google από το πρόγραμμα περιήγησης και εμφάνιση των "
+"ημερολογίων του"
+
+#: src/cc-sync.c
+msgid "Sign in to a Microsoft account in the browser and list its calendars"
+msgstr ""
+"Σύνδεση σε λογαριασμό Microsoft από το πρόγραμμα περιήγησης και εμφάνιση των "
 "ημερολογίων του"
 
 #: src/cc-sync.c
