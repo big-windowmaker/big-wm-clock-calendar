@@ -30,6 +30,7 @@ typedef struct {
     guint32 day_ink;                            /* the day on the calendar sheet */
     guint32 chip, chip_edge, chip_ink;          /* L3's event time */
     guint32 alarm, event, sun, sunset, moon;    /* the LCD's indicators */
+    guint32 lcd_bold; /* the LED strokes' second column, its share of the ink: 0 for none */
 } Palette;
 
 static const Palette palettes[CC_STYLE_COUNT] = {
@@ -63,6 +64,7 @@ static const Palette palettes[CC_STYLE_COUNT] = {
         .day_ink = 0x000000,
         .chip = 0x111111, .chip_edge = 0x111111, .chip_ink = 0xffffff,
         .alarm = 0x070706, .event = 0x070706, .sun = 0x070706, .sunset = 0x070706, .moon = 0x070706,
+        .lcd_bold = 110, /* 1 px strokes read thin as dark on light */
     },
 };
 
@@ -481,6 +483,22 @@ indicator_icon(const Palette *p, CcIndicator indicator, guint32 *color)
     }
 }
 
+/* An LED glyph, its strokes widened by a fainter column on their right
+ * where the style asks: DARKEN keeps the darker ink where the two meet,
+ * which holds while the ink is darker than the LCD. */
+static void
+led(cairo_t *cr, const Palette *p, const Bitmap *b, int x, int y, guint32 ink, guint32 dim)
+{
+    bitmap(cr, b, x, y, 1, ink, dim, dim);
+    if (!p->lcd_bold)
+        return;
+    const guint32 shade = mix(ink, p->lcd, p->lcd_bold), shade_dim = mix(shade, p->lcd, 128);
+    cairo_save(cr);
+    cairo_set_operator(cr, CAIRO_OPERATOR_DARKEN);
+    bitmap(cr, b, x + 1, y, 1, shade, shade_dim, shade_dim);
+    cairo_restore(cr);
+}
+
 /* The time in LED digits, the indicator on its left and AM/PM on its right,
  * centered in x, y, w × h; the gaps close where they do not fit. */
 static void
@@ -513,21 +531,21 @@ lcd_time(cairo_t *cr, const Palette *p, const CcFaceInfo *in, int x, int y, int 
         cx += bitmap_width(sign) + sign_gap;
     }
     if (in->h24)
-        bitmap(cr, &led_digits[hour / 10], cx, dy, 1, ink, dim, dim);
+        led(cr, p, &led_digits[hour / 10], cx, dy, ink, dim);
     else if (hour >= 10)
         /* the 1 has 4 blank columns on its left */
-        bitmap(cr, &led_digits[1], cx - 4, dy, 1, ink, dim, dim);
+        led(cr, p, &led_digits[1], cx - 4, dy, ink, dim);
     cx += lead;
-    bitmap(cr, &led_digits[hour % 10], cx, dy, 1, ink, dim, dim);
+    led(cr, p, &led_digits[hour % 10], cx, dy, ink, dim);
     cx += LED_W + gap;
     if (!in->seconds || g_date_time_get_second(in->now) % 2 == 0)
-        bitmap(cr, &led_colon, cx, dy, 1, ink, dim, dim);
+        led(cr, p, &led_colon, cx, dy, ink, dim);
     cx += colon + gap;
-    bitmap(cr, &led_digits[min / 10], cx, dy, 1, ink, dim, dim);
+    led(cr, p, &led_digits[min / 10], cx, dy, ink, dim);
     cx += LED_W;
-    bitmap(cr, &led_digits[min % 10], cx, dy, 1, ink, dim, dim);
+    led(cr, p, &led_digits[min % 10], cx, dy, ink, dim);
     if (ampm)
-        bitmap(cr, ampm, cx + LED_W + 1, dy + LED_H - ampm->h, 1, ink, dim, dim);
+        led(cr, p, ampm, cx + LED_W + 1, dy + LED_H - ampm->h, ink, dim);
 }
 
 /* wmclock's LCD across the face on rows y to y + LCD_H - 1, sunk into the
