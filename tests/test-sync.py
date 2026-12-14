@@ -1648,24 +1648,31 @@ class MicrosoftTest(KeyringBase):
 
     def test_listing_refused(self):
         """A failed listing leaves the calendar as it was and names why."""
+        big = {"contentType": "text", "content": "x" * (1 << 20)}
         cases = {
-            "throttled": (429, [], "429"),
+            "throttled": (429, [[]], "429"),
             "a time in another zone": (
                 200,
-                [dict(graph_event("x", "2026-12-15T13:00:00", "2026-12-15T14:00:00"),
-                      start={"dateTime": "2026-12-15T13:00:00", "timeZone": "Pacific Standard Time"})],
+                [[dict(graph_event("x", "2026-12-15T13:00:00", "2026-12-15T14:00:00"),
+                       start={"dateTime": "2026-12-15T13:00:00", "timeZone": "Pacific Standard Time"})]],
                 "UTC",
             ),
-            "an event without an id": (200, [{"subject": "no id"}], "without an id"),
+            "an event without an id": (200, [[{"subject": "no id"}]], "without an id"),
+            # each page under the limit of one answer, all of them over it
+            "pages over 32 MiB": (
+                200,
+                [[graph_event(f"e{i}", "2026-12-15T13:00:00", "2026-12-15T14:00:00", body=big)] for i in range(33)],
+                "over 32 MiB",
+            ),
         }  # fmt: skip
-        for name, (status, page, why) in cases.items():
+        for name, (status, pages, why) in cases.items():
             with self.subTest(name):
                 self.local.parent.mkdir(parents=True, exist_ok=True)
                 self.local.write_text(calendar(event("kept", "Kept")), encoding="utf-8")
                 self.store("RT1", kind="caldav", server=self.server.base, user=MS_OID)
                 self.refresh, self.rotated = "RT1", "RT1"
                 self.microsoft()
-                self.view_status, self.pages = status, [page]
+                self.view_status, self.pages = status, pages
                 p = self.sync(program=SYNC_OAUTH, ok=False)
                 self.assertEqual(p.returncode, 1)
                 self.assertIn(why, p.stderr)
