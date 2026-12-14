@@ -21,24 +21,23 @@ test_times(void)
     struct {
         double lat, lon;
         int y, mo, d;
-        gint64 rise, set; /* 0: the sun does not rise or set */
+        CcSunDay sun;
+        gint64 rise, set;
     } cases[] = {
-        { -23.5333, -46.6167, 2026, 12, 11, utc(2026, 12, 11, 8, 12, 57), utc(2026, 12, 11, 21, 46, 33) },
-        { -23.5333, -46.6167, 2026, 6, 21, utc(2026, 6, 21, 9, 47, 45), utc(2026, 6, 21, 20, 28, 53) },
-        { 59.9167, 10.75, 2026, 3, 20, utc(2026, 3, 20, 5, 18, 2), utc(2026, 3, 20, 17, 30, 53) },
-        { 69.65, 18.96, 2026, 12, 21, 0, 0 }, /* polar night in Tromsø */
-        { 69.65, 18.96, 2026, 6, 21, 0, 0 },  /* midnight sun */
+        { -23.5333, -46.6167, 2026, 12, 11, CC_SUN_RISES, utc(2026, 12, 11, 8, 12, 57), utc(2026, 12, 11, 21, 46, 33) },
+        { -23.5333, -46.6167, 2026, 6, 21, CC_SUN_RISES, utc(2026, 6, 21, 9, 47, 45), utc(2026, 6, 21, 20, 28, 53) },
+        { 59.9167, 10.75, 2026, 3, 20, CC_SUN_RISES, utc(2026, 3, 20, 5, 18, 2), utc(2026, 3, 20, 17, 30, 53) },
+        { 69.65, 18.96, 2026, 12, 21, CC_SUN_DOWN, 0, 0 }, /* polar night in Tromsø */
+        { 69.65, 18.96, 2026, 6, 21, CC_SUN_UP, 0, 0 },    /* midnight sun */
     };
     for (guint i = 0; i < G_N_ELEMENTS(cases); i++) {
         GDateTime *day = g_date_time_new_utc(cases[i].y, cases[i].mo, cases[i].d, 12, 0, 0);
         gint64 rise = 0, set = 0;
-        gboolean ok = cc_sun_times(day, cases[i].lat, cases[i].lon, &rise, &set);
+        CcSunDay sun = cc_sun_times(day, cases[i].lat, cases[i].lon, &rise, &set);
         g_date_time_unref(day);
-        if (!cases[i].rise) {
-            g_assert_false(ok);
+        g_assert_cmpint(sun, ==, cases[i].sun);
+        if (sun != CC_SUN_RISES)
             continue;
-        }
-        g_assert_true(ok);
         /* cc_sun_times promises five minutes */
         g_assert_cmpint(ABS(rise - cases[i].rise), <=, 300);
         g_assert_cmpint(ABS(set - cases[i].set), <=, 300);

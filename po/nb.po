@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:39-0300\n"
+"POT-Creation-Date: 2026-12-13 14:11-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -59,9 +59,9 @@ msgid "Synced on %s"
 msgstr "Synkronisert %s"
 
 #: src/cc-accounts.c
-#, fuzzy, c-format
+#, c-format
 msgid "%s. The server replaced changes made here"
-msgstr "%s. Endringer som tjeneren erstattet, er tatt vare på i %s"
+msgstr "%s. Tjeneren erstattet endringer gjort her"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
@@ -70,7 +70,7 @@ msgstr "Ikke synkronisert ennå"
 #: src/cc-accounts.c
 #, c-format
 msgid "Google · %s"
-msgstr ""
+msgstr "Google · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -125,12 +125,17 @@ msgstr "Kalendernavn"
 
 #: src/cc-accounts.c
 msgid "Review Changes…"
-msgstr ""
+msgstr "Gjennomgå endringer …"
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Delete “%s”"
 msgstr "Slett «%s»"
+
+#: src/cc-accounts.c src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "Kunne ikke lese %s; den blir stående som den er til det går"
 
 #: src/cc-accounts.c
 msgid "New Calendar"
@@ -185,20 +190,20 @@ msgstr "Kunne ikke nå kalenderne: %s"
 
 #: src/cc-accounts.c
 msgid "the sign-in stopped"
-msgstr ""
+msgstr "påloggingen stoppet"
 
 #: src/cc-accounts.c
 msgid "Sign in to Google in the browser, then come back here."
-msgstr ""
+msgstr "Logg på Google i nettleseren, og kom så tilbake hit."
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Could not open the browser (%s). Open the sign-in page with the link."
-msgstr ""
+msgstr "Kunne ikke åpne nettleseren (%s). Åpne påloggingssiden via lenken."
 
 #: src/cc-accounts.c
 msgid "Opening Google’s sign-in page…"
-msgstr ""
+msgstr "Åpner Googles påloggingsside …"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -215,15 +220,15 @@ msgstr "Kunne ikke lagre passordet i nøkkelringen"
 
 #: src/cc-accounts.c
 msgid "Connect Google"
-msgstr ""
+msgstr "Koble til Google"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
-msgstr ""
+msgstr "Koble til Nextcloud"
 
 #: src/cc-accounts.c
 msgid "Connect iCloud"
-msgstr ""
+msgstr "Koble til iCloud"
 
 #: src/cc-accounts.c
 msgid "Add a CalDAV Account"
@@ -239,24 +244,30 @@ msgid ""
 "there: the keyring keeps only the permission to reach your calendars, which "
 "you can take back in your Google Account."
 msgstr ""
+"Googles påloggingsside åpnes i nettleseren. Google-passordet ditt blir "
+"værende der: nøkkelringen lagrer bare tillatelsen til å nå kalenderne dine, "
+"som du kan trekke tilbake i Google-kontoen din."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
-msgstr ""
+msgstr "Apple-_konto"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr ""
+msgstr "Appspesifikt _passord"
 
 #: src/cc-accounts.c
 msgid ""
 "Not your Apple Account password: create one at account.apple.com, under Sign-"
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
+"Ikke passordet til Apple-kontoen din: opprett et på account.apple.com under "
+"Pålogging og sikkerhet › Appspesifikke passord. Det krever "
+"tofaktorautentisering."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
-msgstr ""
+msgstr "Slik oppretter du et appspesifikt passord"
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -267,9 +278,8 @@ msgid "_User"
 msgstr "_Bruker"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "App _Password"
-msgstr "_Passord"
+msgstr "App-_passord"
 
 #: src/cc-accounts.c
 msgid "_Password"
@@ -280,10 +290,12 @@ msgid ""
 "Create an app password in Nextcloud under Settings › Security › Devices & "
 "sessions."
 msgstr ""
+"Opprett et app-passord i Nextcloud under Innstillinger › Sikkerhet › Enheter "
+"og økter."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"
-msgstr ""
+msgstr "Logg på med _Google"
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -291,28 +303,27 @@ msgstr "_Finn kalendere"
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
-msgstr ""
+msgstr "Åpne påloggingssiden igjen"
 
 #: src/cc-accounts.c
 msgid "_Google…"
-msgstr ""
+msgstr "_Google …"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
-msgstr ""
+msgstr "_Nextcloud …"
 
 #: src/cc-accounts.c
 msgid "_iCloud…"
-msgstr ""
+msgstr "_iCloud …"
 
 #: src/cc-accounts.c
 msgid "Other _CalDAV Server…"
-msgstr ""
+msgstr "Annen _CalDAV-tjener …"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "Add _Account"
-msgstr "Legg til _CalDAV-konto …"
+msgstr "Legg til _konto"
 
 #: src/cc-accounts.c
 msgid "Calendars and Accounts"
@@ -339,11 +350,6 @@ msgctxt "event"
 msgid "all day"
 msgstr "hele dagen"
 
-#: src/cc-app.c
-#, c-format
-msgid "%s could not be read; it is left as it is until it can"
-msgstr "Kunne ikke lese %s; den blir stående som den er til det går"
-
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Time and calendar"
 msgstr "Tid og kalender"
@@ -362,15 +368,15 @@ msgstr "Fullstendig"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Cyan LCD"
-msgstr ""
+msgstr "Cyan LCD"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Red LED"
-msgstr ""
+msgstr "Rød LED"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Monochrome"
-msgstr ""
+msgstr "Monokrom"
 
 #: src/cc-app.c
 msgid "Could not save the settings"
@@ -394,16 +400,15 @@ msgstr "_Oppsett"
 
 #: src/cc-app.c
 msgid "S_tyle"
-msgstr ""
+msgstr "_Stil"
 
 #: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "_24-timersklokke"
 
 #: src/cc-app.c
-#, fuzzy
 msgid "Blin_k seconds"
-msgstr "Vis sekunder"
+msgstr "_Blinkende sekunder"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -426,18 +431,16 @@ msgid "Personal"
 msgstr "Personlig"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not drop the change"
-msgstr "Kunne ikke eksportere kalenderen"
+msgstr "Kunne ikke forkaste endringen"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not restore the change"
-msgstr "Kunne ikke eksportere kalenderen"
+msgstr "Kunne ikke gjenopprette endringen"
 
 #: src/cc-conflicts.c
 msgid "The change was restored, but its kept copy could not be removed"
-msgstr ""
+msgstr "Endringen ble gjenopprettet, men den lagrede kopien kunne ikke fjernes"
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c
@@ -447,67 +450,65 @@ msgstr "Hendelse"
 
 #: src/cc-conflicts.c
 msgid "Made here"
-msgstr ""
+msgstr "Gjort her"
 
 #: src/cc-conflicts.c
 msgid "Now, from the server"
-msgstr ""
+msgstr "Nå, fra tjeneren"
 
 #: src/cc-conflicts.c
 msgid "Now: deleted"
-msgstr ""
+msgstr "Nå: slettet"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Title"
-msgstr "_Tittel"
+msgstr "Tittel"
 
 #: src/cc-conflicts.c
 msgid "When"
-msgstr ""
+msgstr "Når"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Repeats"
-msgstr "_Gjentas"
+msgstr "Gjentas"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Place"
-msgstr "Ste_d"
+msgstr "Sted"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Notes"
-msgstr "_Notater"
+msgstr "Notater"
 
 #: src/cc-conflicts.c
 msgid "Keep the Server’s"
-msgstr ""
+msgstr "Behold tjenerens"
 
 #: src/cc-conflicts.c
 msgid "Keep It Deleted"
-msgstr ""
+msgstr "Behold som slettet"
 
 #: src/cc-conflicts.c
 msgid "Use Mine"
-msgstr ""
+msgstr "Bruk min"
 
 #: src/cc-conflicts.c
 #, c-format
 msgid "Changes Replaced in “%s”"
-msgstr ""
+msgstr "Erstattede endringer i «%s»"
 
 #: src/cc-conflicts.c
 msgid ""
 "These changes were made here while the server changed the same events. The "
 "server’s version is in the calendar now; choose which one stays."
 msgstr ""
+"Disse endringene ble gjort her mens tjeneren endret de samme hendelsene. "
+"Tjenerens versjon ligger nå i kalenderen; velg hvilken som skal bli."
 
 #: src/cc-conflicts.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read %s: %s"
-msgstr "Kunne ikke nå kalenderne: %s"
+msgstr "Kunne ikke lese %s: %s"
 
 #: src/cc-dockapp.c
 msgid "Open Calendar"
@@ -523,16 +524,15 @@ msgstr "Oppsett"
 
 #: src/cc-dockapp.c
 msgid "Style"
-msgstr ""
+msgstr "Stil"
 
 #: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "24-timersklokke"
 
 #: src/cc-dockapp.c
-#, fuzzy
 msgid "Blink seconds"
-msgstr "Vis sekunder"
+msgstr "Blinkende sekunder"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
@@ -760,36 +760,36 @@ msgstr[1] "+%d hendelser"
 #, c-format
 msgctxt "face"
 msgid "Total: %d"
-msgstr ""
+msgstr "Totalt: %d"
 
 #. TRANSLATORS: time to go in days, hours and minutes on the 56 px
 #. * face, eg. "28d 03h 17m": one letter per unit
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh %02dm"
-msgstr "om %d t %02d"
+msgstr "%dd %02dt %02dm"
 
 #. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh"
-msgstr "om %d t %02d"
+msgstr "%dd %02dt"
 
 #. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dh %02dm"
-msgstr "om %d t %02d"
+msgstr "%dt %02dm"
 
 #. TRANSLATORS: time to go in minutes, eg. "17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dm"
-msgstr "%d til"
+msgstr "%dm"
 
 #: src/cc-face.c
 msgctxt "face"
@@ -803,67 +803,68 @@ msgstr "AGENDA"
 
 #: src/cc-google.c
 msgid "This page does not belong to the sign-in under way."
-msgstr ""
+msgstr "Denne siden hører ikke til påloggingen som pågår."
 
 #: src/cc-google.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
-msgstr ""
+msgstr "For mange returer fra en annen pålogging; prøv igjen"
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
-msgstr ""
+msgstr "Påloggingen ble avbrutt i nettleseren"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google refused the sign-in: %s"
-msgstr ""
+msgstr "Google avviste påloggingen: %s"
 
 #: src/cc-google.c
 msgid "no code"
-msgstr ""
+msgstr "ingen kode"
 
 #: src/cc-google.c
 msgid "Signed in. You can close this page and go back to the calendar."
-msgstr ""
+msgstr "Pålogget. Du kan lukke denne siden og gå tilbake til kalenderen."
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
-msgstr ""
+msgstr "Påloggingen ble ikke fullført innen %d minutter"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply does not name the account"
-msgstr ""
+msgstr "Svaret fra Google oppgir ikke kontoen"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr ""
+msgstr "Google godtar ikke lenger denne påloggingen (%s); logg på igjen"
 
 #: src/cc-google.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "%s: the server answered %u %s"
 msgid "Google answered %u %s"
-msgstr "%s: tjeneren svarte %u %s"
+msgstr "Google svarte %u %s"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no access token"
-msgstr ""
+msgstr "Svaret fra Google inneholder ingen tilgangstoken"
 
 #: src/cc-google.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr ""
+"Påloggingen ga ikke tilgang til kalenderne; logg på igjen og gi tilgang"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no refresh token"
-msgstr ""
+msgstr "Svaret fra Google inneholder ingen oppdateringstoken"
 
 #: src/cc-popup.c
 #, c-format
@@ -902,9 +903,8 @@ msgid "No events"
 msgstr "Ingen hendelser"
 
 #: src/cc-popup.c
-#, fuzzy
 msgid "Close"
-msgstr "_Lukk"
+msgstr "Lukk"
 
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
@@ -1001,9 +1001,9 @@ msgid "%s: no calendar of events there"
 msgstr "%s: det finnes ingen hendelseskalender der"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not move %s to %s: %s\n"
-msgstr "Kunne ikke nå kalenderne: %s"
+msgstr "Kunne ikke flytte %s til %s: %s\n"
 
 #: src/cc-sync.c
 #, c-format
@@ -1036,12 +1036,12 @@ msgstr[1] "%u hendelser på tjeneren kunne ikke leses"
 #: src/cc-sync.c
 #, c-format
 msgid "This build cannot sign in to Google: it has no client ID"
-msgstr ""
+msgstr "Denne versjonen kan ikke logge på Google: den mangler klient-ID"
 
 #: src/cc-sync.c
 #, c-format
 msgid "Google sign-in of %s"
-msgstr ""
+msgstr "Google-pålogging for %s"
 
 #: src/cc-sync.c
 #, c-format
@@ -1049,10 +1049,10 @@ msgid "%s: %s; starting over\n"
 msgstr "%s: %s; begynner på nytt\n"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "The password of %s is not in the keyring"
 msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "Passordet for %s er ikke i nøkkelringen"
+msgstr "Google-påloggingen for %s er ikke i nøkkelringen; logg på igjen"
 
 #: src/cc-sync.c
 #, c-format
@@ -1091,7 +1091,7 @@ msgstr "NAVN"
 
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
-msgstr ""
+msgstr "Logg på en Google-konto i nettleseren og list opp kalenderne dens"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:39-0300\n"
+"POT-Creation-Date: 2026-12-13 14:11-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -59,9 +59,9 @@ msgid "Synced on %s"
 msgstr "סונכרן ב־%s"
 
 #: src/cc-accounts.c
-#, fuzzy, c-format
+#, c-format
 msgid "%s. The server replaced changes made here"
-msgstr "%s. השינויים שהשרת החליף שמורים ב־%s"
+msgstr "%s. השרת החליף שינויים שבוצעו כאן"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
@@ -70,7 +70,7 @@ msgstr "טרם סונכרן"
 #: src/cc-accounts.c
 #, c-format
 msgid "Google · %s"
-msgstr ""
+msgstr "Google · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -123,12 +123,17 @@ msgstr "שם לוח השנה"
 
 #: src/cc-accounts.c
 msgid "Review Changes…"
-msgstr ""
+msgstr "סקירת השינויים…"
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Delete “%s”"
 msgstr "מחיקת \"%s\""
+
+#: src/cc-accounts.c src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr "לא ניתן לקרוא את %s; הוא נשאר כפי שהוא עד שיהיה ניתן"
 
 #: src/cc-accounts.c
 msgid "New Calendar"
@@ -182,20 +187,20 @@ msgstr "לא ניתן לגשת ללוחות השנה: %s"
 
 #: src/cc-accounts.c
 msgid "the sign-in stopped"
-msgstr ""
+msgstr "ההתחברות נעצרה"
 
 #: src/cc-accounts.c
 msgid "Sign in to Google in the browser, then come back here."
-msgstr ""
+msgstr "יש להתחבר ל־Google בדפדפן ולאחר מכן לחזור לכאן."
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Could not open the browser (%s). Open the sign-in page with the link."
-msgstr ""
+msgstr "לא ניתן לפתוח את הדפדפן (%s). אפשר לפתוח את דף ההתחברות דרך הקישור."
 
 #: src/cc-accounts.c
 msgid "Opening Google’s sign-in page…"
-msgstr ""
+msgstr "דף ההתחברות של Google נפתח…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -212,15 +217,15 @@ msgstr "לא ניתן לשמור את הססמה בצרור המפתחות"
 
 #: src/cc-accounts.c
 msgid "Connect Google"
-msgstr ""
+msgstr "חיבור Google"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
-msgstr ""
+msgstr "חיבור Nextcloud"
 
 #: src/cc-accounts.c
 msgid "Connect iCloud"
-msgstr ""
+msgstr "חיבור iCloud"
 
 #: src/cc-accounts.c
 msgid "Add a CalDAV Account"
@@ -236,24 +241,29 @@ msgid ""
 "there: the keyring keeps only the permission to reach your calendars, which "
 "you can take back in your Google Account."
 msgstr ""
+"דף ההתחברות של Google ייפתח בדפדפן. הססמה שלך ל־Google נשארת שם: צרור "
+"המפתחות שומר רק את ההרשאה לגשת ללוחות השנה שלך, ואפשר לבטל אותה בחשבון "
+"Google שלך."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
-msgstr ""
+msgstr "ח_שבון Apple"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr ""
+msgstr "_ססמה ספציפית ליישום"
 
 #: src/cc-accounts.c
 msgid ""
 "Not your Apple Account password: create one at account.apple.com, under Sign-"
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
+"זו לא הססמה של חשבון Apple שלך: אפשר ליצור ססמה כזו ב־account.apple.com, תחת "
+"התחברות ואבטחה › סיסמאות ספציפיות ליישום. נדרש אימות בשני גורמים."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
-msgstr ""
+msgstr "איך ליצור ססמה ספציפית ליישום"
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -264,9 +274,8 @@ msgid "_User"
 msgstr "_משתמש"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "App _Password"
-msgstr "_ססמה"
+msgstr "_ססמת יישומון"
 
 #: src/cc-accounts.c
 msgid "_Password"
@@ -276,11 +285,11 @@ msgstr "_ססמה"
 msgid ""
 "Create an app password in Nextcloud under Settings › Security › Devices & "
 "sessions."
-msgstr ""
+msgstr "יש ליצור ססמת יישומון ב־Nextcloud תחת הגדרות › אבטחה › התקנים והפעלות."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"
-msgstr ""
+msgstr "ה_תחברות עם Google"
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -288,28 +297,27 @@ msgstr "_חיפוש לוחות שנה"
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
-msgstr ""
+msgstr "פתיחת דף ההתחברות מחדש"
 
 #: src/cc-accounts.c
 msgid "_Google…"
-msgstr ""
+msgstr "_Google…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
-msgstr ""
+msgstr "_Nextcloud…"
 
 #: src/cc-accounts.c
 msgid "_iCloud…"
-msgstr ""
+msgstr "_iCloud…"
 
 #: src/cc-accounts.c
 msgid "Other _CalDAV Server…"
-msgstr ""
+msgstr "שרת _CalDAV אחר…"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "Add _Account"
-msgstr "הוספת חשבון _CalDAV…"
+msgstr "_הוספת חשבון"
 
 #: src/cc-accounts.c
 msgid "Calendars and Accounts"
@@ -336,11 +344,6 @@ msgctxt "event"
 msgid "all day"
 msgstr "כל היום"
 
-#: src/cc-app.c
-#, c-format
-msgid "%s could not be read; it is left as it is until it can"
-msgstr "לא ניתן לקרוא את %s; הוא נשאר כפי שהוא עד שיהיה ניתן"
-
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Time and calendar"
 msgstr "שעה ולוח שנה"
@@ -359,15 +362,15 @@ msgstr "מלא"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Cyan LCD"
-msgstr ""
+msgstr "LCD ציאן"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Red LED"
-msgstr ""
+msgstr "LED אדום"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Monochrome"
-msgstr ""
+msgstr "מונוכרום"
 
 #: src/cc-app.c
 msgid "Could not save the settings"
@@ -391,16 +394,15 @@ msgstr "_פריסה"
 
 #: src/cc-app.c
 msgid "S_tyle"
-msgstr ""
+msgstr "_סגנון"
 
 #: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "שעון _24 שעות"
 
 #: src/cc-app.c
-#, fuzzy
 msgid "Blin_k seconds"
-msgstr "הצגת שניות"
+msgstr "_הבהוב שניות"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -423,18 +425,16 @@ msgid "Personal"
 msgstr "אישי"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not drop the change"
-msgstr "לא ניתן לייצא את לוח השנה"
+msgstr "לא ניתן להשליך את השינוי"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not restore the change"
-msgstr "לא ניתן לייצא את לוח השנה"
+msgstr "לא ניתן לשחזר את השינוי"
 
 #: src/cc-conflicts.c
 msgid "The change was restored, but its kept copy could not be removed"
-msgstr ""
+msgstr "השינוי שוחזר, אבל לא ניתן להסיר את העותק השמור שלו"
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c
@@ -444,67 +444,65 @@ msgstr "אירוע"
 
 #: src/cc-conflicts.c
 msgid "Made here"
-msgstr ""
+msgstr "בוצע כאן"
 
 #: src/cc-conflicts.c
 msgid "Now, from the server"
-msgstr ""
+msgstr "כעת, מהשרת"
 
 #: src/cc-conflicts.c
 msgid "Now: deleted"
-msgstr ""
+msgstr "כעת: נמחק"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Title"
-msgstr "כ_ותרת"
+msgstr "כותרת"
 
 #: src/cc-conflicts.c
 msgid "When"
-msgstr ""
+msgstr "מתי"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Repeats"
-msgstr "ח_זרה"
+msgstr "חזרה"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Place"
-msgstr "_מקום"
+msgstr "מקום"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Notes"
-msgstr "ה_ערות"
+msgstr "הערות"
 
 #: src/cc-conflicts.c
 msgid "Keep the Server’s"
-msgstr ""
+msgstr "שמירת הגרסה של השרת"
 
 #: src/cc-conflicts.c
 msgid "Keep It Deleted"
-msgstr ""
+msgstr "השארת המחיקה"
 
 #: src/cc-conflicts.c
 msgid "Use Mine"
-msgstr ""
+msgstr "שימוש בגרסה שלי"
 
 #: src/cc-conflicts.c
 #, c-format
 msgid "Changes Replaced in “%s”"
-msgstr ""
+msgstr "שינויים שהוחלפו ב־\"%s\""
 
 #: src/cc-conflicts.c
 msgid ""
 "These changes were made here while the server changed the same events. The "
 "server’s version is in the calendar now; choose which one stays."
 msgstr ""
+"השינויים האלה בוצעו כאן בזמן שהשרת שינה את אותם האירועים. הגרסה של השרת "
+"נמצאת כעת בלוח השנה; יש לבחור איזו מהן תישאר."
 
 #: src/cc-conflicts.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read %s: %s"
-msgstr "לא ניתן לגשת ללוחות השנה: %s"
+msgstr "לא ניתן לקרוא את %s: %s"
 
 #: src/cc-dockapp.c
 msgid "Open Calendar"
@@ -520,16 +518,15 @@ msgstr "פריסה"
 
 #: src/cc-dockapp.c
 msgid "Style"
-msgstr ""
+msgstr "סגנון"
 
 #: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "שעון 24 שעות"
 
 #: src/cc-dockapp.c
-#, fuzzy
 msgid "Blink seconds"
-msgstr "הצגת שניות"
+msgstr "הבהוב שניות"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
@@ -759,36 +756,36 @@ msgstr[3] "+%d אירועים"
 #, c-format
 msgctxt "face"
 msgid "Total: %d"
-msgstr ""
+msgstr "סה״כ: %d"
 
 #. TRANSLATORS: time to go in days, hours and minutes on the 56 px
 #. * face, eg. "28d 03h 17m": one letter per unit
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh %02dm"
-msgstr "בעוד %d ש׳ %02d"
+msgstr "%dי׳ %02dש׳ %02dד׳"
 
 #. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh"
-msgstr "בעוד %d ש׳ %02d"
+msgstr "%dי׳ %02dש׳"
 
 #. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dh %02dm"
-msgstr "בעוד %d ש׳ %02d"
+msgstr "%dש׳ %02dד׳"
 
 #. TRANSLATORS: time to go in minutes, eg. "17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dm"
-msgstr "עוד %d"
+msgstr "%dד׳"
 
 #: src/cc-face.c
 msgctxt "face"
@@ -802,67 +799,67 @@ msgstr "סדר יום"
 
 #: src/cc-google.c
 msgid "This page does not belong to the sign-in under way."
-msgstr ""
+msgstr "הדף הזה אינו שייך להתחברות הנוכחית."
 
 #: src/cc-google.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
-msgstr ""
+msgstr "יותר מדי חזרות מהתחברות אחרת; יש לנסות שוב"
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
-msgstr ""
+msgstr "ההתחברות בוטלה בדפדפן"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google refused the sign-in: %s"
-msgstr ""
+msgstr "Google דחתה את ההתחברות: %s"
 
 #: src/cc-google.c
 msgid "no code"
-msgstr ""
+msgstr "אין קוד הרשאה"
 
 #: src/cc-google.c
 msgid "Signed in. You can close this page and go back to the calendar."
-msgstr ""
+msgstr "ההתחברות הצליחה. אפשר לסגור את הדף הזה ולחזור ללוח השנה."
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
-msgstr ""
+msgstr "ההתחברות לא הסתיימה תוך %d דקות"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply does not name the account"
-msgstr ""
+msgstr "התשובה של Google אינה מציינת את החשבון"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr ""
+msgstr "Google כבר לא מקבלת את ההתחברות הזו (%s); יש להתחבר שוב"
 
 #: src/cc-google.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "%s: the server answered %u %s"
 msgid "Google answered %u %s"
-msgstr "%s: השרת השיב %u %s"
+msgstr "Google השיבה %u %s"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no access token"
-msgstr ""
+msgstr "התשובה של Google אינה כוללת אסימון גישה"
 
 #: src/cc-google.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
-msgstr ""
+msgstr "ההתחברות לא העניקה גישה ללוחות השנה; יש להתחבר שוב ולאשר את הגישה"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no refresh token"
-msgstr ""
+msgstr "התשובה של Google אינה כוללת אסימון רענון"
 
 #: src/cc-popup.c
 #, c-format
@@ -903,9 +900,8 @@ msgid "No events"
 msgstr "אין אירועים"
 
 #: src/cc-popup.c
-#, fuzzy
 msgid "Close"
-msgstr "_סגירה"
+msgstr "סגירה"
 
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
@@ -1001,9 +997,9 @@ msgid "%s: no calendar of events there"
 msgstr "%s: אין שם לוח שנה של אירועים"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not move %s to %s: %s\n"
-msgstr "לא ניתן לגשת ללוחות השנה: %s"
+msgstr "לא ניתן להעביר את %s אל %s: %s\n"
 
 #: src/cc-sync.c
 #, c-format
@@ -1037,12 +1033,12 @@ msgstr[3] "לא ניתן לקרוא %u אירועים בשרת"
 #: src/cc-sync.c
 #, c-format
 msgid "This build cannot sign in to Google: it has no client ID"
-msgstr ""
+msgstr "גרסה זו אינה יכולה להתחבר ל־Google: אין לה מזהה לקוח"
 
 #: src/cc-sync.c
 #, c-format
 msgid "Google sign-in of %s"
-msgstr ""
+msgstr "התחברות Google של %s"
 
 #: src/cc-sync.c
 #, c-format
@@ -1050,10 +1046,10 @@ msgid "%s: %s; starting over\n"
 msgstr "%s: %s; מתחילים מחדש\n"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "The password of %s is not in the keyring"
 msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "הססמה של %s אינה בצרור המפתחות"
+msgstr "התחברות ה־Google של %s אינה בצרור המפתחות; יש להתחבר שוב"
 
 #: src/cc-sync.c
 #, c-format
@@ -1092,7 +1088,7 @@ msgstr "שם"
 
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
-msgstr ""
+msgstr "התחברות לחשבון Google בדפדפן והצגת לוחות השנה שלו"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

@@ -18,9 +18,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/popup.png" width="100%" alt="Big WindowMaker no X11: o ponteiro parado sobre o ladrilho do Dock (sábado, 12 de dezembro de 2026, até 23:00, mais um evento) abre a agenda com o mês e os compromissos Agora (22:00 a 23:00) e Mais tarde hoje (23:30, Backup semanal), e os botões Novo evento e Abrir calendário">
+  <img src="docs/screenshots/popup.png" width="100%" alt="Big WindowMaker no X11: o ponteiro parado sobre o ladrilho do Dock (14:19, domingo, 13 de dezembro) abre a agenda com o mês e os compromissos Agora (14:00 a 15:30, Revisão do projeto), Mais tarde hoje (19:30, Jantar com a família; 22:00, Backup semanal) e Amanhã (09:00, Reunião de equipe), e os botões Novo evento e Abrir calendário">
 </p>
-<p align="center"><sub>O ponteiro parado sobre o ladrilho mostra o mês e o que falta hoje (captura da versão 0.1).</sub></p>
+<p align="center"><sub>O ponteiro parado sobre o ladrilho mostra o mês, o que falta hoje e o que vem amanhã.</sub></p>
 
 ## 📑 Sumário
 
@@ -56,16 +56,15 @@ hora, a data e o próximo compromisso num ladrilho de 64 px e abre um calendári
 
 ## 📸 Capturas
 
-Capturas de uma VM com o Big WindowMaker instalado (1280×800, sessão X11), versão 0.1.0. Na 0.2.0, o ladrilho ganhou o
-visual novo e o menu, *Estilo* e *Piscar os segundos* (no lugar de *Mostrar segundos*).
+Capturas da versão 0.2.0 no Big WindowMaker (1280×800, sessão X11).
 
 | | |
 |---|---|
-| ![Calendário na vista Mês de dezembro de 2026: o dia 12 marcado em vermelho, reuniões às segundas, Natal nos dias 24 e 25, e à esquerda o mês pequeno e a lista Calendários com Pessoal](docs/screenshots/calendar.png) | ![Calendário na vista Semana de 6 a 12 de dezembro: a linha vermelha da hora atual e o compromisso Jantar com a família das 22:00 às 23:00 no sábado](docs/screenshots/calendar-week.png) |
+| ![Calendário na vista Mês de dezembro de 2026: o dia 13 marcado em vermelho, reuniões às segundas, a entrega e o dentista no dia 16, a ceia e o Natal nos dias 24 e 25, e à esquerda o mês pequeno e a lista Calendários com Pessoal e Trabalho](docs/screenshots/calendar.png) | ![Calendário na vista Semana de 13 a 19 de dezembro: a linha vermelha da hora atual sobre a Revisão do projeto no domingo, a Reunião de equipe na segunda, e a Entrega da versão e o Dentista na quarta](docs/screenshots/calendar-week.png) |
 | Vista Mês: os compromissos em cada dia | Vista Semana: a linha da hora atual |
 
 <p align="center">
-  <img src="docs/screenshots/menu.png" width="80%" alt="Menu do botão direito sobre o ladrilho: Relógio e Calendário, Abrir calendário, Novo evento, Layout, Relógio de 24 horas marcado, Mostrar segundos, Discreto (ocultar títulos dos eventos), Opções do Window Maker e Sobre">
+  <img src="docs/screenshots/menu.png" width="80%" alt="Menu do botão direito sobre o ladrilho: Relógio e Calendário, Abrir calendário, Novo evento, Layout, Estilo, Relógio de 24 horas marcado, Piscar os segundos, Discreto (ocultar títulos dos eventos), Opções do Window Maker e Sobre">
 </p>
 <p align="center"><sub>O botão direito no X11: abrir, novo evento, layout e as opções do ladrilho.</sub></p>
 
@@ -245,13 +244,17 @@ No menu do calendário, **Calendários e contas…**:
 - **Assinar…**: um endereço `https://`, `http://`, `webcal://` ou `webcals://`; somente leitura, baixado de
   novo a cada hora (de 5 minutos a uma semana, chave `Refresh` em `calendars.conf`, em minutos). Os endereços
   `webcal://` e `webcals://` são baixados por https: um calendário que só existe em http usa o `http://`.
+  Um calendário do Outlook.com ou do Microsoft 365 entra assim, pelo link ICS que o Outlook publica
+  ([docs/contas.md](docs/contas.md#outlookcom-e-microsoft-365-somente-leitura)).
 - **Adicionar conta**: **Google…** (o login abre no navegador; o pacote precisa ter sido compilado com um
   cliente OAuth, veja [docs/google-oauth.md](docs/google-oauth.md)), **Nextcloud…**, **iCloud…** (com uma
   senha específica de app, nunca a senha da Conta Apple) ou **Outro servidor CalDAV…**; o programa procura
   os calendários da conta e você escolhe quais adicionar. Mudanças feitas aqui e no servidor vão para os
   dois lados. A senha só segue por https (ou para o próprio computador). Passo a passo de cada conta em
   [docs/contas.md](docs/contas.md).
-- **Sincronizar agora** (o botão de atualizar): roda a sincronização na hora.
+- **Sincronizar agora** (o botão de atualizar): roda a sincronização na hora e relê a lista inteira de
+  eventos de cada conta; as rodadas automáticas só a releem quando o servidor diz que o calendário mudou, e
+  ao menos uma vez por dia.
 
 Quando o mesmo evento muda aqui e no servidor, vale a versão do servidor e a sua fica guardada em
 `~/.local/state/big-wm-clock-calendar/conflicts/`; a linha da conta mostra **Revisar alterações…**, que põe

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:39-0300\n"
+"POT-Creation-Date: 2026-12-13 14:11-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -60,9 +60,9 @@ msgid "Synced on %s"
 msgstr "Sinkronizirano %s"
 
 #: src/cc-accounts.c
-#, fuzzy, c-format
+#, c-format
 msgid "%s. The server replaced changes made here"
-msgstr "%s. Promjene koje je poslužitelj zamijenio spremljene su u %s"
+msgstr "%s. Poslužitelj je zamijenio promjene napravljene ovdje"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
@@ -71,7 +71,7 @@ msgstr "Još nije sinkronizirano"
 #: src/cc-accounts.c
 #, c-format
 msgid "Google · %s"
-msgstr ""
+msgstr "Google · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -126,12 +126,19 @@ msgstr "Naziv kalendara"
 
 #: src/cc-accounts.c
 msgid "Review Changes…"
-msgstr ""
+msgstr "Pregledaj promjene…"
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Delete “%s”"
 msgstr "Obriši „%s“"
+
+#: src/cc-accounts.c src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr ""
+"Nije moguće pročitati %s; ostaje nepromijenjeno dok ga ne bude moguće "
+"pročitati"
 
 #: src/cc-accounts.c
 msgid "New Calendar"
@@ -185,20 +192,22 @@ msgstr "Nije moguće pristupiti kalendarima: %s"
 
 #: src/cc-accounts.c
 msgid "the sign-in stopped"
-msgstr ""
+msgstr "prijava je prekinuta"
 
 #: src/cc-accounts.c
 msgid "Sign in to Google in the browser, then come back here."
-msgstr ""
+msgstr "Prijavite se na Google u pregledniku, a zatim se vratite ovamo."
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Could not open the browser (%s). Open the sign-in page with the link."
 msgstr ""
+"Nije moguće otvoriti preglednik (%s). Otvorite stranicu za prijavu putem "
+"poveznice."
 
 #: src/cc-accounts.c
 msgid "Opening Google’s sign-in page…"
-msgstr ""
+msgstr "Otvaranje Googleove stranice za prijavu…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -215,15 +224,15 @@ msgstr "Nije moguće spremiti lozinku u skup ključeva"
 
 #: src/cc-accounts.c
 msgid "Connect Google"
-msgstr ""
+msgstr "Poveži Google"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
-msgstr ""
+msgstr "Poveži Nextcloud"
 
 #: src/cc-accounts.c
 msgid "Connect iCloud"
-msgstr ""
+msgstr "Poveži iCloud"
 
 #: src/cc-accounts.c
 msgid "Add a CalDAV Account"
@@ -239,24 +248,30 @@ msgid ""
 "there: the keyring keeps only the permission to reach your calendars, which "
 "you can take back in your Google Account."
 msgstr ""
+"Googleova stranica za prijavu otvara se u pregledniku. Vaša Google lozinka "
+"ostaje ondje: skup ključeva čuva samo dopuštenje za pristup vašim "
+"kalendarima, koje možete opozvati u svojem Google računu."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
-msgstr ""
+msgstr "_Apple račun"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr ""
+msgstr "_Lozinka za određenu aplikaciju"
 
 #: src/cc-accounts.c
 msgid ""
 "Not your Apple Account password: create one at account.apple.com, under Sign-"
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
+"To nije lozinka vašeg Apple računa: izradite je na account.apple.com, pod "
+"Prijava i sigurnost › Lozinke za određene aplikacije. Potrebna je "
+"dvofaktorska autentikacija."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
-msgstr ""
+msgstr "Kako izraditi lozinku specifičnu za aplikaciju"
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -267,9 +282,8 @@ msgid "_User"
 msgstr "_Korisnik"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "App _Password"
-msgstr "_Lozinka"
+msgstr "_Lozinka aplikacije"
 
 #: src/cc-accounts.c
 msgid "_Password"
@@ -280,10 +294,12 @@ msgid ""
 "Create an app password in Nextcloud under Settings › Security › Devices & "
 "sessions."
 msgstr ""
+"Izradite lozinku aplikacije u Nextcloudu pod Postavke › Sigurnost › Uređaji "
+"i sesije."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"
-msgstr ""
+msgstr "_Prijava putem Googlea"
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -291,28 +307,27 @@ msgstr "Pro_nađi kalendare"
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
-msgstr ""
+msgstr "Ponovno otvori stranicu za prijavu"
 
 #: src/cc-accounts.c
 msgid "_Google…"
-msgstr ""
+msgstr "_Google…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
-msgstr ""
+msgstr "_Nextcloud…"
 
 #: src/cc-accounts.c
 msgid "_iCloud…"
-msgstr ""
+msgstr "_iCloud…"
 
 #: src/cc-accounts.c
 msgid "Other _CalDAV Server…"
-msgstr ""
+msgstr "Drugi _CalDAV poslužitelj…"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "Add _Account"
-msgstr "Dodaj _CalDAV račun…"
+msgstr "_Dodaj račun"
 
 #: src/cc-accounts.c
 msgid "Calendars and Accounts"
@@ -339,13 +354,6 @@ msgctxt "event"
 msgid "all day"
 msgstr "cijeli dan"
 
-#: src/cc-app.c
-#, c-format
-msgid "%s could not be read; it is left as it is until it can"
-msgstr ""
-"Nije moguće pročitati %s; ostaje nepromijenjeno dok ga ne bude moguće "
-"pročitati"
-
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Time and calendar"
 msgstr "Vrijeme i kalendar"
@@ -364,15 +372,15 @@ msgstr "Potpuni"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Cyan LCD"
-msgstr ""
+msgstr "Cijan LCD"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Red LED"
-msgstr ""
+msgstr "Crveni LED"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Monochrome"
-msgstr ""
+msgstr "Monokromatski"
 
 #: src/cc-app.c
 msgid "Could not save the settings"
@@ -396,16 +404,15 @@ msgstr "_Izgled"
 
 #: src/cc-app.c
 msgid "S_tyle"
-msgstr ""
+msgstr "_Stil"
 
 #: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "_24-satni format"
 
 #: src/cc-app.c
-#, fuzzy
 msgid "Blin_k seconds"
-msgstr "Prikaži sekunde"
+msgstr "_Treptanje sekundi"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -428,18 +435,17 @@ msgid "Personal"
 msgstr "Osobni"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not drop the change"
-msgstr "Nije moguće izvesti kalendar"
+msgstr "Nije moguće odbaciti promjenu"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not restore the change"
-msgstr "Nije moguće izvesti kalendar"
+msgstr "Nije moguće vratiti promjenu"
 
 #: src/cc-conflicts.c
 msgid "The change was restored, but its kept copy could not be removed"
 msgstr ""
+"Promjena je vraćena, ali njezinu spremljenu kopiju nije moguće ukloniti"
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c
@@ -449,67 +455,65 @@ msgstr "Događaj"
 
 #: src/cc-conflicts.c
 msgid "Made here"
-msgstr ""
+msgstr "Promijenjeno ovdje"
 
 #: src/cc-conflicts.c
 msgid "Now, from the server"
-msgstr ""
+msgstr "Sada, s poslužitelja"
 
 #: src/cc-conflicts.c
 msgid "Now: deleted"
-msgstr ""
+msgstr "Sada: obrisano"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Title"
-msgstr "_Naslov"
+msgstr "Naslov"
 
 #: src/cc-conflicts.c
 msgid "When"
-msgstr ""
+msgstr "Kada"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Repeats"
-msgstr "Ponavl_janje"
+msgstr "Ponavljanje"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Place"
-msgstr "_Mjesto"
+msgstr "Mjesto"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Notes"
-msgstr "Bi_lješke"
+msgstr "Bilješke"
 
 #: src/cc-conflicts.c
 msgid "Keep the Server’s"
-msgstr ""
+msgstr "Zadrži verziju s poslužitelja"
 
 #: src/cc-conflicts.c
 msgid "Keep It Deleted"
-msgstr ""
+msgstr "Ostavi obrisano"
 
 #: src/cc-conflicts.c
 msgid "Use Mine"
-msgstr ""
+msgstr "Koristi moju"
 
 #: src/cc-conflicts.c
 #, c-format
 msgid "Changes Replaced in “%s”"
-msgstr ""
+msgstr "Zamijenjene promjene u „%s“"
 
 #: src/cc-conflicts.c
 msgid ""
 "These changes were made here while the server changed the same events. The "
 "server’s version is in the calendar now; choose which one stays."
 msgstr ""
+"Ove su promjene napravljene ovdje dok je poslužitelj mijenjao iste događaje. "
+"U kalendaru je sada verzija s poslužitelja; odaberite koja će ostati."
 
 #: src/cc-conflicts.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read %s: %s"
-msgstr "Nije moguće pristupiti kalendarima: %s"
+msgstr "Nije moguće pročitati %s: %s"
 
 #: src/cc-dockapp.c
 msgid "Open Calendar"
@@ -525,16 +529,15 @@ msgstr "Izgled"
 
 #: src/cc-dockapp.c
 msgid "Style"
-msgstr ""
+msgstr "Stil"
 
 #: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "24-satni format"
 
 #: src/cc-dockapp.c
-#, fuzzy
 msgid "Blink seconds"
-msgstr "Prikaži sekunde"
+msgstr "Treptanje sekundi"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
@@ -764,36 +767,36 @@ msgstr[2] "+%d događaja"
 #, c-format
 msgctxt "face"
 msgid "Total: %d"
-msgstr ""
+msgstr "Ukupno %d"
 
 #. TRANSLATORS: time to go in days, hours and minutes on the 56 px
 #. * face, eg. "28d 03h 17m": one letter per unit
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh %02dm"
-msgstr "za %d h %02d"
+msgstr "%dd %02dh %02dm"
 
 #. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh"
-msgstr "za %d h %02d"
+msgstr "%dd %02dh"
 
 #. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dh %02dm"
-msgstr "za %d h %02d"
+msgstr "%dh %02dm"
 
 #. TRANSLATORS: time to go in minutes, eg. "17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dm"
-msgstr "još %d"
+msgstr "%dm"
 
 #: src/cc-face.c
 msgctxt "face"
@@ -807,67 +810,70 @@ msgstr "PLAN"
 
 #: src/cc-google.c
 msgid "This page does not belong to the sign-in under way."
-msgstr ""
+msgstr "Ova stranica ne pripada prijavi koja je u tijeku."
 
 #: src/cc-google.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
-msgstr ""
+msgstr "Previše povrataka s druge prijave; pokušajte ponovno"
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
-msgstr ""
+msgstr "Prijava je otkazana u pregledniku"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google refused the sign-in: %s"
-msgstr ""
+msgstr "Google je odbio prijavu: %s"
 
 #: src/cc-google.c
 msgid "no code"
-msgstr ""
+msgstr "nema koda"
 
 #: src/cc-google.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr ""
+"Prijavljeni ste. Možete zatvoriti ovu stranicu i vratiti se u kalendar."
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
-msgstr ""
+msgstr "Prijava nije završena u roku od %d minuta"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply does not name the account"
-msgstr ""
+msgstr "Googleov odgovor ne navodi račun"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr ""
+msgstr "Google više ne prihvaća ovu prijavu (%s); prijavite se ponovno"
 
 #: src/cc-google.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "%s: the server answered %u %s"
 msgid "Google answered %u %s"
-msgstr "%s: poslužitelj je odgovorio %u %s"
+msgstr "Google je odgovorio %u %s"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no access token"
-msgstr ""
+msgstr "Googleov odgovor ne sadrži pristupni token"
 
 #: src/cc-google.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
 msgstr ""
+"Prijava nije dopustila pristup kalendarima; prijavite se ponovno i dopustite "
+"ga"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no refresh token"
-msgstr ""
+msgstr "Googleov odgovor ne sadrži token za osvježavanje"
 
 #: src/cc-popup.c
 #, c-format
@@ -907,9 +913,8 @@ msgid "No events"
 msgstr "Nema događaja"
 
 #: src/cc-popup.c
-#, fuzzy
 msgid "Close"
-msgstr "_Zatvori"
+msgstr "Zatvori"
 
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
@@ -1006,9 +1011,9 @@ msgid "%s: no calendar of events there"
 msgstr "%s: tamo nema kalendara događaja"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not move %s to %s: %s\n"
-msgstr "Nije moguće pristupiti kalendarima: %s"
+msgstr "Nije moguće premjestiti %s u %s: %s\n"
 
 #: src/cc-sync.c
 #, c-format
@@ -1042,12 +1047,12 @@ msgstr[2] "Nije moguće pročitati %u događaja na poslužitelju"
 #: src/cc-sync.c
 #, c-format
 msgid "This build cannot sign in to Google: it has no client ID"
-msgstr ""
+msgstr "Ova verzija ne može se prijaviti na Google: nema ID klijenta"
 
 #: src/cc-sync.c
 #, c-format
 msgid "Google sign-in of %s"
-msgstr ""
+msgstr "Google prijava za %s"
 
 #: src/cc-sync.c
 #, c-format
@@ -1055,10 +1060,10 @@ msgid "%s: %s; starting over\n"
 msgstr "%s: %s; počinje se ispočetka\n"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "The password of %s is not in the keyring"
 msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "Lozinka za %s nije u skupu ključeva"
+msgstr "Google prijava za %s nije u skupu ključeva; prijavite se ponovno"
 
 #: src/cc-sync.c
 #, c-format
@@ -1099,7 +1104,7 @@ msgstr "IME"
 
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
-msgstr ""
+msgstr "Prijavi se na Google račun u pregledniku i ispiši njegove kalendare"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

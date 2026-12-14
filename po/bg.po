@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:39-0300\n"
+"POT-Creation-Date: 2026-12-13 14:11-0300\n"
 "PO-Revision-Date: 2026-12-11 21:51-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -60,9 +60,9 @@ msgid "Synced on %s"
 msgstr "Синхронизиран на %s"
 
 #: src/cc-accounts.c
-#, fuzzy, c-format
+#, c-format
 msgid "%s. The server replaced changes made here"
-msgstr "%s. Промените, заменени от сървъра, са запазени в %s"
+msgstr "%s. Сървърът замени промени, направени тук"
 
 #: src/cc-accounts.c
 msgid "Not synced yet"
@@ -71,7 +71,7 @@ msgstr "Още не е синхронизиран"
 #: src/cc-accounts.c
 #, c-format
 msgid "Google · %s"
-msgstr ""
+msgstr "Google · %s"
 
 #: src/cc-accounts.c
 #, c-format
@@ -125,12 +125,18 @@ msgstr "Име на календара"
 
 #: src/cc-accounts.c
 msgid "Review Changes…"
-msgstr ""
+msgstr "Преглед на промените…"
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Delete “%s”"
 msgstr "Изтриване на „%s“"
+
+#: src/cc-accounts.c src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
+msgstr ""
+"%s не може да бъде прочетен; остава непроменен, докато това не стане възможно"
 
 #: src/cc-accounts.c
 msgid "New Calendar"
@@ -184,20 +190,22 @@ msgstr "Няма достъп до календарите: %s"
 
 #: src/cc-accounts.c
 msgid "the sign-in stopped"
-msgstr ""
+msgstr "входът беше прекъснат"
 
 #: src/cc-accounts.c
 msgid "Sign in to Google in the browser, then come back here."
-msgstr ""
+msgstr "Влезте в Google през браузъра и после се върнете тук."
 
 #: src/cc-accounts.c
 #, c-format
 msgid "Could not open the browser (%s). Open the sign-in page with the link."
 msgstr ""
+"Неуспешно отваряне на браузъра (%s). Отворете страницата за вход чрез "
+"връзката."
 
 #: src/cc-accounts.c
 msgid "Opening Google’s sign-in page…"
-msgstr ""
+msgstr "Отваряне на страницата за вход в Google…"
 
 #: src/cc-accounts.c
 msgid "Looking for calendars…"
@@ -214,15 +222,15 @@ msgstr "Неуспешно запазване на паролата в ключ�
 
 #: src/cc-accounts.c
 msgid "Connect Google"
-msgstr ""
+msgstr "Свързване с Google"
 
 #: src/cc-accounts.c
 msgid "Connect Nextcloud"
-msgstr ""
+msgstr "Свързване с Nextcloud"
 
 #: src/cc-accounts.c
 msgid "Connect iCloud"
-msgstr ""
+msgstr "Свързване с iCloud"
 
 #: src/cc-accounts.c
 msgid "Add a CalDAV Account"
@@ -238,24 +246,30 @@ msgid ""
 "there: the keyring keeps only the permission to reach your calendars, which "
 "you can take back in your Google Account."
 msgstr ""
+"Страницата за вход в Google се отваря в браузъра. Паролата ви за Google "
+"остава там: ключодържателят пази само разрешението за достъп до календарите "
+"ви, което можете да оттеглите от профила си в Google."
 
 #: src/cc-accounts.c
 msgid "Apple Acco_unt"
-msgstr ""
+msgstr "Apple _акаунт"
 
 #: src/cc-accounts.c
 msgid "App-Specific _Password"
-msgstr ""
+msgstr "_Парола за конкретно приложение"
 
 #: src/cc-accounts.c
 msgid ""
 "Not your Apple Account password: create one at account.apple.com, under Sign-"
 "In and Security › App-Specific Passwords. It needs two-factor authentication."
 msgstr ""
+"Това не е паролата за вашия Apple акаунт: създайте такава на "
+"account.apple.com, в раздела Sign-In and Security › App-Specific Passwords. "
+"Изисква се двуфакторно удостоверяване."
 
 #: src/cc-accounts.c
 msgid "How to create an app-specific password"
-msgstr ""
+msgstr "Как да създадете парола за конкретно приложение"
 
 #: src/cc-accounts.c
 msgid "_Server"
@@ -266,9 +280,8 @@ msgid "_User"
 msgstr "_Потребител"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "App _Password"
-msgstr "Па_рола"
+msgstr "Па_рола за приложение"
 
 #: src/cc-accounts.c
 msgid "_Password"
@@ -279,10 +292,12 @@ msgid ""
 "Create an app password in Nextcloud under Settings › Security › Devices & "
 "sessions."
 msgstr ""
+"Създайте парола за приложение в Nextcloud от Настройки › Сигурност › "
+"Устройства и сесии."
 
 #: src/cc-accounts.c
 msgid "_Sign In with Google"
-msgstr ""
+msgstr "_Вход с Google"
 
 #: src/cc-accounts.c
 msgid "_Find Calendars"
@@ -290,28 +305,27 @@ msgstr "_Търсене на календари"
 
 #: src/cc-accounts.c
 msgid "Open the sign-in page again"
-msgstr ""
+msgstr "Повторно отваряне на страницата за вход"
 
 #: src/cc-accounts.c
 msgid "_Google…"
-msgstr ""
+msgstr "_Google…"
 
 #: src/cc-accounts.c
 msgid "_Nextcloud…"
-msgstr ""
+msgstr "_Nextcloud…"
 
 #: src/cc-accounts.c
 msgid "_iCloud…"
-msgstr ""
+msgstr "_iCloud…"
 
 #: src/cc-accounts.c
 msgid "Other _CalDAV Server…"
-msgstr ""
+msgstr "Друг сървър _CalDAV…"
 
 #: src/cc-accounts.c
-#, fuzzy
 msgid "Add _Account"
-msgstr "Добавяне на регистрация в _CalDAV…"
+msgstr "_Добавяне на регистрация"
 
 #: src/cc-accounts.c
 msgid "Calendars and Accounts"
@@ -338,12 +352,6 @@ msgctxt "event"
 msgid "all day"
 msgstr "цял ден"
 
-#: src/cc-app.c
-#, c-format
-msgid "%s could not be read; it is left as it is until it can"
-msgstr ""
-"%s не може да бъде прочетен; остава непроменен, докато това не стане възможно"
-
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Time and calendar"
 msgstr "Час и календар"
@@ -362,15 +370,15 @@ msgstr "Пълен"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Cyan LCD"
-msgstr ""
+msgstr "Синьо-зелен LCD"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Red LED"
-msgstr ""
+msgstr "Червен LED"
 
 #: src/cc-app.c src/cc-dockapp.c
 msgid "Monochrome"
-msgstr ""
+msgstr "Монохромен"
 
 #: src/cc-app.c
 msgid "Could not save the settings"
@@ -394,16 +402,15 @@ msgstr "_Изглед"
 
 #: src/cc-app.c
 msgid "S_tyle"
-msgstr ""
+msgstr "_Стил"
 
 #: src/cc-app.c
 msgid "_24-hour clock"
 msgstr "_24-часов формат"
 
 #: src/cc-app.c
-#, fuzzy
 msgid "Blin_k seconds"
-msgstr "Показване на секундите"
+msgstr "_Мигащи секунди"
 
 #: src/cc-app.c
 msgid "_Discreet (hide event titles)"
@@ -426,18 +433,17 @@ msgid "Personal"
 msgstr "Личен"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not drop the change"
-msgstr "Неуспешно изнасяне на календара"
+msgstr "Неуспешно отхвърляне на промяната"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Could not restore the change"
-msgstr "Неуспешно изнасяне на календара"
+msgstr "Неуспешно възстановяване на промяната"
 
 #: src/cc-conflicts.c
 msgid "The change was restored, but its kept copy could not be removed"
 msgstr ""
+"Промяната е възстановена, но запазеното ѝ копие не може да бъде премахнато"
 
 #: src/cc-conflicts.c src/cc-dockapp.c src/cc-editor.c src/cc-face.c
 #: src/cc-popup.c src/cc-window.c
@@ -447,67 +453,65 @@ msgstr "Събитие"
 
 #: src/cc-conflicts.c
 msgid "Made here"
-msgstr ""
+msgstr "Променено тук"
 
 #: src/cc-conflicts.c
 msgid "Now, from the server"
-msgstr ""
+msgstr "Сега, от сървъра"
 
 #: src/cc-conflicts.c
 msgid "Now: deleted"
-msgstr ""
+msgstr "Сега: изтрито"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Title"
-msgstr "За_главие"
+msgstr "Заглавие"
 
 #: src/cc-conflicts.c
 msgid "When"
-msgstr ""
+msgstr "Кога"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Repeats"
-msgstr "_Повторение"
+msgstr "Повторение"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Place"
-msgstr "Мя_сто"
+msgstr "Място"
 
 #: src/cc-conflicts.c
-#, fuzzy
 msgid "Notes"
-msgstr "Бе_лежки"
+msgstr "Бележки"
 
 #: src/cc-conflicts.c
 msgid "Keep the Server’s"
-msgstr ""
+msgstr "Запазване на версията от сървъра"
 
 #: src/cc-conflicts.c
 msgid "Keep It Deleted"
-msgstr ""
+msgstr "Оставяне като изтрито"
 
 #: src/cc-conflicts.c
 msgid "Use Mine"
-msgstr ""
+msgstr "Използване на моята"
 
 #: src/cc-conflicts.c
 #, c-format
 msgid "Changes Replaced in “%s”"
-msgstr ""
+msgstr "Заменени промени в „%s“"
 
 #: src/cc-conflicts.c
 msgid ""
 "These changes were made here while the server changed the same events. The "
 "server’s version is in the calendar now; choose which one stays."
 msgstr ""
+"Тези промени са направени тук, докато сървърът е променял същите събития. "
+"Сега в календара е версията от сървъра; изберете коя да остане."
 
 #: src/cc-conflicts.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read %s: %s"
-msgstr "Няма достъп до календарите: %s"
+msgstr "Неуспешно прочитане на %s: %s"
 
 #: src/cc-dockapp.c
 msgid "Open Calendar"
@@ -523,16 +527,15 @@ msgstr "Изглед"
 
 #: src/cc-dockapp.c
 msgid "Style"
-msgstr ""
+msgstr "Стил"
 
 #: src/cc-dockapp.c
 msgid "24-hour clock"
 msgstr "24-часов формат"
 
 #: src/cc-dockapp.c
-#, fuzzy
 msgid "Blink seconds"
-msgstr "Показване на секундите"
+msgstr "Мигащи секунди"
 
 #: src/cc-dockapp.c
 msgid "Discreet (hide event titles)"
@@ -760,36 +763,36 @@ msgstr[1] "+%d събития"
 #, c-format
 msgctxt "face"
 msgid "Total: %d"
-msgstr ""
+msgstr "Общо: %d"
 
 #. TRANSLATORS: time to go in days, hours and minutes on the 56 px
 #. * face, eg. "28d 03h 17m": one letter per unit
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh %02dm"
-msgstr "след %d ч %02d"
+msgstr "%d д %02d ч %02d м"
 
 #. TRANSLATORS: time to go in days and hours, eg. "28d 03h"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dd %02dh"
-msgstr "след %d ч %02d"
+msgstr "%d д %02d ч"
 
 #. TRANSLATORS: time to go in hours and minutes, eg. "3h 17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dh %02dm"
-msgstr "след %d ч %02d"
+msgstr "%d ч %02d м"
 
 #. TRANSLATORS: time to go in minutes, eg. "17m"
 #: src/cc-face.c
-#, fuzzy, c-format
+#, c-format
 msgctxt "countdown"
 msgid "%dm"
-msgstr "още %d"
+msgstr "%d мин"
 
 #: src/cc-face.c
 msgctxt "face"
@@ -803,67 +806,68 @@ msgstr "ПЛАН"
 
 #: src/cc-google.c
 msgid "This page does not belong to the sign-in under way."
-msgstr ""
+msgstr "Тази страница не принадлежи към текущия вход."
 
 #: src/cc-google.c
 #, c-format
 msgid "Too many returns from another sign-in; try again"
-msgstr ""
+msgstr "Твърде много връщания от друг вход; опитайте отново"
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in was canceled in the browser"
-msgstr ""
+msgstr "Входът беше отменен в браузъра"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google refused the sign-in: %s"
-msgstr ""
+msgstr "Google отказа входа: %s"
 
 #: src/cc-google.c
 msgid "no code"
-msgstr ""
+msgstr "няма код"
 
 #: src/cc-google.c
 msgid "Signed in. You can close this page and go back to the calendar."
 msgstr ""
+"Влязохте. Можете да затворите тази страница и да се върнете към календара."
 
 #: src/cc-google.c
 #, c-format
 msgid "The sign-in did not finish in %d minutes"
-msgstr ""
+msgstr "Входът не завърши за %d минути"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply does not name the account"
-msgstr ""
+msgstr "Отговорът на Google не посочва профила"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google no longer accepts this sign-in (%s); sign in again"
-msgstr ""
+msgstr "Google вече не приема този вход (%s); влезте отново"
 
 #: src/cc-google.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "%s: the server answered %u %s"
 msgid "Google answered %u %s"
-msgstr "%s: сървърът отговори %u %s"
+msgstr "Google отговори %u %s"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no access token"
-msgstr ""
+msgstr "Отговорът на Google не съдържа токен за достъп"
 
 #: src/cc-google.c
 #, c-format
 msgid ""
 "The sign-in did not allow access to the calendars; sign in again and allow it"
-msgstr ""
+msgstr "Входът не разреши достъп до календарите; влезте отново и го разрешете"
 
 #: src/cc-google.c
 #, c-format
 msgid "Google’s reply holds no refresh token"
-msgstr ""
+msgstr "Отговорът на Google не съдържа токен за опресняване"
 
 #: src/cc-popup.c
 #, c-format
@@ -902,9 +906,8 @@ msgid "No events"
 msgstr "Няма събития"
 
 #: src/cc-popup.c
-#, fuzzy
 msgid "Close"
-msgstr "_Затваряне"
+msgstr "Затваряне"
 
 #: src/cc-popup.c src/cc-window.c
 msgid "_New Event"
@@ -1002,9 +1005,9 @@ msgid "%s: no calendar of events there"
 msgstr "%s: там няма календар на събития"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 msgid "Could not move %s to %s: %s\n"
-msgstr "Няма достъп до календарите: %s"
+msgstr "Неуспешно преместване на %s в %s: %s\n"
 
 #: src/cc-sync.c
 #, c-format
@@ -1038,11 +1041,12 @@ msgstr[1] "%u събития на сървъра не могат да бъдат
 #, c-format
 msgid "This build cannot sign in to Google: it has no client ID"
 msgstr ""
+"Тази компилация не може да влиза в Google: няма идентификатор на клиент"
 
 #: src/cc-sync.c
 #, c-format
 msgid "Google sign-in of %s"
-msgstr ""
+msgstr "Вход в Google за %s"
 
 #: src/cc-sync.c
 #, c-format
@@ -1050,10 +1054,10 @@ msgid "%s: %s; starting over\n"
 msgstr "%s: %s; започване отначало\n"
 
 #: src/cc-sync.c
-#, fuzzy, c-format
+#, c-format
 #| msgid "The password of %s is not in the keyring"
 msgid "The Google sign-in of %s is not in the keyring; sign in again"
-msgstr "Паролата за %s не е в ключодържателя"
+msgstr "Входът в Google за %s не е в ключодържателя; влезте отново"
 
 #: src/cc-sync.c
 #, c-format
@@ -1094,7 +1098,7 @@ msgstr "ИМЕ"
 
 #: src/cc-sync.c
 msgid "Sign in to a Google account in the browser and list its calendars"
-msgstr ""
+msgstr "Влизане в профил в Google през браузъра и извеждане на календарите му"
 
 #: src/cc-sync.c
 msgid "[CALENDAR…]"

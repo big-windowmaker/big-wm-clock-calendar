@@ -78,7 +78,9 @@ typedef struct {
     GFileMonitor *settings_monitor;
 
     /* the time zone's city; sunrise and sunset on events_day */
-    gboolean located, sun_known;
+    GFileMonitor *zone_monitor;
+    gboolean located;
+    CcSunDay sun;
     double latitude, longitude;
     gint64 sunrise, sunset;
 
@@ -191,7 +193,9 @@ static CcIndicator
 indicator(Clock *c, GDateTime *now, GPtrArray *today, GArray *due, gboolean *night)
 {
     const gint64 t = g_date_time_to_unix(now);
-    *night = c->sun_known && (t < c->sunrise - SUN_WINDOW_S || t >= c->sunset + SUN_WINDOW_S);
+    const gboolean rises = c->located && c->sun == CC_SUN_RISES;
+    *night = (c->located && c->sun == CC_SUN_DOWN) ||
+             (rises && (t < c->sunrise - SUN_WINDOW_S || t >= c->sunset + SUN_WINDOW_S));
     for (guint i = 0; due && i < due->len; i++)
         if (g_date_time_compare(g_array_index(due, CcAlarm, i).event->start, now) > 0)
             return CC_INDICATOR_ALARM;
@@ -200,9 +204,9 @@ indicator(Clock *c, GDateTime *now, GPtrArray *today, GArray *due, gboolean *nig
         if (!e->all_day && g_date_time_compare(e->start, now) <= 0 && g_date_time_compare(e->end, now) > 0)
             return CC_INDICATOR_EVENT;
     }
-    if (c->sun_known && ABS(t - c->sunrise) < SUN_WINDOW_S)
+    if (rises && ABS(t - c->sunrise) < SUN_WINDOW_S)
         return CC_INDICATOR_SUNRISE;
-    if (c->sun_known && ABS(t - c->sunset) < SUN_WINDOW_S)
+    if (rises && ABS(t - c->sunset) < SUN_WINDOW_S)
         return CC_INDICATOR_SUNSET;
     return *night ? CC_INDICATOR_NIGHT : CC_INDICATOR_NONE;
 }
@@ -329,7 +333,8 @@ refresh_events(Clock *c, GDateTime *now)
     g_clear_pointer(&c->events, g_ptr_array_unref);
     g_clear_pointer(&c->events_day, g_date_time_unref);
     c->events_day = cc_day_start(now);
-    c->sun_known = c->located && cc_sun_times(now, c->latitude, c->longitude, &c->sunrise, &c->sunset);
+    if (c->located)
+        c->sun = cc_sun_times(now, c->latitude, c->longitude, &c->sunrise, &c->sunset);
     GDateTime *tomorrow = g_date_time_add_days(c->events_day, 1);
     GDateTime *horizon = g_date_time_add_days(c->events_day, HORIZON_DAYS);
     /* parsed only for this: a calendar holds about ten times its file in
@@ -779,6 +784,18 @@ locate(Clock *c)
     g_time_zone_unref(tz);
 }
 
+/* A new local time zone, set while running: GLib reads /etc/localtime again
+ * on its own, but the city and the day's events were taken in the old one. */
+static void
+on_zone_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent e, Clock *c)
+{
+    if (e == G_FILE_MONITOR_EVENT_ATTRIBUTE_CHANGED)
+        return;
+    locate(c);
+    g_clear_pointer(&c->events_day, g_date_time_unref); /* tick() refreshes */
+    tick(c);
+}
+
 /* ---- pointer ---------------------------------------------------------------- */
 
 /* The Window Maker icon our window sits in; None under wlmaker or with no
@@ -1077,6 +1094,7 @@ main(int argc, char **argv)
     c->settings_path = cc_settings_path();
     load_settings(c);
     locate(c);
+    c->zone_monitor = watch("/etc/localtime", FALSE, G_CALLBACK(on_zone_changed), c);
     c->settings_monitor = watch(c->settings_path, FALSE, G_CALLBACK(on_settings_changed), c);
     if (c->wlmaker) {
         char *dir = g_build_filename(g_get_user_config_dir(), "wlmaker", NULL);

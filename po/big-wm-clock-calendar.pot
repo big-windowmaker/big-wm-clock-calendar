@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-clock-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:39-0300\n"
+"POT-Creation-Date: 2026-12-13 14:11-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -128,6 +128,11 @@ msgstr ""
 #: src/cc-accounts.c
 #, c-format
 msgid "Delete “%s”"
+msgstr ""
+
+#: src/cc-accounts.c src/cc-app.c
+#, c-format
+msgid "%s could not be read; it is left as it is until it can"
 msgstr ""
 
 #: src/cc-accounts.c
@@ -332,11 +337,6 @@ msgstr ""
 #: src/cc-app.c src/cc-dockapp.c src/cc-face.c
 msgctxt "event"
 msgid "all day"
-msgstr ""
-
-#: src/cc-app.c
-#, c-format
-msgid "%s could not be read; it is left as it is until it can"
 msgstr ""
 
 #: src/cc-app.c src/cc-dockapp.c

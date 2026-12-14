@@ -195,8 +195,10 @@ reload(gpointer data)
         app->calendars = list;
         app->calendars_unread = FALSE;
     } else {
+        /* kept as it was, never written over the edit that broke it */
         g_warning("%s: %s", app->calendars_path, err->message);
         g_error_free(err);
+        app->calendars_unread = TRUE;
     }
     g_free(dir);
     cc_app_refresh(app);
@@ -206,7 +208,8 @@ reload(gpointer data)
 static void
 on_files_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent e, CcApp *app)
 {
-    if (e == G_FILE_MONITOR_EVENT_ATTRIBUTE_CHANGED)
+    /* a mode change can make an unread list readable */
+    if (e == G_FILE_MONITOR_EVENT_ATTRIBUTE_CHANGED && !app->calendars_unread)
         return;
     if (app->reload_id)
         g_source_remove(app->reload_id);
@@ -522,6 +525,7 @@ on_startup(GApplication *gapp, CcApp *app)
     app->store_monitor = watch(dir, TRUE, G_CALLBACK(on_files_changed), app);
     app->calendars_monitor = watch(app->calendars_path, FALSE, G_CALLBACK(on_files_changed), app);
     app->settings_monitor = watch(app->settings_path, FALSE, G_CALLBACK(on_settings_changed), app);
+    app->zone_monitor = watch("/etc/localtime", FALSE, G_CALLBACK(on_files_changed), app);
     g_free(dir);
 
     static const GActionEntry actions[] = {

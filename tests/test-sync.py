@@ -79,6 +79,8 @@ class Server(http.server.ThreadingHTTPServer):
         self.tokens = []  # the token endpoint's requests, as forms
         self.token = None  # form → (status, reply) of the token endpoint
         self.hold = None  # an Event every PROPFIND waits for
+        self.depths = []  # the Depth of every PROPFIND of the calendar
+        self.token_prop = None  # "sync-token" or "getctag": the calendar has one
         self.base = f"http://{host}:{self.server_address[1]}"
         self.untagged = False  # PUT answered without an ETag (RFC 4791 5.3.4)
         self.foreign = []  # hrefs the collection lists outside itself
@@ -86,6 +88,7 @@ class Server(http.server.ThreadingHTTPServer):
         self.refuse_put = False  # every PUT with If-Match answered 412
         self.put_elsewhere = None  # address a PUT is redirected to
         self.on_report = None  # called before a REPORT is answered
+        self.on_listing = None  # called before the calendar's listing is answered
         self.on_feed = None  # called before the feed is answered
         self.moved_to = ""  # server OLD is redirected to
         self.home_at = ""  # server the principal places the home on
@@ -106,7 +109,8 @@ def response(href, props, status="200 OK"):
 def multistatus(body):
     return (
         '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" '
-        f'xmlns:a="http://apple.com/ns/ical/">{body}</d:multistatus>'
+        'xmlns:a="http://apple.com/ns/ical/" xmlns:cs="http://calendarserver.org/ns/">'
+        f"{body}</d:multistatus>"
     )
 
 
@@ -196,8 +200,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 body += response(TASKS, TASKS_PROPS)
             self.send(207, multistatus(body))
         elif self.path == CAL:
-            body = response(CAL, CALENDAR_PROPS)
+            self.server.depths.append(depth)
+            props = CALENDAR_PROPS
+            if self.server.token_prop:
+                # changes with any change of the collection (RFC 6578 4)
+                state = repr(sorted(self.server.items.items())).encode()
+                token = "http://example.com/sync/" + sha1(state).hexdigest()
+                ns = "d" if self.server.token_prop == "sync-token" else "cs"
+                props += f"<{ns}:{self.server.token_prop}>{token}</{ns}:{self.server.token_prop}>"
+            body = response(CAL, props)
             if depth == "1":
+                if self.server.on_listing:
+                    self.server.on_listing()
                 for path, (etag, _) in sorted(self.server.items.items()):
                     body += response(
                         path, f"<d:resourcetype/><d:getetag>{escape(etag)}</d:getetag>"
@@ -352,6 +366,17 @@ class Base(unittest.TestCase):
             self.fail(f"sync failed ({p.returncode}): {p.stderr} {self.server.log}")
         return p
 
+    def due_sync(self):
+        """A scheduled run, with the calendar's refresh interval passed."""
+        self.set_state("Synced", 0)
+        return self.sync("--due")
+
+    def set_state(self, key, value):
+        if self.state.exists():
+            text = self.state.read_text(encoding="utf-8")
+            text = re.sub(rf"(?m)^{key}=.*$", f"{key}={value}", text)
+            self.state.write_text(text, encoding="utf-8")
+
     def read_local(self):
         return summaries(self.local.read_text(encoding="utf-8"))
 
@@ -437,6 +462,99 @@ class SyncTest(Base):
         self.assertEqual(self.on_server(), {"c.ics": "C2", "d.ics": "D-server"})
         self.assertEqual(self.read_local(), {"c": "C2", "d": "D-server"})
 
+    def test_unchanged_collection(self):
+        """A scheduled run does not list a calendar whose token stays the same."""
+        for prop in ("sync-token", "getctag"):
+            with self.subTest(prop):
+                s = self.server
+                s.items.clear()
+                s.token_prop = prop
+                s.put(CAL + "a.ics", calendar(event("a", "A1")))
+                s.put(CAL + "b.ics", calendar(event("b", "B1")))
+                self.caldav()
+                self.local.unlink(missing_ok=True)
+                self.state.unlink(missing_ok=True)
+                self.due_sync()
+                self.assertEqual(self.read_local(), {"a": "A1", "b": "B1"})
+
+                s.depths.clear()
+                before = self.local.stat().st_mtime_ns
+                self.due_sync()
+                self.assertEqual(s.depths, ["0"])
+                self.assertEqual(self.methods(), ["PROPFIND"])
+                self.assertEqual(self.local.stat().st_mtime_ns, before)
+
+                # asked for by the person: listed whatever the token
+                s.depths.clear()
+                self.sync()
+                self.assertEqual(s.depths, ["1"])
+
+                # changed on the server: a new token, the listing, the change
+                s.put(CAL + "a.ics", calendar(event("a", "A2")))
+                s.depths.clear()
+                self.due_sync()
+                self.assertEqual(s.depths, ["0", "1"])
+                self.assertEqual(self.read_local(), {"a": "A2", "b": "B1"})
+
+                # changed here under the same token: sent, then listed once
+                self.edit_local(lambda t: t.replace("SUMMARY:B1", "SUMMARY:B2"))
+                self.due_sync()
+                self.assertIn("PUT", self.methods())
+                self.assertEqual(self.on_server(), {"a.ics": "A2", "b.ics": "B2"})
+                s.depths.clear()
+                self.due_sync()
+                self.assertEqual(s.depths, ["1"])
+                s.depths.clear()
+                self.due_sync()
+                self.assertEqual(s.depths, ["0"])
+                self.assertEqual(self.read_local(), {"a": "A2", "b": "B2"})
+
+                # a day after the last listing, or a listing dated in the
+                # future by a clock set back since: listed again
+                for listed in (
+                    time.time() - 24 * 60 * 60,
+                    time.time() + 365 * 24 * 60 * 60,
+                ):
+                    self.set_state("Listed", int(listed))
+                    s.depths.clear()
+                    self.due_sync()
+                    self.assertEqual(s.depths, ["1"])
+                    s.depths.clear()
+                    self.due_sync()
+                    self.assertEqual(s.depths, ["0"])
+
+    def test_token_after_unfetched_event(self):
+        """Guards: persisted data: a listed event the server did not send is fetched on the next run."""
+        s = self.server
+        s.token_prop = "sync-token"
+        s.put(CAL + "a.ics", calendar(event("a", "A1")))
+        self.caldav()
+        self.due_sync()
+        s.put(CAL + "b.ics", calendar(event("b", "B1")))
+        kept = s.items[CAL + "b.ics"]
+
+        def lost_once():
+            del s.items[CAL + "b.ics"]
+            s.on_report = None
+
+        s.on_report = lost_once
+        self.due_sync()
+        s.items[CAL + "b.ics"] = kept
+        self.due_sync()
+        self.assertEqual(self.read_local(), {"a": "A1", "b": "B1"})
+
+    def test_moved_collection_token(self):
+        """A calendar reached through a redirection is listed without a probe first."""
+        s = self.server
+        s.token_prop = "sync-token"
+        s.put(CAL + "a.ics", calendar(event("a", "A1")))
+        self.configure(f"[Calendar work]\nName=Work\nKind=caldav\nUrl={s.base}{OLD}\n")
+        self.due_sync()
+        s.depths.clear()
+        self.due_sync()
+        self.assertEqual(s.depths, ["1"])
+        self.assertEqual(self.read_local(), {"a": "A1"})
+
     def test_file_lost(self):
         """Guards: persisted data: a missing local file is never read as everything deleted here."""
         for uid in "ab":
@@ -446,6 +564,24 @@ class SyncTest(Base):
         self.local.unlink()
         self.sync()
         self.assertNotIn("DELETE", self.methods())
+        self.assertEqual(self.on_server(), {"a.ics": "A", "b.ics": "B"})
+        self.assertEqual(self.read_local(), {"a": "A", "b": "B"})
+
+    def test_file_lost_while_listing(self):
+        """Guards: persisted data: a local file removed during a run deletes nothing on the server."""
+        for uid in "ab":
+            self.server.put(CAL + uid + ".ics", calendar(event(uid, uid.upper())))
+        self.caldav()
+        self.sync()
+
+        def lost_once():
+            self.local.unlink()
+            self.server.on_listing = None
+
+        self.server.on_listing = lost_once
+        self.sync()
+        self.assertNotIn("DELETE", self.methods())
+        self.sync()
         self.assertEqual(self.on_server(), {"a.ics": "A", "b.ics": "B"})
         self.assertEqual(self.read_local(), {"a": "A", "b": "B"})
 

@@ -22,7 +22,7 @@ Para cortar o acesso, remova o programa em
 
 ## Nextcloud
 
-1. No Nextcloud, abra **Configurações › Segurança › Dispositivos e sessões**
+1. No Nextcloud, abra **Configurações › Segurança › Dispositivos & sessões**
    e crie uma senha de app com um nome que você reconheça depois, como
    "Relógio e Calendário".
 2. No calendário, **Adicionar conta › Nextcloud…**.
@@ -57,6 +57,30 @@ Listas de lembretes não aparecem: só calendários de eventos.
 
 Para cortar o acesso, revogue a senha em
 **Início de sessão e segurança › Senhas específicas de apps**.
+
+## Outlook.com e Microsoft 365 (somente leitura)
+
+A Microsoft não oferece CalDAV, então uma conta dela não sincroniza nos dois
+sentidos. Dá para ver os eventos assinando o link ICS que o Outlook publica:
+
+1. No [Outlook na Web](https://outlook.live.com/calendar/) (ou
+   `outlook.office.com` numa conta de trabalho ou escola), abra
+   **Configurações › Calendário › Calendários compartilhados**.
+2. Em **Publicar um calendário**, escolha o calendário e o nível de detalhe,
+   e **Publicar**.
+3. Copie o link **ICS** (não o HTML).
+4. No calendário, **Calendários e contas… › Assinar…** e cole o link.
+
+Quem tiver o link vê o calendário, sem senha: trate-o como uma senha. O
+programa o guarda no chaveiro e o baixa de novo a cada hora; aqui os eventos
+dele não podem ser mudados. Numa conta de trabalho ou escola, o
+administrador pode ter desligado a publicação, e aí a seção não aparece, ou
+limitado o link a mostrar só livre e ocupado
+([Microsoft](https://learn.microsoft.com/en-us/exchange/troubleshoot/outlook-on-the-web-issues/publish-calendar-option-missing-from-calendar-settings)).
+
+Para cortar o acesso, volte à mesma página e escolha
+**Cancelar publicação**: o link para de funcionar
+([instruções da Microsoft](https://support.microsoft.com/pt-br/outlook/sharing/share-an-outlook-calendar-as-view-only-with-others)).
 
 ## Outro servidor CalDAV
 

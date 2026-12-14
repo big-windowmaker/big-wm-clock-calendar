@@ -72,7 +72,7 @@ cc_sun_zone_position(const char *dir, const char *zone, double *latitude, double
  * the declination at noon, and the hour angle of the sun 0.833° under the
  * horizon (refraction and its radius). The fit ignores the leap-year cycle:
  * near an equinox, far from the equator, it is minutes off. */
-gboolean
+CcSunDay
 cc_sun_times(GDateTime *day, double latitude, double longitude, gint64 *rise, gint64 *set)
 {
     const int year = g_date_time_get_year(day);
@@ -83,8 +83,10 @@ cc_sun_times(GDateTime *day, double latitude, double longitude, gint64 *rise, gi
                         0.000907 * sin(2 * g) - 0.002697 * cos(3 * g) + 0.00148 * sin(3 * g);
     const double phi = latitude * G_PI / 180;
     const double c = cos(90.833 * G_PI / 180) / (cos(phi) * cos(decl)) - tan(phi) * tan(decl);
-    if (c < -1 || c > 1)
-        return FALSE;
+    if (c < -1)
+        return CC_SUN_UP;
+    if (c > 1)
+        return CC_SUN_DOWN;
     const double ha = acos(c) * 180 / G_PI;
     GDateTime *midnight =
         g_date_time_new_utc(year, g_date_time_get_month(day), g_date_time_get_day_of_month(day), 0, 0, 0);
@@ -92,5 +94,5 @@ cc_sun_times(GDateTime *day, double latitude, double longitude, gint64 *rise, gi
     g_date_time_unref(midnight);
     *rise = base + llround((720 - 4 * (longitude + ha) - eqtime) * 60);
     *set = base + llround((720 - 4 * (longitude - ha) - eqtime) * 60);
-    return TRUE;
+    return CC_SUN_RISES;
 }

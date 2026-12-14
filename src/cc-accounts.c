@@ -20,7 +20,7 @@
 
 struct _CcAccounts {
     CcApp *app;
-    GtkWidget *dialog, *list, *sync;
+    GtkWidget *dialog, *list, *adding, *sync;
     char *shown; /* what the rows show, to rebuild them only on a change */
 };
 
@@ -170,7 +170,8 @@ forget_secrets(CcAccounts *a, CcKind kind, const char *id, const char *url, cons
                                    NULL);
         return;
     }
-    if (kind != CC_KIND_CALDAV || !url || !user)
+    /* a list that could not be read does not say which passwords are in use */
+    if (kind != CC_KIND_CALDAV || !url || !user || a->app->calendars_unread)
         return;
     char *server = cc_secret_server(url);
     gboolean used = FALSE;
@@ -184,6 +185,31 @@ forget_secrets(CcAccounts *a, CcKind kind, const char *id, const char *url, cons
         secret_password_clear_sync(cc_secret_schema(), NULL, NULL, "kind", CC_SECRET_CALDAV, "server", server, "user",
                                    user, NULL);
     g_free(server);
+}
+
+/* Saves the list with the calendars ADDED (their ids, NULL-terminated), or
+ * takes them back: kept only in memory, they would be gone at the next start
+ * and leave their secrets in the keyring. Taken back before the error is
+ * shown, since its dialog runs the main loop, where a reload can replace the
+ * list. */
+static gboolean
+save_added(CcAccounts *a, const char *const *added)
+{
+    GError *err = NULL;
+    if (cc_app_save_calendars(a->app, &err))
+        return TRUE;
+    for (const char *const *id = added; *id; id++) {
+        guint i;
+        CcCalendar *c = cc_calendars_find(a->app->calendars, *id);
+        if (!c || !g_ptr_array_find(a->app->calendars, c, &i))
+            continue;
+        g_ptr_array_steal_index(a->app->calendars, i);
+        forget_secrets(a, c->kind, c->id, c->url, c->user);
+        cc_calendar_free(c);
+    }
+    cc_app_error(a->dialog, _("Could not save the calendars"), err);
+    g_error_free(err);
+    return FALSE;
 }
 
 static void
@@ -332,7 +358,7 @@ row_new(CcAccounts *a, const CcCalendar *c)
 static char *
 signature(CcAccounts *a)
 {
-    GString *s = g_string_new(NULL);
+    GString *s = g_string_new(a->app->calendars_unread ? "unread\n" : NULL);
     for (guint i = 0; i < a->app->calendars->len; i++) {
         CcCalendar *c = a->app->calendars->pdata[i];
         gboolean failed;
@@ -380,6 +406,19 @@ build_rows(CcAccounts *a)
         g_signal_handlers_disconnect_by_func(focus, on_name_focus_out, a);
     }
     cc_clear(a->list);
+    if (a->app->calendars_unread) {
+        /* the list shown is not the one on disk: saying so before an edit
+         * fails, and nothing is added to it */
+        char *text = g_strdup_printf(_("%s could not be read; it is left as it is until it can"),
+                                     a->app->calendars_path);
+        GtkWidget *l = gtk_label_new(text);
+        g_free(text);
+        gtk_label_set_line_wrap(GTK_LABEL(l), TRUE);
+        gtk_label_set_xalign(GTK_LABEL(l), 0);
+        gtk_label_set_selectable(GTK_LABEL(l), TRUE);
+        g_object_set(l, "margin", 12, NULL);
+        gtk_container_add(GTK_CONTAINER(a->list), l);
+    }
     gboolean remote = FALSE;
     for (guint i = 0; i < a->app->calendars->len; i++) {
         CcCalendar *c = a->app->calendars->pdata[i];
@@ -387,6 +426,7 @@ build_rows(CcAccounts *a)
         remote = remote || c->kind != CC_KIND_LOCAL;
     }
     gtk_widget_set_sensitive(a->sync, remote);
+    gtk_widget_set_sensitive(a->adding, !a->app->calendars_unread);
     gtk_widget_show_all(a->list);
     GtkWidget *name = editing ? name_entry(a, editing) : NULL;
     if (name) {
@@ -411,7 +451,8 @@ on_new_local(GtkButton *b, CcAccounts *a)
 {
     CcCalendar *c = cc_calendars_add(a->app->calendars, _("New Calendar"));
     char *id = g_strdup(c->id);
-    save_or_warn(a);
+    const char *new_ids[] = { id, NULL };
+    save_added(a, new_ids);
     build_rows(a);
     /* focused with its text selected: typing names it */
     GtkWidget *name = name_entry(a, id);
@@ -515,8 +556,11 @@ on_subscribe(GtkButton *b, CcAccounts *a)
                                        "kind", CC_SECRET_SUBSCRIPTION, "calendar", c->id, NULL)) {
             c->kind = CC_KIND_SUBSCRIPTION;
             c->url = g_strdup(server);
-            save_or_warn(a);
-            cc_app_sync(a->app, c->id);
+            char *id = g_strdup(c->id);
+            const char *new_ids[] = { id, NULL };
+            if (save_added(a, new_ids))
+                cc_app_sync(a->app, id);
+            g_free(id);
             done = TRUE;
         } else {
             g_ptr_array_remove(a->app->calendars, c);
@@ -557,6 +601,7 @@ typedef struct {
     GString *output;
     GtkWidget *again;
     char *signed_in, *email;
+    gboolean closing;
 } Account;
 
 static const char *
@@ -763,6 +808,8 @@ open_consent(Account *ac, const char *url)
         return;
     }
     gtk_link_button_set_uri(GTK_LINK_BUTTON(ac->again), url);
+    if (ac->closing)
+        return;
     gtk_widget_show(ac->again);
     GError *err = NULL;
     if (gtk_show_uri_on_window(GTK_WINDOW(ac->dialog), url, GDK_CURRENT_TIME, &err)) {
@@ -824,11 +871,17 @@ sign_in(Account *ac)
 static void
 on_find(GtkButton *b, Account *ac)
 {
+    GError *err = NULL;
     if (ac->provider == PROVIDER_GOOGLE) {
+        /* the sign-in stores its token: refused as add_found refuses */
+        if (ac->accounts->app->calendars_unread && !cc_app_save_calendars(ac->accounts->app, &err)) {
+            gtk_label_set_text(GTK_LABEL(ac->status), err->message);
+            g_error_free(err);
+            return;
+        }
         sign_in(ac);
         return;
     }
-    GError *err = NULL;
     ac->discovery = g_subprocess_new(G_SUBPROCESS_FLAGS_STDIN_PIPE | G_SUBPROCESS_FLAGS_STDOUT_PIPE |
                                          G_SUBPROCESS_FLAGS_STDERR_PIPE,
                                      &err, "big-wm-calendar-sync", "--discover", account_server(ac), "--user",
@@ -851,11 +904,19 @@ static void
 add_found(Account *ac)
 {
     CcAccounts *a = ac->accounts;
+    GError *err = NULL;
+    /* refused before a password reaches the keyring: a list that could not
+     * be read is never saved, nor says whether the password is in use */
+    if (a->app->calendars_unread && !cc_app_save_calendars(a->app, &err)) {
+        cc_app_error(ac->dialog, _("Could not save the calendars"), err);
+        g_error_free(err);
+        return;
+    }
     gboolean google = ac->provider == PROVIDER_GOOGLE;
     const char *user = google ? ac->email : gtk_entry_get_text(GTK_ENTRY(ac->user));
     GHashTable *stored = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    GPtrArray *new_ids = g_ptr_array_new_with_free_func(g_free);
     GList *rows = gtk_container_get_children(GTK_CONTAINER(ac->found));
-    GError *err = NULL;
     for (GList *r = rows; r && !err; r = r->next) {
         GtkWidget *check = gtk_bin_get_child(GTK_BIN(r->data));
         const char *url = g_object_get_data(G_OBJECT(check), "url");
@@ -880,17 +941,23 @@ add_found(Account *ac)
             c->kind = CC_KIND_CALDAV;
             c->url = g_strdup(url);
             c->user = g_strdup(user);
+            g_ptr_array_add(new_ids, g_strdup(c->id));
         }
         g_free(server);
     }
     g_list_free(rows);
     g_hash_table_unref(stored);
+    /* saved before a dialog runs the main loop, where a reload can replace
+     * the list */
+    g_ptr_array_add(new_ids, NULL);
+    const gboolean saved = save_added(a, (const char *const *)new_ids->pdata);
+    g_ptr_array_unref(new_ids);
     if (err) {
         cc_app_error(ac->dialog, _("Could not keep the password in the keyring"), err);
         g_error_free(err);
     }
-    save_or_warn(a);
-    cc_app_sync(a->app, NULL);
+    if (saved)
+        cc_app_sync(a->app, NULL);
 }
 
 static void
@@ -962,6 +1029,16 @@ add_account(CcAccounts *a, Provider provider)
     gtk_widget_hide(ac.again);
     if (gtk_dialog_run(GTK_DIALOG(ac.dialog)) == GTK_RESPONSE_ACCEPT)
         add_found(&ac);
+    if (ac.out) {
+        /* the sign-in may have stored a token: what it printed and is not
+         * read yet names it, for forget_signed_in; the dialog stays modal
+         * and refuses a close, which would destroy it under the callbacks */
+        g_signal_connect(ac.dialog, "delete-event", G_CALLBACK(gtk_true), NULL);
+        ac.closing = TRUE;
+        g_subprocess_force_exit(ac.discovery);
+        while (ac.out)
+            g_main_context_iteration(NULL, TRUE);
+    }
     g_cancellable_cancel(ac.cancel);
     if (ac.discovery) {
         g_subprocess_force_exit(ac.discovery);
@@ -1081,9 +1158,11 @@ cc_accounts_present(CcApp *app, GtkWindow *parent)
     gtk_container_add(GTK_CONTAINER(content), sw);
     GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     g_object_set(bar, "margin", 8, NULL);
-    button(bar, _("_New Calendar"), G_CALLBACK(on_new_local), a);
-    button(bar, _("_Subscribe…"), G_CALLBACK(on_subscribe), a);
-    add_account_menu(bar, a);
+    a->adding = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    button(a->adding, _("_New Calendar"), G_CALLBACK(on_new_local), a);
+    button(a->adding, _("_Subscribe…"), G_CALLBACK(on_subscribe), a);
+    add_account_menu(a->adding, a);
+    gtk_container_add(GTK_CONTAINER(bar), a->adding);
     a->sync = gtk_button_new_from_icon_name("view-refresh-symbolic", GTK_ICON_SIZE_BUTTON);
     gtk_widget_set_tooltip_text(a->sync, _("Sync Now"));
     atk_object_set_name(gtk_widget_get_accessible(a->sync), _("Sync Now"));

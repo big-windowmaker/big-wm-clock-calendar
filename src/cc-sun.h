@@ -8,6 +8,12 @@
  * lists. */
 gboolean cc_sun_zone_position(const char *dir, const char *zone, double *latitude, double *longitude);
 
+typedef enum {
+    CC_SUN_RISES, /* and sets */
+    CC_SUN_UP,    /* all day: the midnight sun */
+    CC_SUN_DOWN,  /* all day: the polar night */
+} CcSunDay;
+
 /* Sunrise and sunset on the date of day, as Unix seconds, within about five
- * minutes; FALSE when the sun stays up or down all day. */
-gboolean cc_sun_times(GDateTime *day, double latitude, double longitude, gint64 *rise, gint64 *set);
+ * minutes; set only when the sun rises and sets that day. */
+CcSunDay cc_sun_times(GDateTime *day, double latitude, double longitude, gint64 *rise, gint64 *set);
