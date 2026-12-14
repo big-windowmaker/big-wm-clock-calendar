@@ -19,8 +19,19 @@ jobs:
     steps:
       - name: Preparar ambiente de build
         run: |
-          pacman -Syu --noconfirm --needed base-devel git meson gettext gtk3 libical libsoup3 libsecret json-glib \
-            libx11 libxext ttf-dejavu python python-gobject dbus gnome-keyring desktop-file-utils
+          # O pacman baixa o .sig só do espelho que serviu o pacote, sem passar
+          # ao próximo da mirrorlist: um espelho que trava ali derruba a
+          # transação. O que já baixou fica no cache, então repetir sai barato.
+          for attempt in 1 2 3; do
+            pacman -Syu --noconfirm --needed base-devel git meson gettext gtk3 libical libsoup3 libsecret json-glib \
+              libx11 libxext ttf-dejavu python python-gobject dbus gnome-keyring desktop-file-utils namcap \
+              && break
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::pacman falhou em 3 tentativas"
+              exit 1
+            fi
+            sleep 20
+          done
           id builder >/dev/null 2>&1 || useradd -m builder
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,7 +51,6 @@ jobs:
 
       - name: namcap
         run: |
-          pacman -S --noconfirm --needed namcap
           cd pkgbuild
           nc() { su builder -c "env PATH=/usr/local/bin:/usr/bin namcap $*"; }
           nc PKGBUILD 2>&1 | tee namcap-PKGBUILD.txt
