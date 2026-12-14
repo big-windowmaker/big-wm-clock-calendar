@@ -290,19 +290,37 @@ on_menu_toggle(GtkCheckMenuItem *item, CcApp *app)
     save_settings_or_warn(app);
 }
 
+/* The window Window Maker framed the dock-app's icon in, or None where no
+ * window manager reparents it (wlmaker's Xwayland: its tile menu is the
+ * compositor's own). The icon id came over D-Bus and may be gone: an X
+ * error here is ignored, not GDK's exit. */
+static Window
+icon_frame(Window icon, Window *root)
+{
+    GdkDisplay *display = gdk_display_get_default();
+    Window parent = None, *kids = NULL;
+    unsigned n = 0;
+    gdk_x11_display_error_trap_push(display);
+    if (!XQueryTree(GDK_DISPLAY_XDISPLAY(display), icon, root, &parent, &kids, &n) || parent == *root)
+        parent = None;
+    if (kids)
+        XFree(kids);
+    gdk_x11_display_error_trap_pop_ignored(display);
+    return parent;
+}
+
 /* Window Maker's own menu of the icon: a synthetic press of the right
- * button on the icon our dock-app sits in. The icon id came over D-Bus and
- * may be gone: an X error here is ignored, not GDK's exit. */
+ * button on the frame our dock-app sits in. */
 static void
 on_menu_wm_options(GtkMenuItem *item, CcApp *app)
 {
     GdkDisplay *display = gdk_display_get_default();
     Display *dpy = GDK_DISPLAY_XDISPLAY(display);
     Window icon = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(item), "icon"));
-    Window root, parent = None, *kids = NULL, child;
-    unsigned n = 0;
+    Window root, child;
+    Window parent = icon_frame(icon, &root);
     gdk_x11_display_error_trap_push(display);
-    if (XQueryTree(dpy, icon, &root, &parent, &kids, &n) && parent != root) {
+    if (parent) {
         int xr = 0, yr = 0, px = 0, py = 0;
         XTranslateCoordinates(dpy, icon, root, 32, 32, &xr, &yr, &child);
         XTranslateCoordinates(dpy, icon, parent, 32, 32, &px, &py, &child);
@@ -312,8 +330,6 @@ on_menu_wm_options(GtkMenuItem *item, CcApp *app)
                                      .button = Button3, .same_screen = True };
         XSendEvent(dpy, parent, False, ButtonPressMask, &ev);
     }
-    if (kids)
-        XFree(kids);
     XFlush(dpy);
     gdk_x11_display_error_trap_pop_ignored(display);
 }
@@ -407,8 +423,11 @@ show_menu(CcApp *app, int x, int y, guint32 time, guint32 icon)
     check_item(m, _("Blin_k seconds"), &app->settings.seconds, app);
     check_item(m, _("_Discreet (hide event titles)"), &app->settings.discreet, app);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
-    GtkWidget *wm = item(m, _("_Window Maker Options…"), G_CALLBACK(on_menu_wm_options), app);
-    g_object_set_data(G_OBJECT(wm), "icon", GUINT_TO_POINTER(icon));
+    Window root;
+    if (icon_frame(icon, &root)) {
+        GtkWidget *wm = item(m, _("_Window Maker Options…"), G_CALLBACK(on_menu_wm_options), app);
+        g_object_set_data(G_OBJECT(wm), "icon", GUINT_TO_POINTER(icon));
+    }
     item(m, _("A_bout"), G_CALLBACK(on_menu_about), app);
     gtk_widget_show_all(m);
 
