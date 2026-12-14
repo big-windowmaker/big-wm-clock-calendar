@@ -23,6 +23,12 @@
   PKCE) e os calendários sincronizam pelo CalDAV do Google; o chaveiro
   guarda só o token de renovação. Depende de json-glib e de um cliente OAuth
   informado na compilação (docs/google-oauth.md).
+- **Adicionar conta › Microsoft…**: os calendários do Outlook.com e do
+  Microsoft 365 (contas pessoais, de trabalho e de escola) chegam pelo
+  Microsoft Graph, somente leitura, de um ano para trás até dois anos à
+  frente. O login abre no navegador (OAuth 2.0 com PKCE) e o chaveiro guarda
+  só o token de renovação. Depende do ID de um app do Microsoft Entra
+  informado na compilação (docs/microsoft-oauth.md).
 - As janelas de aviso e de pergunta têm título.
 - A sincronização roda de novo ao voltar da suspensão e quando a rede
   volta; depois de uma falha, tenta de novo em 5, 15 e 60 minutos.

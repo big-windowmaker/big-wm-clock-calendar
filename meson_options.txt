@@ -2,3 +2,7 @@
 # Calendar (type "Desktop app"); empty: no Google accounts.
 option('google_client_id', type: 'string', value: '', description: 'Google OAuth client ID (Desktop app)')
 option('google_client_secret', type: 'string', value: '', description: 'Google OAuth client secret (not confidential for a Desktop app)')
+# The application (client) ID of the Microsoft Entra app registration that
+# signs in to Outlook.com and Microsoft 365 (public client, no secret);
+# empty: no Microsoft accounts.
+option('microsoft_client_id', type: 'string', value: '', description: 'Microsoft Entra application (client) ID')

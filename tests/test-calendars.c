@@ -14,14 +14,17 @@ test_round_trip(void)
                                       "[Calendar work]\nName=Trabalho\nColor=#112233\nVisible=false\n"
                                       "Kind=caldav\nUrl=https://dav.example/cal/\nUser=ana\nRefresh=30\n"
                                       "[Calendar ../escape]\nName=x\n"
-                                      "[Calendar feriados]\nName=Feriados\nKind=subscription\nColor=red\n",
+                                      "[Calendar feriados]\nName=Feriados\nKind=subscription\nColor=red\n"
+                                      "[Calendar outlook]\nName=Outlook\nKind=microsoft\n"
+                                      "Url=https://graph.microsoft.com/v1.0/me/calendars/AAMk\nUser=sub-1\n"
+                                      "AccountName=ana@outlook.com\n",
                                       -1, NULL));
     g_assert_true(g_file_set_contents(ics, "", -1, NULL));
 
     GPtrArray *list = cc_calendars_load(conf, dir, NULL);
     g_assert_nonnull(list);
-    g_assert_cmpuint(list->len, ==, 3); /* "../escape" refused; loose.ics added */
-    /* sorted by name: Feriados, loose, Trabalho */
+    g_assert_cmpuint(list->len, ==, 4); /* "../escape" refused; loose.ics added */
+    /* sorted by name: Feriados, loose, Outlook, Trabalho */
     g_assert_cmpstr(((CcCalendar *)list->pdata[0])->id, ==, "feriados");
     g_assert_cmpstr(((CcCalendar *)list->pdata[1])->id, ==, "loose");
     CcCalendar *w = cc_calendars_find(list, "work");
@@ -33,6 +36,11 @@ test_round_trip(void)
     CcCalendar *f = cc_calendars_find(list, "feriados");
     g_assert_cmpint(f->kind, ==, CC_KIND_SUBSCRIPTION);
     g_assert_true(f->color[0] == '#' && strlen(f->color) == 7); /* "red" refused: a palette color */
+    CcCalendar *o = cc_calendars_find(list, "outlook");
+    g_assert_cmpint(o->kind, ==, CC_KIND_MICROSOFT);
+    g_assert_cmpstr(o->user, ==, "sub-1");
+    g_assert_cmpstr(o->account_name, ==, "ana@outlook.com");
+    g_assert_true(cc_calendar_read_only(o));
     g_assert_false(cc_calendars_visible("work", list));
     g_assert_true(cc_calendars_visible("loose", list));
 
@@ -48,6 +56,7 @@ test_round_trip(void)
         g_assert_cmpint(a->kind, ==, b->kind);
         g_assert_cmpstr(a->url, ==, b->url);
         g_assert_cmpstr(a->user, ==, b->user);
+        g_assert_cmpstr(a->account_name, ==, b->account_name);
     }
 
     char *id = cc_calendars_new_id(list, "Trabalho");

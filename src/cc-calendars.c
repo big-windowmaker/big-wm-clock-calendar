@@ -9,7 +9,7 @@
 #define PREFIX "Calendar "
 
 static const char *const palette[] = { "#3465a4", "#a52a2a", "#4e9a06", "#c4a000", "#75507b", "#ce5c00", "#06989a" };
-static const char *const kind_names[] = { "local", "subscription", "caldav" };
+static const char *const kind_names[] = { "local", "subscription", "caldav", "microsoft" };
 
 char *
 cc_calendars_path(void)
@@ -27,7 +27,14 @@ cc_calendar_free(CcCalendar *c)
     g_free(c->color);
     g_free(c->url);
     g_free(c->user);
+    g_free(c->account_name);
     g_free(c);
+}
+
+gboolean
+cc_calendar_read_only(const CcCalendar *c)
+{
+    return c->kind == CC_KIND_SUBSCRIPTION || c->kind == CC_KIND_MICROSOFT;
 }
 
 CcCalendar *
@@ -124,6 +131,7 @@ cc_calendars_load(const char *path, const char *dir, GError **error)
         g_free(kind);
         c->url = g_key_file_get_string(kf, *g, "Url", NULL);
         c->user = g_key_file_get_string(kf, *g, "User", NULL);
+        c->account_name = g_key_file_get_string(kf, *g, "AccountName", NULL);
         if (g_key_file_has_key(kf, *g, "Refresh", NULL))
             c->refresh_minutes = CLAMP(g_key_file_get_integer(kf, *g, "Refresh", NULL), 5, 7 * 24 * 60);
     }
@@ -162,6 +170,8 @@ cc_calendars_save(GPtrArray *list, const char *path, GError **error)
             g_key_file_set_string(kf, g, "Url", c->url);
         if (c->user)
             g_key_file_set_string(kf, g, "User", c->user);
+        if (c->account_name)
+            g_key_file_set_string(kf, g, "AccountName", c->account_name);
         if (c->kind != CC_KIND_LOCAL)
             g_key_file_set_integer(kf, g, "Refresh", c->refresh_minutes);
         g_free(g);

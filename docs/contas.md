@@ -60,8 +60,35 @@ Para cortar o acesso, revogue a senha em
 
 ## Outlook.com e Microsoft 365 (somente leitura)
 
-A Microsoft não oferece CalDAV, então uma conta dela não sincroniza nos dois
-sentidos. Dá para ver os eventos assinando o link ICS que o Outlook publica:
+A Microsoft não oferece CalDAV: os eventos vêm do Microsoft Graph e ficam
+somente leitura aqui. Crie e mude os eventos no Outlook; a próxima
+sincronização os traz.
+
+1. No calendário, **Adicionar conta › Microsoft…** e **Entrar com a
+   Microsoft**.
+2. A página de login da Microsoft abre no navegador. Escolha a conta
+   (pessoal, de trabalho ou de escola) e permita a leitura dos calendários; a
+   página diz quando o login terminou.
+3. De volta ao calendário, marque os calendários que quer e **Adicionar**.
+
+A senha da Microsoft fica só no navegador: o chaveiro guarda a permissão que
+a Microsoft dá ao programa (um token de renovação, trocado a cada uso). Cada
+sincronização baixa de novo os eventos de um ano para trás até dois anos à
+frente; os mais antigos ou mais distantes não aparecem. Calendários que
+outra pessoa compartilhou com você não entram na lista. A opção só aparece
+quando o pacote foi compilado com o app do projeto
+([docs/microsoft-oauth.md](microsoft-oauth.md)). Numa conta de trabalho ou
+escola, a organização pode exigir que o administrador aprove o app antes.
+
+Para cortar o acesso, remova o programa em
+[Microsoft › Apps e serviços com acesso](https://account.live.com/consent/Manage)
+(conta pessoal) ou em [Meus Aplicativos](https://myapplications.microsoft.com)
+(conta de trabalho ou escola).
+
+### Sem login: o link ICS
+
+Sem a opção **Microsoft…**, ou quando a organização não aprova o app, dá para
+ver os eventos assinando o link ICS que o Outlook publica:
 
 1. No [Outlook na Web](https://outlook.live.com/calendar/) (ou
    `outlook.office.com` numa conta de trabalho ou escola), abra
@@ -72,10 +99,9 @@ sentidos. Dá para ver os eventos assinando o link ICS que o Outlook publica:
 4. No calendário, **Calendários e contas… › Assinar…** e cole o link.
 
 Quem tiver o link vê o calendário, sem senha: trate-o como uma senha. O
-programa o guarda no chaveiro e o baixa de novo a cada hora; aqui os eventos
-dele não podem ser mudados. Numa conta de trabalho ou escola, o
-administrador pode ter desligado a publicação, e aí a seção não aparece, ou
-limitado o link a mostrar só livre e ocupado
+programa o guarda no chaveiro e o baixa de novo a cada hora. Numa conta de
+trabalho ou escola, o administrador pode ter desligado a publicação, e aí a
+seção não aparece, ou limitado o link a mostrar só livre e ocupado
 ([Microsoft](https://learn.microsoft.com/en-us/exchange/troubleshoot/outlook-on-the-web-issues/publish-calendar-option-missing-from-calendar-settings)).
 
 Para cortar o acesso, volte à mesma página e escolha
@@ -90,8 +116,8 @@ Para cortar o acesso, volte à mesma página e escolha
 ## Senhas e privacidade
 
 - A senha fica no chaveiro da sessão (o serviço Secret Service, como o
-  GNOME Keyring), nunca num arquivo de configuração; de uma conta Google,
-  fica ali o token de renovação.
+  GNOME Keyring), nunca num arquivo de configuração; de uma conta Google ou
+  Microsoft, fica ali o token de renovação.
 - A senha vai só para o servidor da conta, e em `http` sem criptografia só
   para este computador (`localhost`); fora dele, use `https`.
 - Remover um calendário daqui manda a cópia local para a lixeira; os eventos
@@ -107,9 +133,10 @@ motivo:
   usuário e gere uma senha de app nova.
 - **a senha só vai para outro computador por https**: o endereço começa com
   `http://`; troque por `https://`.
-- **o Google não aceita mais este login; entre de novo**: o acesso foi
-  retirado na Conta do Google ou expirou. Entre de novo em
-  **Adicionar conta › Google…** com a mesma conta: o acesso dos calendários
-  já adicionados se renova, e a janela pode ser fechada em seguida.
+- **o Google (ou a Microsoft) não aceita mais este login; entre de novo**: o
+  acesso foi retirado na conta ou expirou. Entre de novo em
+  **Adicionar conta › Google…** (ou **Microsoft…**) com a mesma conta: o
+  acesso dos calendários já adicionados se renova, e a janela pode ser
+  fechada em seguida.
 - **nenhum calendário de eventos ali**: a conta não tem calendários de
   eventos, ou o endereço aponta para outro serviço.
