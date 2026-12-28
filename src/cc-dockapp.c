@@ -1035,11 +1035,15 @@ create_windows(Clock *c, int argc, char **argv)
     XChangeProperty(c->dpy, c->leader, net_wm_pid, XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&pid, 1);
     XSelectInput(c->dpy, c->icon,
                  ButtonPressMask | ButtonReleaseMask | Button1MotionMask | EnterWindowMask | LeaveWindowMask);
-    /* The margin around the face shows the Dock's tile. Xwayland's compositor
+    /* The margin around the face shows the Dock's tile. A Wayland compositor
      * blends the face's alpha, but may read the shape only once, as the window
-     * maps (wlmaker does): there the shape stays the face's square. */
+     * maps (wlmaker does): there the shape stays the face's square. Xwayland
+     * with a screen of its own has no compositor. */
     int opcode, event, error;
-    c->shape_follows_face = !XQueryExtension(c->dpy, "XWAYLAND", &opcode, &event, &error);
+    char compositor[32];
+    snprintf(compositor, sizeof compositor, "_NET_WM_CM_S%d", scr);
+    c->shape_follows_face = !XQueryExtension(c->dpy, "XWAYLAND", &opcode, &event, &error) ||
+                            XGetSelectionOwner(c->dpy, XInternAtom(c->dpy, compositor, False)) == None;
     XRectangle face = { CC_FACE_X, CC_FACE_X, CC_FACE_SIZE, CC_FACE_SIZE };
     XShapeCombineRectangles(c->dpy, c->icon, ShapeBounding, 0, 0, &face, 1, ShapeSet, Unsorted);
 }
