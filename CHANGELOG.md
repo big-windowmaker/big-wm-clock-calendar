@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- O ladrilho não mostra mais o fundo preto na prévia da Central de DockApps:
+  ali o Xwayland roda sem compositor, e a janela recorta a própria forma, como
+  no Window Maker.
+
 ## 0.3.0
 
 - **Adicionar conta › Microsoft…**: os calendários do Outlook.com e do
