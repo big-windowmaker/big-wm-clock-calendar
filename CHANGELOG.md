@@ -4,7 +4,7 @@
 
 - **Novo evento** e **Editar evento** rolam o formulário quando falta altura
   (tela pequena ou teclado virtual acoplado): Salvar e Cancelar, e o aviso do
-  que está errado, ficam sempre à vista.
+  que está errado, ficam sempre à vista. O Tab sai das notas para os botões.
 
 ## 0.3.1
 

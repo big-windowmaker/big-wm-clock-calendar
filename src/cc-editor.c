@@ -574,6 +574,7 @@ cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *st
     gtk_grid_attach(GTK_GRID(grid), ed->url, 1, row++, 1, 1);
     ed->description = gtk_text_view_new();
     gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(ed->description), GTK_WRAP_WORD_CHAR);
+    gtk_text_view_set_accepts_tab(GTK_TEXT_VIEW(ed->description), FALSE);
     GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
     gtk_scrolled_window_set_min_content_height(GTK_SCROLLED_WINDOW(sw), 80);
