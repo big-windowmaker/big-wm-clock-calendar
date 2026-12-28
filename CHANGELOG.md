@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançada
+
+- **Novo evento** e **Editar evento** rolam o formulário quando falta altura
+  (tela pequena ou teclado virtual acoplado): Salvar e Cancelar, e o aviso do
+  que está errado, ficam sempre à vista.
+
 ## 0.3.1
 
 - O ladrilho não mostra mais o fundo preto na prévia da Central de DockApps:

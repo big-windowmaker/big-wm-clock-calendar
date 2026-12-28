@@ -585,7 +585,7 @@ cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *st
     ed->problem = gtk_label_new(NULL);
     gtk_label_set_xalign(GTK_LABEL(ed->problem), 0);
     gtk_style_context_add_class(gtk_widget_get_style_context(ed->problem), "error");
-    gtk_grid_attach(GTK_GRID(grid), ed->problem, 1, row++, 1, 1);
+    gtk_widget_set_margin_start(ed->problem, 12);
 
     /* the values */
     GDateTime *s = event ? g_date_time_ref(event->start) : default_start(start);
@@ -652,7 +652,13 @@ cc_editor_run(CcApp *app, GtkWindow *parent, const CcEvent *event, GDateTime *st
         gtk_container_add(GTK_CONTAINER(content), bar);
         gtk_widget_set_sensitive(grid, FALSE);
     }
-    gtk_container_add(GTK_CONTAINER(content), grid);
+    GtkWidget *form = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(form), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(form), FALSE);
+    gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(form), TRUE);
+    gtk_container_add(GTK_CONTAINER(form), grid);
+    gtk_box_pack_start(GTK_BOX(content), form, TRUE, TRUE, 0);
+    gtk_container_add(GTK_CONTAINER(content), ed->problem);
     g_signal_connect(ed->dialog, "response", G_CALLBACK(on_response), ed);
     gtk_widget_show_all(ed->dialog);
     ed->ready = TRUE;
