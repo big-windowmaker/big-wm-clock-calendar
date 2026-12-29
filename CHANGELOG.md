@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançada
+## 0.3.2
 
 - **Novo evento** e **Editar evento** rolam o formulário quando falta altura
   (tela pequena ou teclado virtual acoplado): Salvar e Cancelar, e o aviso do
